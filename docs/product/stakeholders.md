@@ -1,6 +1,7 @@
 # Stakeholders
 
-> [!NOTE] This document defines and describes the main stakeholders of IAM Atlas.
+> [!NOTE]
+> This document defines and describes the main stakeholders of IAM Atlas.
 > It exists to make clear who will interact with the system so that IAM Atlas can provide a more user-focused and
 > role-appropriate experience.
 

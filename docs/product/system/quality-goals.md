@@ -1,6 +1,7 @@
 # Quality Goals
 
-> [!NOTE] This document defines the prioritized quality goals for IAM Atlas.
+> [!NOTE]
+> This document defines the prioritized quality goals for IAM Atlas.
 > They guide architectural and implementation decisions and reflect the system's role as a local, research-oriented
 > application for managing the IAM taxonomy.
 

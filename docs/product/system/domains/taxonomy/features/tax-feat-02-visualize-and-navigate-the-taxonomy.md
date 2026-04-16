@@ -1,0 +1,116 @@
+# TAX-FEAT-02: Visualize and Navigate the Taxonomy
+
+This feature enables users to work with the taxonomy as a visible hierarchical structure rather than as isolated node
+records.
+It supports reading the taxonomy, moving through its branches, revealing or hiding structural detail, inspecting
+selected nodes, and locating relevant parts of the hierarchy through search.
+
+## Scope
+
+- [ ] The system shall display the taxonomy as a readable hierarchy rooted in the root node.
+- [ ] The system shall display the children of each node in ascending alphabetical order by `shortLabel`.
+- [ ] The system shall allow the user to move through the visible hierarchy and focus on different branches of the
+  taxonomy.
+- [ ] The system shall allow the user to collapse an expanded subtree to hide its descendants without removing them from
+  the taxonomy.
+- [ ] The system shall allow the user to expand a collapsed subtree to reveal its descendants.
+- [ ] The system shall allow the user to select a node, display its stored information in the node detail area, and make
+  the currently selected node visually distinguishable from other visible nodes.
+- [ ] At most one node shall be selected at a time.
+- [ ] The system shall allow the user to search for nodes by matching queries against `shortLabel` and `fullLabel`.
+- [ ] The system shall perform search case-insensitively and support partial text matches.
+- [ ] If a search query matches multiple nodes, the system shall present all matching results to the user.
+- [ ] Each search result shall display enough structural context to distinguish it from other matches, including at
+  least its parent path or equivalent context.
+- [ ] When the user selects a search result, the system shall reveal that node in the hierarchy, expand the necessary
+  ancestor path if needed, and make that node the currently selected node.
+- [ ] When a searched or selected node is shown, the system shall preserve enough surrounding hierarchy for the user to
+  understand that node's position in context.
+
+## Constraints
+
+- [ ] The root node shall never be collapsed.
+- [ ] If a search returns no match, the system shall preserve the existing taxonomy state and inform the user that no
+  matching node was found.
+- [ ] The system shall not automatically choose one result when multiple search matches exist without explicit user
+  selection.
+- [ ] Search shall not permanently modify the taxonomy structure or stored node data.
+
+## Quality Alignment
+
+### Maintainability
+
+This feature supports maintainability when hierarchy rendering, navigation state, selection handling, and search
+behavior are kept as clearly separated concerns.
+That separation reduces the chance that changes in one interaction path, such as search result handling, will
+unintentionally affect another, such as subtree expansion or node inspection.
+It also makes future refinement easier, because the visible structure, interaction logic, and node-detail presentation
+can evolve without forcing broad changes across unrelated parts of the feature.
+
+### Reliability
+
+This feature supports reliability by ensuring that navigation actions do not damage the taxonomy structure and that the
+visible hierarchy always remains consistent with the stored data.
+Users must be able to expand, collapse, select, and search nodes without causing duplication, disappearance of valid
+nodes, or loss of structural coherence.
+
+#### Quality Scenarios
+
+##### TAX-FEAT-02-QS-REL-01: Structural Consistency During Navigation
+
+- **Source of stimulus:** User
+- **Stimulus:** The user collapses a node and then expands the same node again.
+- **Environment:** The taxonomy is loaded, valid, and available in local storage before the interaction begins.
+- **System artifact:** Taxonomy visualization, navigation state, and stored taxonomy structure.
+- **System response:** The system hides the node's descendants during collapse and restores the same descendants when
+  the node is expanded again, without deleting them from the taxonomy.
+- **Response measure:** After re-expansion, the same child nodes and descendant structure are visible again under the
+  expanded node, and no collapsed nodes have been deleted from the stored taxonomy.
+
+### Interaction Capability
+
+This feature strongly supports interaction capability because it determines how usable the taxonomy is in day-to-day
+work.
+Users should be able to understand where they are in the hierarchy, move between overview and detail without losing
+orientation, and recognize the result of their actions immediately.
+Search is especially important here, because it reduces the effort required to reach relevant nodes in larger structures
+and helps the user move directly to the part of the taxonomy that matters.
+
+### Performance Efficiency
+
+This feature supports performance efficiency by keeping hierarchy interaction responsive during ordinary use.
+Expanding or collapsing a subtree, selecting a node, and locating a search result should complete quickly enough that
+the visualization feels stable and direct rather than interruptive.
+The key performance concern is smooth interaction under realistic local workload, not large-scale throughput.
+
+#### Quality Scenarios
+
+##### TAX-FEAT-02-QS-PER-01: Timely Expansion and Collapse of a Large Subtree
+
+- **Source of stimulus:** User
+- **Stimulus:** The user expands or collapses a subtree in a taxonomy containing 1,000 visible nodes.
+- **Environment:** The taxonomy is already loaded into memory and currently displayed in the user interface.
+- **System artifact:** Taxonomy visualization and navigation state management.
+- **System response:** The system updates the visible hierarchy to show or hide the selected subtree.
+- **Response measure:** The updated hierarchy is rendered correctly within 200 ms after the user action.
+
+##### TAX-FEAT-02-QS-PER-02: Timely Navigation to a Search Result
+
+- **Source of stimulus:** User
+- **Stimulus:** The user searches for a node by label in a taxonomy containing 1,000 nodes, and at least one matching
+  node exists.
+- **Environment:** The taxonomy is already loaded, searchable, and available in the running application.
+- **System artifact:** Search behavior, selection logic, and taxonomy visualization.
+- **System response:** The system identifies a matching node, reveals the relevant hierarchy if necessary, and presents
+  the match in a way the user can inspect immediately.
+- **Response measure:** A matching result is presented and made inspectable within 200 ms after submission of the search
+  input.
+
+### Flexibility
+
+This feature contributes to flexibility because it supports local exploration of the taxonomy without depending on
+external services or remote infrastructure.
+The hierarchy can be browsed, searched, and inspected within the application itself, which keeps the setup lightweight
+for development, testing, and research use.
+At the same time, the feature remains adaptable because the way the taxonomy is presented can later be refined without
+changing the underlying purpose of enabling structured exploration.

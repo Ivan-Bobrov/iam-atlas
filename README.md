@@ -2,38 +2,140 @@
 
 *IAM Atlas* is a research-oriented web application for managing and exploring a structured taxonomy of the Identity and
 Access Management (IAM) domain.
-It supports working with taxonomy nodes and their metadata, visualizing the hierarchy, and maintaining the taxonomy as a
-reusable knowledge base for ongoing research and further system development.
+It supports taxonomy nodes, metadata, and hierarchy visualization.
 
-## Getting Started
+The project is currently a local-first frontend application.
+Its documentation and implementation are kept separate so product knowledge, architecture decisions, and source code can
+evolve without crowding the project entry point.
 
-TODO: Add section content.
+## Project Structure
 
-### Prerequisites
+The repository has a small top-level structure:
 
-TODO: Add section content.
+```text
+iam-atlas/
+├── .agents/
+├── docs/
+├── frontend/
+├── .gitignore
+├── AGENTS.md
+├── README.md
+└── skills-lock.json
+```
 
-### Installation
+- `.agents/` contains repository-owned AI-agent skills and supporting instructions for assisted development.
+- `docs/` contains product, system, architecture, feature, and development documentation.
+- `frontend/` contains the React application, including its package configuration, source code, styling, and build
+  setup.
+- `.gitignore` excludes generated files, dependency directories, local IDE files, and other non-source artifacts.
+- `AGENTS.md` provides repository context for AI agents working on IAM Atlas.
+- `README.md` is the project entry point.
+- `skills-lock.json` records externally installed AI-agent skills used by the repository.
 
-TODO: Add section content.
+> [!TIP]
+> For more details about the intended structure and architecture, see
+> [`project-structure-and-architecture.md`](docs/product/system/architecture/project-structure-and-architecture.md).
 
-### Project Structure
+## Requirements
 
-TODO: Add section content.
+IAM Atlas currently runs without Docker, a backend service, a database server, or environment variables.
+To work with the app locally, you need:
 
-## Usage
+- [Node.js](https://nodejs.org/) version `24.x`
+- [pnpm](https://pnpm.io/) version `11.x`
 
-IAM Atlas is intended to be run locally as a research software artifact.
-In its current direction, the project focuses on managing and exploring an IAM taxonomy through core operations such as
-node creation, visualization and navigation, modification, and deletion.
+The exact runtime requirements are also declared in [frontend/package.json](frontend/package.json):
 
-TODO: Add exact instructions for starting the frontend and backend.
+```json
+{
+  "engines": {
+    "node": ">=24 <25",
+    "pnpm": ">=11 <12"
+  }
+}
+```
 
-TODO: Add configuration details, including required environment variables and local setup options.
+> [!TIP]
+> For the full technology overview, see [`tech-stack.md`](docs/product/system/tech-stack.md).
 
-TODO: Add REST API documentation link if a backend API is exposed.
+## Setup
 
-TODO: Add screenshots or GIFs.
+Install the frontend dependencies from the frontend workspace:
+
+```sh
+cd frontend
+pnpm install
+```
+
+## Frontend Commands
+
+> [!NOTE]
+> Run all commands in this section from the `frontend/` directory.
+
+### Development Server
+
+```sh
+pnpm dev
+```
+
+Starts the Vite development server, serves the React app locally, and reloads the browser when source files change.
+Vite prints the local app URL in the terminal.
+Stop the server with `Ctrl+C`.
+
+### Type Check
+
+```sh
+pnpm typecheck
+```
+
+Runs the TypeScript compiler in build mode.
+This verifies TypeScript types without creating a production frontend bundle.
+
+### Lint
+
+```sh
+pnpm lint
+```
+
+Runs ESLint over the frontend project.
+This checks the source code for configured style, correctness, and React-related issues.
+
+### Build
+
+```sh
+pnpm build
+```
+
+Runs the TypeScript build first, then creates the production frontend with Vite.
+The generated files are written to `frontend/dist/`.
+
+### Production Preview
+
+```sh
+pnpm preview
+```
+
+Serves the production build from `frontend/dist/`.
+Create a production build before using the preview if `frontend/dist/` does not exist yet.
+Stop the preview server with `Ctrl+C`.
+
+### Full Check
+
+```sh
+pnpm check
+```
+
+Runs the main verification sequence for the frontend: type checking, linting, and production build.
+There is no dedicated test script yet, so this is the main project check for now.
+
+### Format
+
+```sh
+pnpm format
+```
+
+Formats TypeScript and React source files with Prettier.
+This command writes formatting changes to matching files.
 
 ## Contributing
 

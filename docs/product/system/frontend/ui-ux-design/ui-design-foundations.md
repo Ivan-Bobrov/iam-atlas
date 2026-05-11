@@ -1,17 +1,19 @@
 # UI Design Foundations
 
-IAM Atlas uses [Figma](https://www.figma.com) as the central design environment for its user interface.
-New UI components, component variants, and relevant visual changes are specified in Figma before they are implemented in
-code.
+IAM Atlas uses [Figma](https://www.figma.com) as the central environment for interface design and prototyping.
+Figma Design is used for durable design-system artifacts, reusable components, and screen mockups.
+Figma Make is used for interactive prototyping and early exploration of application flows.
+New UI components, component variants, and relevant visual changes are specified in Figma before they are implemented
+in code.
 This keeps interface decisions explicit, supports consistency across screens, and reduces the risk of introducing
 undocumented visual changes during implementation.
 
 ## Design Artifacts
 
-The design artifacts are organized in two separate Figma files:
+The Figma Design artifacts are organized in two separate files:
 
-- [Design System](https://www.figma.com/design/dYwxI836bN9dCta1NFpISU/IAM-Atlas-Design-System?node-id=0-1&p=f&t=JIwbqA3NVouLXdB6-0)
-- [Mockups](https://www.figma.com/design/8ZtMl1g5MSe9RuieHMsmpD/Mockups?node-id=29-39&p=f&t=ydd72m8P0oFlAbGW-0)
+- [Design System](https://www.figma.com/design/dYwxI836bN9dCta1NFpISU/IAM-Atlas-Design-System)
+- [Mockups](https://www.figma.com/design/8ZtMl1g5MSe9RuieHMsmpD/Mockups)
 
 The design system file defines the reusable foundations and components of IAM Atlas.
 The mockup file applies these elements to concrete application screens.

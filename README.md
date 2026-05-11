@@ -33,8 +33,9 @@ iam-atlas/
 - `skills-lock.json` records externally installed AI-agent skills used by the repository.
 
 > [!TIP]
-> For more details about the intended structure and architecture, see
-> [`project-structure-and-architecture.md`](docs/product/system/architecture/project-structure-and-architecture.md).
+> For more details about the repository layout and frontend architecture, see
+> [`repository-structure.md`](docs/process/repository-structure.md) and
+> [`frontend-architecture.md`](docs/product/system/frontend/architecture/frontend-architecture.md).
 
 ## Requirements
 
@@ -56,7 +57,8 @@ The exact runtime requirements are also declared in [frontend/package.json](fron
 ```
 
 > [!TIP]
-> For the full technology overview, see [`tech-stack.md`](docs/product/system/tech-stack.md).
+> For frontend technology choices, see [`tech-stack.md`](docs/product/system/frontend/tech-stack.md).
+> For repository-wide tooling, see [`development-tooling.md`](docs/process/development-tooling.md).
 
 ## Setup
 

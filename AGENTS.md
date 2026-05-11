@@ -34,4 +34,4 @@ and installed third-party skill guidance.
 
 - Each sentence must start on a new line.
 - Apply hard wrapping at 120 characters per line.
-- Do not split words across lines.
+- Do not split words and table rows across lines.

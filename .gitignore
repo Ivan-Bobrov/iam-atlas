@@ -4,3 +4,28 @@
 
 # macOS
 .DS_Store
+
+# Node.js
+/.pnpm-store/
+/frontend/node_modules/
+/frontend/dist/
+coverage/
+*.tsbuildinfo
+
+# Logs
+*.log
+npm-debug.log*
+pnpm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Frontend caches and reports
+/frontend/.vite/
+/frontend/.vitest/
+/frontend/playwright-report/
+/frontend/test-results/

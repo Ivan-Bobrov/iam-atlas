@@ -27,3 +27,11 @@ Use
 
 When instructions conflict, `AGENTS.md`, the README, and project documentation take precedence over repository skills
 and installed third-party skill guidance.
+
+## Guidelines
+
+### Markdown Formatting
+
+- Each sentence must start on a new line.
+- Apply hard wrapping at 120 characters per line.
+- Do not split words across lines.

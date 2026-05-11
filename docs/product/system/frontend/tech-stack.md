@@ -21,6 +21,7 @@ developer experience enough to justify the additional dependency.
 | Styling            | Tailwind CSS    | Implements layout and design tokens.                      | [Tailwind CSS][tailwind]           |
 | UI composition     | shadcn/ui + CLI | Guides composition and adds local component source files. | [shadcn/ui][shadcn]                |
 | Icons              | Lucide React    | Provides a consistent icon family.                        | [Lucide][lucide]                   |
+| Graph UI           | React Flow      | Renders node-based taxonomy maps and relationship graphs. | [React Flow][react-flow]           |
 | Persistence        | IndexedDB       | Stores local-first taxonomy data.                         | [IndexedDB][indexeddb]             |
 | Test runner        | Vitest          | Supports unit and integration testing.                    | [Vitest][vitest]                   |
 | UI testing         | Testing Library | Verifies user-visible React behavior.                     | [Testing Library][testing-library] |
@@ -36,6 +37,8 @@ developer experience enough to justify the additional dependency.
 [typescript]: https://www.typescriptlang.org
 
 [react]: https://react.dev
+
+[react-flow]: https://reactflow.dev
 
 [vite]: https://vite.dev
 

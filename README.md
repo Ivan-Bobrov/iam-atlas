@@ -24,7 +24,7 @@ iam-atlas/
 ```
 
 - `.agents/` contains repository-owned AI-agent skills and supporting instructions for assisted development.
-- `docs/` contains product, system, architecture, feature, and development documentation.
+- `docs/` contains product, system, feature, frontend, process, design, and AI-assistance documentation.
 - `frontend/` contains the React application, including its package configuration, source code, styling, and build
   setup.
 - `.gitignore` excludes generated files, dependency directories, local IDE files, and other non-source artifacts.
@@ -33,6 +33,7 @@ iam-atlas/
 - `skills-lock.json` records externally installed AI-agent skills used by the repository.
 
 > [!TIP]
+> For a documentation reading path, see [`docs/README.md`](docs/README.md).
 > For more details about the repository layout and frontend architecture, see
 > [`repository-structure.md`](docs/process/repository-structure.md) and
 > [`frontend-architecture.md`](docs/product/system/frontend/architecture/frontend-architecture.md).

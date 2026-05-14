@@ -6,7 +6,7 @@ the taxonomy hierarchy, so the taxonomy can be corrected, refined, and extended 
 ## Scope
 
 - [ ] The system shall allow the user to update the editable node information defined in
-  [`node-schema.md`](taxonomy-node-schema.md) for an existing node.
+  [`taxonomy-node-schema.md`](taxonomy-node-schema.md) for an existing node.
 - [ ] The system shall allow the user to change a node's parent when a structural move is required.
 - [ ] When a node is moved, its existing child nodes shall remain attached to that node and be moved together with it.
 - [ ] After a valid modification, the system shall update the taxonomy structure so the modified node remains under its

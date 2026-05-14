@@ -43,20 +43,31 @@ Any directory may include a `README.md` when it needs local guidance, convention
 
 ```text
 docs/
+├── README.md
 ├── process/
+│   └── ai/
+│       └── prompts/
 └── product/
     ├── personas/
     └── system/
         ├── features/
+        │   ├── home/
         │   └── taxonomy/
         └── frontend/
             ├── architecture/
             └── ui-ux-design/
 ```
 
+- `docs/README.md`
+    - Provides a reading path through the documentation.
+    - Helps humans and AI agents identify which documents to read before changing the system.
 - `docs/process/`
     - Explains how developers and AI agents should work in the repository.
     - Covers repository structure, development tooling, and other process-oriented guidance.
+- `docs/process/ai/`
+    - Contains AI-assistance material that is useful across documentation, design, and implementation work.
+- `docs/process/ai/prompts/`
+    - Contains reusable prompts for project-specific audit and review tasks.
 - `docs/product/`
     - Contains knowledge about IAM Atlas as a product and research artifact.
     - Stays broad because system behavior and user goals both serve the product and research purpose.
@@ -68,6 +79,8 @@ docs/
 - `docs/product/system/features/`
     - Contains observable system behavior and feature requirements.
     - Belongs under `system` because feature documents are more concrete than general product vision.
+- `docs/product/system/features/home/`
+    - Contains Home route feature specifications.
 - `docs/product/system/features/taxonomy/`
     - Contains taxonomy feature specifications and the taxonomy node schema.
 - `docs/product/system/frontend/`

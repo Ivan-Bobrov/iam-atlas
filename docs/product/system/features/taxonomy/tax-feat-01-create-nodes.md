@@ -9,7 +9,7 @@ refinement.
 
 - [ ] The system shall allow the user to create a new taxonomy node under an existing parent node.
 - [ ] The system shall require the user to provide the minimum required node information defined in
-  [`node-schema.md`](taxonomy-node-schema.md) to create the node in a valid and meaningful way.
+  [`taxonomy-node-schema.md`](taxonomy-node-schema.md) to create the node in a valid and meaningful way.
 - [ ] After the parent has been assigned, the system shall update the taxonomy structure so the new node appears under
   that parent in a valid hierarchical position.
   The children of each node shall be displayed in ascending alphabetical order by `shortLabel`.

@@ -1,4 +1,4 @@
-# FEA-00: Feature Documentation Template
+# XXX-FEAT-00: Feature Documentation Template
 
 Provide a short paragraph explaining why this feature exists, what problem it addresses, and what role it plays in the
 system.

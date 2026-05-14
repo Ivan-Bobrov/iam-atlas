@@ -1,0 +1,57 @@
+# HOME-FEAT-01: Present IAM Atlas Overview
+
+This feature introduces IAM Atlas as a research-oriented application for exploring and maintaining the Identity and
+Access Management taxonomy.
+It gives users an initial understanding of the project's purpose, summarizes the core taxonomy capabilities, and
+provides a direct entry point into the taxonomy workspace.
+
+## Scope
+
+- [ ] The system shall display the IAM Atlas name and a concise description of the application purpose.
+- [ ] The system shall display a non-interactive visual preview of the IAM taxonomy.
+- [ ] The system shall display project background information that explains why IAM Atlas exists.
+- [ ] The system shall summarize the core taxonomy capabilities documented in the taxonomy feature specifications.
+- [ ] The system shall display maintainer information relevant to the current version.
+- [ ] The system shall allow users to navigate from the Home route to the Taxonomy route.
+
+## Constraints
+
+- [ ] The Home page shall not create, modify, delete, persist, or otherwise mutate taxonomy data.
+- [ ] The taxonomy preview shall not be treated as the canonical taxonomy visualization.
+- [ ] The core feature summary shall remain consistent with the taxonomy feature specifications.
+- [ ] The Home page shall not introduce separate taxonomy behavior outside the Taxonomy route.
+
+## Quality Alignment
+
+### Maintainability
+
+This feature supports maintainability when the Home page remains a route surface for orientation and navigation rather
+than a second owner of taxonomy behavior.
+The page should summarize the taxonomy capabilities at a high level while leaving detailed behavior in the taxonomy
+feature specifications.
+
+### Reliability
+
+This feature supports reliability in a limited way by staying read-only.
+Opening the Home page, viewing its taxonomy preview, or using its navigation must not alter stored taxonomy data or
+change taxonomy workspace state.
+
+### Interaction Capability
+
+This feature supports interaction capability by giving users a clear starting point before they enter the taxonomy
+workspace.
+The page should make the purpose of IAM Atlas understandable at a glance, identify the main work users can perform, and
+provide an obvious path into taxonomy exploration.
+It also helps new users orient themselves without requiring prior knowledge of the taxonomy feature set.
+
+### Performance Efficiency
+
+This quality goal is not meaningfully relevant to this feature beyond normal expectations for route rendering.
+The Home page does not introduce taxonomy computation, persistence work, search, graph layout, or other
+performance-sensitive behavior that requires feature-specific performance scenarios.
+
+### Flexibility
+
+This quality goal is not meaningfully relevant to this feature.
+IAM Atlas as a whole should remain easy to run and adapt in a local research environment, but the Home page does not add
+separate flexibility requirements beyond presenting static overview content within the existing application.

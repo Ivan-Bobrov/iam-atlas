@@ -4,11 +4,14 @@ This feature introduces IAM Atlas as a research-oriented application for explori
 Access Management taxonomy.
 It gives users an initial understanding of the project's purpose, summarizes the core taxonomy capabilities, and
 provides a direct entry point into the taxonomy workspace.
+The Home route introduces this information as a full-viewport entrance before users scroll to the supporting overview
+sections.
 
 ## Scope
 
 - [ ] The system shall display the IAM Atlas name and a concise description of the application purpose.
-- [ ] The system shall display a non-interactive visual preview of the IAM taxonomy.
+- [ ] The system shall display a non-interactive visual preview of the IAM taxonomy on layouts wide enough for the
+      preview to remain legible.
 - [ ] The system shall display project background information that explains why IAM Atlas exists.
 - [ ] The system shall summarize the core taxonomy capabilities documented in the taxonomy feature specifications.
 - [ ] The system shall display maintainer information relevant to the current version.

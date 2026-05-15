@@ -22,6 +22,7 @@ developer experience enough to justify the additional dependency.
 | UI composition     | shadcn/ui + CLI | Guides composition and adds local component source files. | [shadcn/ui][shadcn]                |
 | Icons              | Lucide React    | Provides a consistent icon family.                        | [Lucide][lucide]                   |
 | Graph UI           | React Flow      | Renders node-based taxonomy maps and relationship graphs. | [React Flow][react-flow]           |
+| Graph layout       | D3 hierarchy    | Computes deterministic taxonomy tree positions.           | [D3 hierarchy][d3-hierarchy]       |
 | Persistence        | IndexedDB       | Stores local-first taxonomy data.                         | [IndexedDB][indexeddb]             |
 | Test runner        | Vitest          | Supports unit and integration testing.                    | [Vitest][vitest]                   |
 | UI testing         | Testing Library | Verifies user-visible React behavior.                     | [Testing Library][testing-library] |
@@ -39,6 +40,8 @@ developer experience enough to justify the additional dependency.
 [react]: https://react.dev
 
 [react-flow]: https://reactflow.dev
+
+[d3-hierarchy]: https://d3js.org/d3-hierarchy
 
 [vite]: https://vite.dev
 

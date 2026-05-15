@@ -110,10 +110,9 @@ flowchart LR
     Canonical["Canonical node records"]
     Indexes["Derived hierarchy and search indexes"]
     Visible["Visible tree"]
-    Layout["Tidy-tree layout"]
+    Layout["D3 tidy-tree layout"]
     Graph["React Flow nodes and edges"]
     UI["Canvas, search, and sidebar UI"]
-
     Storage --> Canonical
     Canonical --> Indexes
     Indexes --> Visible
@@ -123,26 +122,104 @@ flowchart LR
     Indexes --> UI
 ```
 
+### Canonical Data And Derived Structures
+
 Node data comes from the taxonomy storage boundary.
 After loading, the workspace keeps canonical node records separate from derived structures.
 The derived structures support lookup by node ID, lookup by parent ID, ancestor paths, sorted traversal, and search.
+
+Creation, movement, and deletion update canonical node records first.
+After canonical data changes, the workspace rebuilds the affected derived indexes, visible tree, layout, and graph view
+models.
+
+### React Flow Rendering Adapter
 
 The canvas uses React Flow as the rendering adapter for pan, zoom, fit-view, rendered nodes, and rendered edges.
 React Flow receives view models derived from taxonomy data.
 It must not become the canonical taxonomy store.
 
-Node positions are produced by a deterministic tidy-tree layout.
-The layout first removes collapsed subtrees from the visible tree.
-It then assigns horizontal slots to visible leaves in sorted order and centers internal nodes over their visible
-descendants.
-The layout applies fixed spacing derived from the Figma design system.
-Expansion, collapse, and search reveal only need to recompute the visible tree and graph view models.
-Creation, movement, and deletion update canonical node records first, then rebuild the affected derived indexes, visible
-tree, layout, and graph view models.
+### Visible Tree And Layout Pipeline
 
-Canvas resizing should not change the tree layout itself.
-When a sidebar opens or closes, adjust the React Flow viewport and fit behavior instead of recomputing node positions
-from the available screen width.
+Node positions are produced by a deterministic tidy-tree layout over the visible taxonomy tree.
+The layout first removes collapsed subtrees from the visible tree.
+It then builds a single-root D3 hierarchy from sorted taxonomy records and applies the D3 tree layout.
+
+The canonical taxonomy canvas uses fixed taxonomy node dimensions derived from the Figma design system.
+This constraint keeps layout behavior predictable and keeps the first layout implementation small.
+If IAM Atlas later needs different node sizes in the same canonical tree view, the layout decision must be revisited.
+
+Expansion, collapse, and search reveal only need to recompute the visible tree, layout, and graph view models.
+
+### Layout Algorithm Selection
+
+IAM Atlas needs a layout algorithm for a rooted taxonomy tree rendered through React Flow.
+The selected algorithm must preserve parent-child hierarchy.
+It must fit fixed taxonomy node dimensions derived from the design system.
+It must also keep alphabetically sorted sibling order stable, produce predictable positions after expand and collapse
+actions, and remain simple enough to test as pure TypeScript derivation logic.
+
+The canonical taxonomy canvas is treated as a tree visualization, not as a general graph layout problem.
+React Flow remains responsible for rendering, pan, zoom, fit-view behavior, node interaction, and edge display.
+The layout module remains responsible only for deriving deterministic node coordinates from the visible taxonomy tree.
+
+The relevant algorithm families and implementation options are:
+
+- **Tidy-tree algorithm family.**
+  The [D3 tree](https://d3js.org/d3-hierarchy/tree) documentation describes a layout based on the Reingold-Tilford
+  tidy-tree algorithm, improved by Buchheim et al. to run in linear time.
+  This family fits IAM Atlas because the canonical taxonomy is a single-root tree.
+  It preserves an explainable parent-child structure and supports deterministic sibling ordering before layout.
+- **D3 hierarchy implementation.**
+  [D3 hierarchy](https://d3js.org/d3-hierarchy) provides [`tree`](https://d3js.org/d3-hierarchy/tree) and
+  [`cluster`](https://d3js.org/d3-hierarchy/cluster) layouts for hierarchical data.
+  D3 `tree` is the selected implementation for the canonical taxonomy layout because it implements the tidy-tree family
+  directly.
+  D3 `cluster` remains a related reference, but it aligns leaves for dendrogram-style analysis rather than taxonomy
+  editing.
+  For React Flow usage, D3 `tree` effectively assumes uniform node dimensions during layout.
+  That matches IAM Atlas only while taxonomy nodes stay fixed-size.
+- **Layered directed-graph layouts.**
+  [Dagre](https://github.com/dagrejs/dagre/wiki), ELK Layered, and Graphviz `dot` belong to this broader family.
+  ELK Layered is documented in the
+  [ELK reference](https://eclipse.dev/elk/reference/algorithms/org-eclipse-elk-layered.html).
+  These algorithms are good for directed graphs, dependency diagrams, routed edges, ports, and compound diagrams.
+  Dagre is the simplest React Flow-oriented runner-up, while ELK is the stronger future fallback for advanced diagrams.
+- **Force, constraint, and general graph layouts.**
+  [D3 force](https://d3js.org/d3-force/simulation), [WebCoLa](https://github.com/tgdwyer/WebCola), and
+  [Cytoscape.js layouts](https://js.cytoscape.org/#layouts) are useful for organic network views, graph analysis,
+  grouping, or constraint-based diagrams.
+  They are weaker defaults for a stable taxonomy browser because they are broader than the canonical tree problem.
+  They are also often iterative or tied to a different graph-rendering model.
+
+| Option                               | Examples                         | Best for                      | IAM Atlas fit              |
+|--------------------------------------|----------------------------------|-------------------------------|----------------------------|
+| Tidy-tree family                     | Reingold-Tilford, Buchheim       | Stable rooted taxonomies.     | Selected algorithm family. |
+| D3 hierarchy                         | D3 tree, D3 cluster              | Tree and dendrogram layouts.  | Selected through D3 tree.  |
+| Layered directed graph               | Dagre, ELK Layered, Graphviz dot | DAGs and routed diagrams.     | Future fallback.           |
+| Force, constraint, and general graph | D3 force, WebCoLa, Cytoscape     | Organic or analytical graphs. | Poor default.              |
+
+The frontend should therefore use D3 hierarchy's tree layout for the canonical taxonomy canvas.
+This favors semantic fit over the simplest React Flow integration because IAM Atlas primarily renders a rooted taxonomy,
+not an arbitrary directed graph.
+
+This decision introduces one deliberate constraint: taxonomy nodes in the canonical tree view should use fixed layout
+dimensions.
+That constraint is acceptable for the current design.
+Taxonomy nodes are design-system components with predictable visual size.
+It also improves layout stability, makes the layout easier to test, and avoids measuring rendered React nodes before
+every layout pass.
+
+Dagre remains the closest implementation-oriented alternative.
+It should be reconsidered if IAM Atlas later needs a third-party auto-layout quickly, mixed node dimensions, non-tree
+cross-links in the same layout, or a layout that follows React Flow's graph model more directly.
+ELK should be reconsidered only if IAM Atlas grows into a more complex diagramming tool with compound graphs, ports,
+edge routing, or multiple relationship types.
+
+Graphviz, WebCoLa, Cytoscape, and force-directed layouts should remain reference points rather than current choices.
+They become relevant only if IAM Atlas moves away from a React Flow-rendered taxonomy tree toward batch diagramming,
+constraint-driven graph interaction, or general graph analysis.
+
+### Visibility And Search Behavior
 
 Collapse and expand actions update expansion state, not stored node data.
 Expanding a node makes its descendants eligible for the visible tree.
@@ -153,6 +230,14 @@ Search uses a derived text index over searchable node labels.
 Submitting a query returns matching node IDs and enough ancestor context to distinguish results.
 Selecting a result expands its ancestor path, selects the target node, and asks React Flow to bring the node into view.
 This keeps search, navigation, and rendering coordinated without duplicating taxonomy state across components.
+
+### Canvas Viewport Behavior
+
+Canvas resizing should not change the tree layout itself.
+When a sidebar opens or closes, adjust the React Flow viewport and fit behavior instead of recomputing node positions
+from the available screen width.
+
+### Pure Derivation And Render Safety
 
 Domain and derivation logic should be pure TypeScript where practical.
 Hierarchy operations, validation rules, sorting, search matching, breadcrumb calculation, and graph layout derivation

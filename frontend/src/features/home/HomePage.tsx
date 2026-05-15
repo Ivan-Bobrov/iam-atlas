@@ -1,12 +1,18 @@
+import { type Ref } from "react"
+
 import { HomeHero } from "./components/HomeHero"
 import { HomeTextSection } from "./components/HomeTextSection"
 
-export function HomePage() {
-  return (
-    <div className="flex w-full flex-col items-center pb-5">
-      <HomeHero />
+type HomePageProps = {
+  heroRef: Ref<HTMLElement>
+}
 
-      <div className="flex w-full flex-col items-center gap-5 px-6 sm:px-10 lg:px-16">
+export function HomePage({ heroRef }: HomePageProps) {
+  return (
+    <div className="flex w-full flex-col items-center">
+      <HomeHero heroRef={heroRef} />
+
+      <div className="flex min-h-svh w-full flex-col items-center gap-5 px-6 pt-8 pb-24 sm:px-10 lg:px-16">
         <HomeTextSection title="PROJECT BACKGROUND">
           <p>
             IAM Atlas emerged from the need to make the Identity and Access

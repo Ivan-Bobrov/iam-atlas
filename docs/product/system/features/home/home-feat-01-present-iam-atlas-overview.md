@@ -16,6 +16,10 @@ sections.
 - [ ] The system shall summarize the core taxonomy capabilities documented in the taxonomy feature specifications.
 - [ ] The system shall display maintainer information relevant to the current version.
 - [ ] The system shall allow users to navigate from the Home route to the Taxonomy route.
+- [ ] The system shall hide primary navigation while the Home hero fills the viewport.
+- [ ] The system shall show primary navigation as a fixed control after users scroll the hero down.
+- [ ] The system shall allow the supporting overview sections to align with the top of the viewport after the Home hero
+      has scrolled out of view.
 
 ## Constraints
 

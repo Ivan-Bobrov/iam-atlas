@@ -1,4 +1,4 @@
-import { type CSSProperties } from "react"
+import { type CSSProperties, type Ref } from "react"
 
 import hawHamburgLogoUrl from "@/assets/home/haw-hamburg-logo.png"
 import taxonomyPreviewUrl from "@/assets/home/taxonomy-preview.png"
@@ -14,11 +14,16 @@ const taxonomyPreviewStyle = {
   backgroundImage: `url(${taxonomyPreviewUrl})`,
 } satisfies CSSProperties
 
-export function HomeHero() {
+type HomeHeroProps = {
+  heroRef: Ref<HTMLElement>
+}
+
+export function HomeHero({ heroRef }: HomeHeroProps) {
   return (
     <section
       aria-labelledby="home-hero-title"
       className="flex min-h-svh w-full flex-col overflow-hidden"
+      ref={heroRef}
     >
       <div className="flex flex-1 items-center justify-start">
         <div className="flex h-[94px] items-center gap-3 rounded-r-xl bg-surface-logo px-6 py-3">

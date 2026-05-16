@@ -13,6 +13,8 @@ These tools support implementation, documentation, design refinement, version co
 |-------------------------|--------------------------|-----------------------------------------------------------------|----------------------------------|
 | Documentation format    | GitHub Flavored Markdown | Stores product, system, and process docs.                       | [GFM][gfm]                       |
 | Development environment | IntelliJ IDEA            | Supports coding, navigation, and refactoring.                   | [IntelliJ IDEA][intellij]        |
+| Runtime environment     | fnm                      | Manages Node.js versions across development environments.       | [fnm][fnm]                       |
+| Package manager         | corepack                 | Installs and manages the project's pinned pnpm version.         | [corepack][corepack]             |
 | Inline AI assistance    | GitHub Copilot           | Supports short ideation and inline help.                        | [Copilot][copilot]               |
 | Agentic AI assistance   | Codex                    | Supports larger docs and implementation tasks.                  | [Codex][codex]                   |
 | Design and prototyping  | Figma                    | Stores design artifacts and interactive prototypes.             | [Figma][figma]                   |
@@ -24,6 +26,10 @@ These tools support implementation, documentation, design refinement, version co
 [gfm]: https://github.github.com/gfm/
 
 [intellij]: https://www.jetbrains.com/idea/
+
+[fnm]: https://github.com/Schniz/fnm
+
+[corepack]: https://nodejs.org/api/corepack.html
 
 [copilot]: https://github.com/features/copilot
 

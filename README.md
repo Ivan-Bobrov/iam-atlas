@@ -65,6 +65,51 @@ The exact runtime requirements and package manager expectation are also declared
 
 ## Setup
 
+### Recommended Local Tool Setup
+
+IAM Atlas expects Node.js `24.x` and pnpm `11.x`.
+The recommended local setup uses [`fnm`](https://www.fnmnode.com/) for Node.js version management and Corepack for
+the project-pinned pnpm version.
+
+On macOS with Homebrew, install and initialize `fnm`:
+
+```sh
+brew install fnm
+echo 'eval "$(fnm env --use-on-cd)"' >> ~/.zshrc
+exec zsh
+```
+
+Then install and activate the Node.js version declared by the frontend:
+
+```sh
+cd frontend
+fnm install
+fnm use
+
+node -v
+```
+
+Enable Corepack and install the pnpm version declared in `frontend/package.json`:
+
+```sh
+npm install --global corepack@latest
+corepack enable pnpm
+corepack install
+
+pnpm -v
+```
+
+After this initial setup, `fnm` automatically switches to the configured Node.js version when entering the frontend
+directory.
+Corepack uses the pnpm version declared in `frontend/package.json`.
+
+> [!WARNING]
+> The global Corepack installation belongs to the currently active Node.js installation managed by `fnm`.
+> If another Node.js version is installed and used later, Corepack may need to be enabled again for that Node.js
+> installation.
+
+### Install Dependencies
+
 Install the frontend dependencies from the frontend workspace:
 
 ```sh

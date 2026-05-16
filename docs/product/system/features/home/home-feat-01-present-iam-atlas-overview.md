@@ -16,26 +16,26 @@ state, or taxonomy data.
 
 ## Scope
 
-- [ ] The system shall display the IAM Atlas name and a concise description of the application purpose.
-- [ ] The system shall display a non-interactive visual preview of the IAM taxonomy on layouts wide enough for the
+- [x] The system shall display the IAM Atlas name and a concise description of the application purpose.
+- [x] The system shall display a non-interactive visual preview of the IAM taxonomy on layouts wide enough for the
       preview to remain legible.
-- [ ] The system shall adapt the Home page layout across phone, medium, and large desktop viewports without relying on
+- [x] The system shall adapt the Home page layout across phone, medium, and large desktop viewports without relying on
       browser zoom or global page scaling.
-- [ ] The system shall display project background information that explains why IAM Atlas exists.
-- [ ] The system shall summarize the core taxonomy capabilities documented in the taxonomy feature specifications.
-- [ ] The system shall display maintainer information relevant to the current version.
+- [x] The system shall display project background information that explains why IAM Atlas exists.
+- [x] The system shall summarize the core taxonomy capabilities documented in the taxonomy feature specifications.
+- [x] The system shall display maintainer information relevant to the current version.
 - [ ] The system shall allow users to navigate from the Home route to the Taxonomy route.
-- [ ] The system shall hide primary navigation while the Home hero fills the viewport.
-- [ ] The system shall show primary navigation as a fixed control after users scroll the hero down.
-- [ ] The system shall allow the supporting overview sections to align with the top of the viewport after the Home hero
+- [x] The system shall hide primary navigation while the Home hero fills the viewport.
+- [x] The system shall show primary navigation as a fixed control after users scroll the hero down.
+- [x] The system shall allow the supporting overview sections to align with the top of the viewport after the Home hero
       has scrolled out of view.
 
 ## Constraints
 
-- [ ] The Home page shall not create, modify, delete, persist, or otherwise mutate taxonomy data.
-- [ ] The taxonomy preview shall not be treated as the canonical taxonomy visualization.
-- [ ] The core feature summary shall remain consistent with the taxonomy feature specifications.
-- [ ] The Home page shall not introduce separate taxonomy behavior outside the Taxonomy route.
+- [x] The Home page shall not create, modify, delete, persist, or otherwise mutate taxonomy data.
+- [x] The taxonomy preview shall not be treated as the canonical taxonomy visualization.
+- [x] The core feature summary shall remain consistent with the taxonomy feature specifications.
+- [x] The Home page shall not introduce separate taxonomy behavior outside the Taxonomy route.
 
 ## Quality Alignment
 

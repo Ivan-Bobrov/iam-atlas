@@ -9,15 +9,16 @@ These tools support implementation, documentation, design refinement, version co
 
 ## Tooling
 
-| Category                | Tool                     | Role in IAM Atlas                                   | Reference                 |
-|-------------------------|--------------------------|-----------------------------------------------------|---------------------------|
-| Documentation format    | GitHub Flavored Markdown | Stores product, system, and process docs.           | [GFM][gfm]                |
-| Development environment | IntelliJ IDEA            | Supports coding, navigation, and refactoring.       | [IntelliJ IDEA][intellij] |
-| Inline AI assistance    | GitHub Copilot           | Supports short ideation and inline help.            | [Copilot][copilot]        |
-| Agentic AI assistance   | Codex                    | Supports larger docs and implementation tasks.      | [Codex][codex]            |
-| Design and prototyping  | Figma                    | Stores design artifacts and interactive prototypes. | [Figma][figma]            |
-| Version control         | git                      | Tracks local history and scoped changes.            | [git][git]                |
-| Repository hosting      | GitHub                   | Hosts the repository and pull-request review.       | [GitHub][github]          |
+| Category                | Tool                     | Role in IAM Atlas                                        | Reference                        |
+|-------------------------|--------------------------|----------------------------------------------------------|----------------------------------|
+| Documentation format    | GitHub Flavored Markdown | Stores product, system, and process docs.                | [GFM][gfm]                       |
+| Development environment | IntelliJ IDEA            | Supports coding, navigation, and refactoring.            | [IntelliJ IDEA][intellij]        |
+| Inline AI assistance    | GitHub Copilot           | Supports short ideation and inline help.                 | [Copilot][copilot]               |
+| Agentic AI assistance   | Codex                    | Supports larger docs and implementation tasks.           | [Codex][codex]                   |
+| Design and prototyping  | Figma                    | Stores design artifacts and interactive prototypes.      | [Figma][figma]                   |
+| Version control         | git                      | Tracks local history and scoped changes.                 | [git][git]                       |
+| Repository hosting      | GitHub                   | Hosts the repository and pull-request review.            | [GitHub][github]                 |
+| Continuous integration  | GitHub Actions           | Verifies frontend formatting, linting, types, and tests. | [GitHub Actions][github-actions] |
 
 [gfm]: https://github.github.com/gfm/
 
@@ -32,3 +33,5 @@ These tools support implementation, documentation, design refinement, version co
 [git]: https://git-scm.com
 
 [github]: https://github.com
+
+[github-actions]: https://github.com/features/actions

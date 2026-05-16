@@ -18,7 +18,7 @@ const taxonomyPreviewStyle = {
 const logoLabelClassName = cn(
   "flex h-[94px] items-center gap-3 rounded-r-xl bg-surface-logo px-6 py-3 2xl:h-[110px] 2xl:gap-4 2xl:px-8 2xl:py-4",
   "transition-[opacity,translate] duration-300 ease-out",
-  "motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-left-8 motion-safe:fill-mode-both",
+  "motion-safe:animate-in motion-safe:fill-mode-both motion-safe:fade-in motion-safe:slide-in-from-left-8",
   "motion-reduce:translate-x-0 motion-reduce:opacity-100 motion-reduce:transition-none"
 )
 
@@ -70,8 +70,8 @@ const taxonomyPreviewWrapperClassName =
 const taxonomyPreviewClassName = cn(
   "aspect-[10/3] w-full max-w-full bg-contain bg-center bg-no-repeat",
   "md:w-[var(--home-hero-preview-width)]",
-  "motion-safe:animate-in motion-safe:fade-in motion-safe:zoom-in-95 motion-safe:slide-in-from-right-3",
-  "motion-safe:duration-500 motion-safe:ease-out motion-safe:fill-mode-both motion-safe:delay-300"
+  "motion-safe:animate-in motion-safe:zoom-in-95 motion-safe:fade-in motion-safe:slide-in-from-right-3",
+  "motion-safe:delay-300 motion-safe:duration-500 motion-safe:ease-out motion-safe:fill-mode-both"
 )
 
 type HomeHeroProps = {

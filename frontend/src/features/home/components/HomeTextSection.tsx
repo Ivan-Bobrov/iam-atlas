@@ -56,9 +56,7 @@ export function HomeTextSection({ children, title }: HomeTextSectionProps) {
       ref={ref}
     >
       <h2 className={homeTextSectionTitleClassName}>{title}</h2>
-      <div className={homeTextSectionBodyClassName}>
-        {children}
-      </div>
+      <div className={homeTextSectionBodyClassName}>{children}</div>
     </section>
   )
 }

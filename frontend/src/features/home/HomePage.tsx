@@ -27,10 +27,7 @@ export function HomePage({
         logoLabelVisibility={logoLabelVisibility}
       />
 
-      <div
-        className={homeOverviewClassName}
-        ref={overviewRef}
-      >
+      <div className={homeOverviewClassName} ref={overviewRef}>
         <HomeTextSection title="PROJECT BACKGROUND">
           <p>
             IAM Atlas emerged from the need to make the Identity and Access

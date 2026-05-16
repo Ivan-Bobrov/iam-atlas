@@ -17,8 +17,8 @@ export function TaxonomyOverviewPlaceholder() {
         </h2>
         <p className="max-w-2xl leading-7 text-muted-foreground">
           This scaffold keeps IAM Atlas concepts separate from reusable UI
-          primitives. The taxonomy feature area will own node models,
-          hierarchy rendering, local persistence, and interaction state.
+          primitives. The taxonomy feature area will own node models, hierarchy
+          rendering, local persistence, and interaction state.
         </p>
 
         <div className="flex flex-wrap gap-3 pt-2">

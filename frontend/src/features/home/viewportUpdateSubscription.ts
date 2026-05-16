@@ -32,9 +32,7 @@ function removeViewportUpdateListeners() {
   window.removeEventListener("resize", requestViewportUpdate)
 }
 
-export function subscribeToViewportUpdates(
-  callback: ViewportUpdateCallback
-) {
+export function subscribeToViewportUpdates(callback: ViewportUpdateCallback) {
   if (typeof window === "undefined") {
     return () => {}
   }

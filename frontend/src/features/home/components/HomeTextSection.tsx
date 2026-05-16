@@ -9,8 +9,19 @@ type HomeTextSectionProps = {
   title: string
 }
 
-const homeTextSectionClassName =
-  "flex w-full max-w-[930px] flex-col gap-5 border-t border-border py-5 transition-[opacity,transform] duration-500 ease-out motion-reduce:translate-y-0 motion-reduce:opacity-100 motion-reduce:transition-none md:flex-row md:items-start md:justify-center"
+const homeTextSectionClassName = cn(
+  "grid w-full max-w-[76rem] grid-cols-1 gap-5 border-t border-border py-5",
+  "transition-[opacity,transform] duration-500 ease-out",
+  "motion-reduce:translate-y-0 motion-reduce:opacity-100 motion-reduce:transition-none",
+  "md:grid-cols-[minmax(11rem,22rem)_minmax(0,48rem)] md:items-start md:justify-center",
+  "lg:gap-8 xl:py-6"
+)
+
+const homeTextSectionTitleClassName =
+  "text-[clamp(1.25rem,0.95vw,1.375rem)] leading-[1.4] font-medium text-muted-foreground md:max-w-[22rem]"
+
+const homeTextSectionBodyClassName =
+  "max-w-[48rem] text-[clamp(1rem,0.88vw,1.125rem)] leading-[1.65] text-foreground md:text-justify"
 
 function getHomeTextSectionMotionClassName({
   hasEnteredViewport,
@@ -44,10 +55,8 @@ export function HomeTextSection({ children, title }: HomeTextSectionProps) {
       )}
       ref={ref}
     >
-      <h2 className="flex-1 text-xl leading-7 font-medium text-muted-foreground md:max-w-[350px]">
-        {title}
-      </h2>
-      <div className="flex-1 text-base leading-[26px] text-foreground md:max-w-[750px] md:text-justify">
+      <h2 className={homeTextSectionTitleClassName}>{title}</h2>
+      <div className={homeTextSectionBodyClassName}>
         {children}
       </div>
     </section>

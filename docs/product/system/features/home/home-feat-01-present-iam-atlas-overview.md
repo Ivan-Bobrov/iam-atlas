@@ -19,6 +19,8 @@ state, or taxonomy data.
 - [ ] The system shall display the IAM Atlas name and a concise description of the application purpose.
 - [ ] The system shall display a non-interactive visual preview of the IAM taxonomy on layouts wide enough for the
       preview to remain legible.
+- [ ] The system shall adapt the Home page layout across phone, medium, and large desktop viewports without relying on
+      browser zoom or global page scaling.
 - [ ] The system shall display project background information that explains why IAM Atlas exists.
 - [ ] The system shall summarize the core taxonomy capabilities documented in the taxonomy feature specifications.
 - [ ] The system shall display maintainer information relevant to the current version.

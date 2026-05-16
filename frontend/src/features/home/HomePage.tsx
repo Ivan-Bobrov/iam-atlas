@@ -10,6 +10,9 @@ type HomePageProps = {
   overviewRef: Ref<HTMLDivElement>
 }
 
+const homeOverviewClassName =
+  "flex min-h-svh w-full flex-col items-center gap-5 px-6 pt-8 pb-24 sm:px-10 lg:px-16 xl:pt-10 2xl:gap-6 2xl:px-24"
+
 export function HomePage({
   heroContentVisibility,
   heroRef,
@@ -25,7 +28,7 @@ export function HomePage({
       />
 
       <div
-        className="flex min-h-svh w-full flex-col items-center gap-5 px-6 pt-8 pb-24 sm:px-10 lg:px-16"
+        className={homeOverviewClassName}
         ref={overviewRef}
       >
         <HomeTextSection title="PROJECT BACKGROUND">

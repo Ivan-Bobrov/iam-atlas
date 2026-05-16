@@ -15,8 +15,13 @@ export default defineConfig({
   test: {
     clearMocks: true,
     coverage: {
-      exclude: ["src/**/*.test.{ts,tsx}", "src/test/**"],
-      include: ["src/app/**/*.{ts,tsx}", "src/features/home/**/*.{ts,tsx}"],
+      exclude: [
+        "src/**/*.test.{ts,tsx}",
+        "src/test/**",
+        "src/main.tsx",
+        "src/components/ui/**",
+      ],
+      include: ["src/**/*.{ts,tsx}"],
       provider: "v8",
       reporter: ["text", "html"],
       reportsDirectory: "./coverage",

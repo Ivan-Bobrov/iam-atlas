@@ -18,7 +18,7 @@ These tools support implementation, documentation, design refinement, version co
 | Design and prototyping  | Figma                    | Stores design artifacts and interactive prototypes.             | [Figma][figma]                   |
 | Version control         | git                      | Tracks local history and scoped changes.                        | [git][git]                       |
 | Repository hosting      | GitHub                   | Hosts the repository and pull-request review.                   | [GitHub][github]                 |
-| Continuous integration  | GitHub Actions           | Verifies frontend formatting, linting, types, and tests.        | [GitHub Actions][github-actions] |
+| Continuous integration  | GitHub Actions           | Verifies frontend formatting, linting, tests, and builds.       | [GitHub Actions][github-actions] |
 | Dependency management   | GitHub Dependabot        | Automates dependency updates and security vulnerability alerts. | [Dependabot][dependabot]         |
 
 [gfm]: https://github.github.com/gfm/

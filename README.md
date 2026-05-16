@@ -46,10 +46,12 @@ To work with the app locally, you need:
 - [Node.js](https://nodejs.org/) version `24.x`
 - [pnpm](https://pnpm.io/) version `11.x`
 
-The exact runtime requirements are also declared in [frontend/package.json](frontend/package.json):
+The exact runtime requirements and package manager expectation are also declared in
+[frontend/package.json](frontend/package.json):
 
 ```json
 {
+  "packageManager": "pnpm@11.1.2",
   "engines": {
     "node": ">=24 <25",
     "pnpm": ">=11 <12"
@@ -116,7 +118,9 @@ The suite uses Testing Library for React behavior tests and jsdom for browser-li
 pnpm test:coverage
 ```
 
-Runs the same Vitest suite with coverage reporting for the Home route and related application composition.
+Runs the same Vitest suite with coverage reporting for frontend source files.
+Coverage intentionally excludes test files, test setup code, the React entry point, and generated shadcn/ui component
+source.
 
 ### Build
 
@@ -143,7 +147,8 @@ Stop the preview server with `Ctrl+C`.
 pnpm check
 ```
 
-Runs the main verification sequence for the frontend: type checking, linting, tests, and production build.
+Runs the main verification sequence for the frontend: formatting, linting, tests, and production build.
+TypeScript validation is part of the production build because `pnpm build` runs the TypeScript build before Vite.
 
 ### Format
 
@@ -151,8 +156,16 @@ Runs the main verification sequence for the frontend: type checking, linting, te
 pnpm format
 ```
 
-Formats TypeScript and React source files with Prettier.
+Formats frontend source and configuration files with Prettier.
 This command writes formatting changes to matching files.
+Markdown files are intentionally excluded because repository Markdown follows its own line-wrapping rules.
+
+```sh
+pnpm format:check
+```
+
+Checks whether the same frontend files are already formatted.
+This command is used by `pnpm check` and does not write changes.
 
 ## Contributing
 

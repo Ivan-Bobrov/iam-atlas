@@ -7,6 +7,13 @@ provides a direct entry point into the taxonomy workspace.
 The Home route introduces this information as a full-viewport entrance before users scroll to the supporting overview
 sections.
 
+Home page motion is a decorative orientation aid.
+The logo strip, hero content, taxonomy preview, fixed navigation, and supporting overview sections may use subtle fade,
+slide, or scale animations.
+Supporting overview sections may animate both into and out of view as the user scrolls through the Home page.
+These animations must preserve native scrolling, respect reduced-motion preferences, and never change navigation, route
+state, or taxonomy data.
+
 ## Scope
 
 - [ ] The system shall display the IAM Atlas name and a concise description of the application purpose.

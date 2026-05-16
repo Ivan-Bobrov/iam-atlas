@@ -4,15 +4,30 @@ import { HomeHero } from "./components/HomeHero"
 import { HomeTextSection } from "./components/HomeTextSection"
 
 type HomePageProps = {
+  heroContentVisibility: number
   heroRef: Ref<HTMLElement>
+  logoLabelVisibility: number
+  overviewRef: Ref<HTMLDivElement>
 }
 
-export function HomePage({ heroRef }: HomePageProps) {
+export function HomePage({
+  heroContentVisibility,
+  heroRef,
+  logoLabelVisibility,
+  overviewRef,
+}: HomePageProps) {
   return (
     <div className="flex w-full flex-col items-center">
-      <HomeHero heroRef={heroRef} />
+      <HomeHero
+        heroContentVisibility={heroContentVisibility}
+        heroRef={heroRef}
+        logoLabelVisibility={logoLabelVisibility}
+      />
 
-      <div className="flex min-h-svh w-full flex-col items-center gap-5 px-6 pt-8 pb-24 sm:px-10 lg:px-16">
+      <div
+        className="flex min-h-svh w-full flex-col items-center gap-5 px-6 pt-8 pb-24 sm:px-10 lg:px-16"
+        ref={overviewRef}
+      >
         <HomeTextSection title="PROJECT BACKGROUND">
           <p>
             IAM Atlas emerged from the need to make the Identity and Access

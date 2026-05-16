@@ -103,6 +103,21 @@ pnpm lint
 Runs ESLint over the frontend project.
 This checks the source code for configured style, correctness, and React-related issues.
 
+### Test
+
+```sh
+pnpm test
+```
+
+Runs the Vitest suite once.
+The suite uses Testing Library for React behavior tests and jsdom for browser-like DOM APIs.
+
+```sh
+pnpm test:coverage
+```
+
+Runs the same Vitest suite with coverage reporting for the Home route and related application composition.
+
 ### Build
 
 ```sh
@@ -128,8 +143,7 @@ Stop the preview server with `Ctrl+C`.
 pnpm check
 ```
 
-Runs the main verification sequence for the frontend: type checking, linting, and production build.
-There is no dedicated test script yet, so this is the main project check for now.
+Runs the main verification sequence for the frontend: type checking, linting, tests, and production build.
 
 ### Format
 

@@ -31,8 +31,12 @@ The main frontend documents are:
 - [Frontend Tech Stack](product/system/frontend/tech-stack.md)
 - [UI Design Foundations](product/system/frontend/ui-ux-design/ui-design-foundations.md)
 
-Read the process documentation when working on development workflow, tooling, or AI-assisted work.
-The process area includes repository structure, development tooling, and reusable AI prompts.
+Read the process documentation when working on development workflow, tooling, verification, or AI-assisted work.
+The main process documents are:
+
+- [Repository Structure](process/repository-structure.md)
+- [Development Tooling](process/development-tooling.md)
+- [Testing Strategy](process/testing-strategy.md)
 
 ## AI Agent Context
 

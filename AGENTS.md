@@ -20,8 +20,6 @@ Use
 - the [`docs/`](docs/) directory as the main source of project knowledge.
   The documentation may include product information, requirements, quality goals, architecture, design decisions,
   technical stack information, feature descriptions, and development notes.
-- [repository skills](.agents/skills/) when their descriptions match the task.
-  Multiple skills may be used together when a task spans their scopes.
 - the source directories for implementation details.
 - the test directories for executable verification of expected behavior.
 
@@ -29,6 +27,10 @@ When instructions conflict, `AGENTS.md`, the README, and project documentation t
 and installed third-party skill guidance.
 
 ## Guidelines
+
+### Skills
+
+- Multiple skills may be used together when a task spans their scopes.
 
 ### Markdown Formatting
 

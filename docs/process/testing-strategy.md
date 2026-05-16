@@ -13,6 +13,18 @@ IAM Atlas employs three complementary test layers, each building on the previous
 Choose the smallest set of checks that gives confidence in the behavior, composition, and UI affected by your change.
 Not every change requires all three layers.
 
+## Test Locations and Naming
+
+Frontend tests live under `frontend/src/` next to the source files they verify.
+Shared test setup and reusable test helpers live under `frontend/src/test/`.
+
+Use `*.test.ts` for tests of TypeScript logic that do not render React components.
+Use `*.test.tsx` for tests that render React components or hooks through React and Testing Library.
+
+Name each test file after the source module, component, hook, or behavior it verifies.
+For example, a component test should use a name such as `HomePage.test.tsx`, while a pure behavior test should use a
+name such as `homeMotionPreferences.test.ts`.
+
 ## Unit Tests
 
 Unit tests verify isolated logic with minimal scope.
@@ -33,3 +45,17 @@ interaction states, and rendering issues that jsdom cannot represent.
 Codex performs this layer automatically after executing unit and integration tests.
 Browser UI tests protect the user-facing experience, especially for layout-heavy changes, visual refinements, and
 browser-dependent interactions.
+
+## Quality Scenario Mapping
+
+Feature quality scenarios define the behavior, environment, system response, and response measure that tests should make
+observable.
+They do not require a one-to-one test file for every scenario.
+
+Map each scenario to the smallest test layer that can verify the relevant risk.
+Reliability scenarios usually map to unit or integration tests for domain rules, state transitions,
+persistence behavior, and failure handling.
+Interaction scenarios usually map to integration tests when jsdom can represent the behavior, and to browser UI tests
+when layout, scrolling, focus behavior, responsiveness, or real browser rendering is part of the risk.
+Performance scenarios should guide targeted checks for the operation described by the scenario rather than broad timing
+assertions across unrelated behavior.

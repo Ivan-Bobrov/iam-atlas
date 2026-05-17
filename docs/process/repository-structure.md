@@ -11,6 +11,7 @@ can evolve without crowding each other.
 ```text
 iam-atlas/
 ├── .agents/
+├── .github/
 ├── docs/
 ├── frontend/
 ├── .gitignore
@@ -21,6 +22,9 @@ iam-atlas/
 
 - `.agents/`
     - Contains repository-owned AI-agent skills and supporting instructions.
+- `.github/`
+    - Contains repository-owned GitHub automation.
+    - Currently contains workflow configuration for repository checks.
 - `docs/`
     - Contains product, system, process, architecture, feature, and design documentation.
 - `frontend/`
@@ -33,6 +37,20 @@ iam-atlas/
     - Records externally installed AI-agent skills used by the repository.
 
 Ignored local files, dependency directories, and build outputs are intentionally omitted from this overview.
+
+## GitHub Automation Layout
+
+The GitHub automation tree contains repository-owned configuration for GitHub-hosted automation.
+
+```text
+.github/
+└── workflows/
+```
+
+- `.github/workflows/`
+    - Contains GitHub Actions workflow files.
+    - Currently contains the frontend CI workflow that verifies frontend formatting, linting, tests, and production
+      builds through `pnpm check`.
 
 ## Documentation Layout
 

@@ -15,6 +15,7 @@ The repository has a small top-level structure:
 ```text
 iam-atlas/
 ├── .agents/
+├── .github/
 ├── docs/
 ├── frontend/
 ├── .gitignore
@@ -24,6 +25,7 @@ iam-atlas/
 ```
 
 - `.agents/` contains repository-owned AI-agent skills and supporting instructions for assisted development.
+- `.github/` contains repository-owned GitHub automation, currently including workflow configuration.
 - `docs/` contains product, system, feature, frontend, process, design, and AI-assistance documentation.
 - `frontend/` contains the React application, including its package configuration, source code, styling, and build
   setup.

@@ -9,19 +9,23 @@ These tools support implementation, documentation, design refinement, version co
 
 ## Tooling
 
-| Category                | Tool                     | Role in IAM Atlas                                               | Reference                        |
-|-------------------------|--------------------------|-----------------------------------------------------------------|----------------------------------|
-| Documentation format    | GitHub Flavored Markdown | Stores product, system, and process docs.                       | [GFM][gfm]                       |
-| Development environment | IntelliJ IDEA            | Supports coding, navigation, and refactoring.                   | [IntelliJ IDEA][intellij]        |
-| Runtime environment     | fnm                      | Manages Node.js versions across development environments.       | [fnm][fnm]                       |
-| Package manager         | corepack                 | Installs and manages the project's pinned pnpm version.         | [corepack][corepack]             |
-| Inline AI assistance    | GitHub Copilot           | Supports short ideation and inline help.                        | [Copilot][copilot]               |
-| Agentic AI assistance   | Codex                    | Supports larger docs and implementation tasks.                  | [Codex][codex]                   |
-| Design and prototyping  | Figma                    | Stores design artifacts and interactive prototypes.             | [Figma][figma]                   |
-| Version control         | git                      | Tracks local history and scoped changes.                        | [git][git]                       |
-| Repository hosting      | GitHub                   | Hosts the repository and pull-request review.                   | [GitHub][github]                 |
-| Continuous integration  | GitHub Actions           | Verifies frontend formatting, linting, tests, and builds.       | [GitHub Actions][github-actions] |
-| Dependency management   | GitHub Dependabot        | Automates dependency updates and security vulnerability alerts. | [Dependabot][dependabot]         |
+| Category                | Tool                     | Role in IAM Atlas                                         | Reference                        |
+|-------------------------|--------------------------|-----------------------------------------------------------|----------------------------------|
+| Documentation format    | GitHub Flavored Markdown | Stores product, system, and process docs.                 | [GFM][gfm]                       |
+| Development environment | IntelliJ IDEA            | Supports coding, navigation, and refactoring.             | [IntelliJ IDEA][intellij]        |
+| Runtime environment     | fnm                      | Manages Node.js versions across development environments. | [fnm][fnm]                       |
+| Package manager         | corepack                 | Installs and manages the project's pinned pnpm version.   | [corepack][corepack]             |
+| Inline AI assistance    | GitHub Copilot           | Supports short ideation and inline help.                  | [Copilot][copilot]               |
+| Agentic AI assistance   | Codex                    | Supports larger docs and implementation tasks.            | [Codex][codex]                   |
+| Design and prototyping  | Figma                    | Stores design artifacts and interactive prototypes.       | [Figma][figma]                   |
+| Version control         | git                      | Tracks local history and scoped changes.                  | [git][git]                       |
+| Repository hosting      | GitHub                   | Hosts the repository and pull-request review.             | [GitHub][github]                 |
+| Continuous integration  | GitHub Actions           | Runs the tracked frontend CI workflow.                    | [GitHub Actions][github-actions] |
+| Dependency management   | GitHub Dependabot        | Supports GitHub-managed updates.                          | [Dependabot][dependabot]         |
+
+GitHub Dependabot is currently managed through GitHub repository settings rather than a tracked
+`.github/dependabot.yml` file.
+There is intentionally no local Dependabot configuration file at this stage.
 
 [gfm]: https://github.github.com/gfm/
 

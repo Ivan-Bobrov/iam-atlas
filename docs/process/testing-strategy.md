@@ -42,7 +42,8 @@ Integration tests protect feature-level behavior.
 Browser UI tests verify the application in a real browser, catching visual layout, responsiveness, scrolling,
 interaction states, and rendering issues that jsdom cannot represent.
 
-Codex performs this layer automatically after executing unit and integration tests.
+Browser UI tests are a process-level verification layer performed manually by humans and AI agents.
+Use this layer when a change needs real browser confidence.
 Browser UI tests protect the user-facing experience, especially for layout-heavy changes, visual refinements, and
 browser-dependent interactions.
 

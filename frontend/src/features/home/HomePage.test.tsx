@@ -1,17 +1,20 @@
 import { createRef } from "react"
 import { render, screen } from "@testing-library/react"
+import { MemoryRouter } from "react-router"
 import { describe, expect, it } from "vitest"
 
 import { HomePage } from "./HomePage"
 
 function renderHomePage() {
   return render(
-    <HomePage
-      heroRef={createRef<HTMLElement>()}
-      heroContentVisibility={1}
-      logoLabelVisibility={1}
-      overviewRef={createRef<HTMLDivElement>()}
-    />
+    <MemoryRouter>
+      <HomePage
+        heroRef={createRef<HTMLElement>()}
+        heroContentVisibility={1}
+        logoLabelVisibility={1}
+        overviewRef={createRef<HTMLDivElement>()}
+      />
+    </MemoryRouter>
   )
 }
 

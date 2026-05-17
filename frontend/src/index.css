@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "@xyflow/react/dist/style.css";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 @import "@fontsource-variable/inter";
@@ -12,7 +13,12 @@
 @theme inline {
   --font-heading: var(--font-sans);
   --font-sans: "Inter Variable", sans-serif;
+  --shadow-floating-control: var(--floating-control-shadow);
   --shadow-navigation: 0 8px 24px 0 rgb(0 0 0 / 12%);
+  --spacing-floating-control-offset: var(--floating-control-offset);
+  --spacing-taxonomy-control: var(--taxonomy-control-size);
+  --spacing-taxonomy-node-height: var(--taxonomy-node-height);
+  --spacing-taxonomy-node-width: var(--taxonomy-node-width);
   --color-primary-hover: var(--primary-hover);
   --color-secondary-hover: var(--secondary-hover);
   --color-secondary-border: var(--secondary-border);
@@ -104,7 +110,13 @@
   --chart-3: #61989e;
   --chart-4: var(--iam-color-cutty-sark);
   --chart-5: var(--iam-color-deep-space-sparkle);
+  --floating-control-offset: 20px;
+  --floating-control-shadow: 0 8px 24px 0 rgb(0 0 0 / 12%);
   --radius: 0.75rem;
+  --taxonomy-connector-stroke: 2px;
+  --taxonomy-control-size: 48px;
+  --taxonomy-node-height: 50px;
+  --taxonomy-node-width: 150px;
   --sidebar: var(--iam-color-spring-wood);
   --sidebar-foreground: var(--iam-color-cutty-sark);
   --sidebar-primary: var(--iam-color-cutty-sark);

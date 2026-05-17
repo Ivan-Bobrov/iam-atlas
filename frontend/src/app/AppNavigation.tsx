@@ -1,4 +1,5 @@
 import { House, Network, type LucideIcon } from "lucide-react"
+import { NavLink } from "react-router"
 
 import { cn } from "@/lib/utils"
 
@@ -10,14 +11,10 @@ const routeIcons: Record<AppRouteId, LucideIcon> = {
 }
 
 type AppNavigationProps = {
-  activeRouteId: AppRouteId
   className?: string
 }
 
-export function AppNavigation({
-  activeRouteId,
-  className,
-}: AppNavigationProps) {
+export function AppNavigation({ className }: AppNavigationProps) {
   return (
     <nav
       aria-label="Primary navigation"
@@ -29,24 +26,29 @@ export function AppNavigation({
       <ul className="flex items-center justify-center gap-2">
         {appRoutes.map((route) => {
           const Icon = routeIcons[route.id]
-          const isActive = route.id === activeRouteId
 
           return (
             <li key={route.id}>
-              <a
-                aria-current={isActive ? "page" : undefined}
-                aria-label={isActive ? undefined : route.label}
-                className={cn(
-                  "inline-flex h-8 items-center justify-center rounded-md leading-5 font-medium transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/30",
-                  isActive
-                    ? "gap-1 bg-primary px-2 py-1 text-sm text-primary-foreground"
-                    : "size-8 p-1 text-foreground/80 hover:bg-muted hover:text-foreground"
-                )}
-                href={route.path}
+              <NavLink
+                aria-label={route.label}
+                className={({ isActive }) =>
+                  cn(
+                    "inline-flex h-8 items-center justify-center rounded-md leading-5 font-medium transition-colors duration-200 outline-none focus-visible:ring-3 focus-visible:ring-ring/30",
+                    isActive
+                      ? "gap-1 bg-primary px-2 py-1 text-sm text-primary-foreground"
+                      : "size-8 p-1 text-foreground/80 hover:bg-muted hover:text-foreground"
+                  )
+                }
+                end={route.path === "/"}
+                to={route.path}
               >
-                <Icon aria-hidden="true" className="size-6" />
-                {isActive ? <span>{route.label}</span> : null}
-              </a>
+                {({ isActive }) => (
+                  <>
+                    <Icon aria-hidden="true" className="size-6" />
+                    {isActive ? <span>{route.label}</span> : null}
+                  </>
+                )}
+              </NavLink>
             </li>
           )
         })}

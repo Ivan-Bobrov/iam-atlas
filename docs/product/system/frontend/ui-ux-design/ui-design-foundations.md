@@ -106,3 +106,4 @@ separators consistent.
 
 Additional size variables define recurring component dimensions.
 These include icon sizes, control heights, minimum taxonomy node dimensions, sidebar width, and expanded search width.
+Shared floating-control offsets define the bottom rail used by canvas controls and persistent navigation.

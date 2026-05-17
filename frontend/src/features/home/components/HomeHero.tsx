@@ -1,4 +1,5 @@
 import { type CSSProperties, type Ref } from "react"
+import { Link } from "react-router"
 
 import hawHamburgLogoUrl from "@/assets/home/haw-hamburg-logo.png"
 import taxonomyPreviewUrl from "@/assets/home/taxonomy-preview.png"
@@ -6,10 +7,9 @@ import tessaLogoUrl from "@/assets/home/tessa-logo.png"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 
-import { appRoutes } from "@/app/routes"
+import { getAppRoutePath } from "@/app/routes"
 
-const taxonomyRoutePath =
-  appRoutes.find((route) => route.id === "taxonomy")?.path ?? "/taxonomy"
+const taxonomyRoutePath = getAppRoutePath("taxonomy")
 
 const taxonomyPreviewStyle = {
   backgroundImage: `url(${taxonomyPreviewUrl})`,
@@ -141,7 +141,7 @@ export function HomeHero({
             </div>
 
             <Button asChild className={heroButtonClassName} size="lg">
-              <a href={taxonomyRoutePath}>Explore IAM Taxonomy</a>
+              <Link to={taxonomyRoutePath}>Explore IAM Taxonomy</Link>
             </Button>
           </div>
 

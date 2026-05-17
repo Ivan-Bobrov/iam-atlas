@@ -40,9 +40,19 @@ hierarchy rules, or storage.
 
 The Figma page mockups define the visible Home and Taxonomy route surfaces.
 The architecture treats these pages as composition roots, not as owners of feature behavior.
+The root application uses a React Router app shell around the route surfaces.
+The shell owns app-wide page structure, persistent primary navigation, and lightweight route-entry animation.
+Child routes render their page surfaces through the shell outlet.
 
-- The Home route composes static product information, the design-system navigation, and a non-interactive taxonomy
-  preview.
+The primary navigation stays mounted across Home and Taxonomy route changes.
+This keeps navigation state stable and lets React Router handle active link semantics.
+Route surfaces may still influence shell chrome when that behavior belongs to the page contract.
+The Home route uses this route-to-shell signal to keep the primary navigation hidden, inert, and unavailable to
+assistive technologies while the hero fills the viewport.
+After the Home hero scrolls away, the same mounted navigation becomes visible again.
+
+- The Home route composes static product information, a non-interactive taxonomy preview, and the shell navigation
+  visibility signal.
   Its call to action navigates to the Taxonomy route.
 - The Taxonomy route composes the taxonomy workspace.
   Workspace modes such as browsing, searching, viewing details, editing, and creating a child node are UI state inside
@@ -137,6 +147,9 @@ models.
 The canvas uses React Flow as the rendering adapter for pan, zoom, fit-view, rendered nodes, and rendered edges.
 React Flow receives view models derived from taxonomy data.
 It must not become the canonical taxonomy store.
+Floating canvas chrome, such as zoom and fit-view controls, may use React Flow context while remaining outside the
+clipped graph surface.
+This keeps graph overflow contained without clipping floating control shadows.
 
 ### Visible Tree And Layout Pipeline
 

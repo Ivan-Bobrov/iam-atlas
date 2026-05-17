@@ -18,6 +18,7 @@ developer experience enough to justify the additional dependency.
 | Formatting         | Prettier        | Formats source and orders Tailwind classes.               | [Prettier][prettier]               |
 | Language           | TypeScript      | Types taxonomy data and frontend workflows.               | [TypeScript][typescript]           |
 | UI library         | React           | Implements taxonomy views and workflows.                  | [React][react]                     |
+| Client routing     | React Router    | Provides route matching and app-shell navigation.          | [React Router][react-router]       |
 | Styling            | Tailwind CSS    | Implements layout and design tokens.                      | [Tailwind CSS][tailwind]           |
 | UI composition     | shadcn/ui + CLI | Guides composition and adds local component source files. | [shadcn/ui][shadcn]                |
 | Icons              | Lucide React    | Provides a consistent icon family.                        | [Lucide][lucide]                   |
@@ -38,6 +39,8 @@ developer experience enough to justify the additional dependency.
 [typescript]: https://www.typescriptlang.org
 
 [react]: https://react.dev
+
+[react-router]: https://reactrouter.com
 
 [react-flow]: https://reactflow.dev
 

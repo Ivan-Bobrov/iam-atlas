@@ -1,0 +1,113 @@
+import type { ComponentType, ReactNode } from "react"
+import { vi } from "vitest"
+
+type TestNode = {
+  data?: Record<string, unknown>
+  height?: number
+  id: string
+  position?: {
+    x: number
+    y: number
+  }
+  type?: string
+  width?: number
+}
+
+type TestNodeComponentProps = {
+  data: Record<string, unknown>
+  dragging: boolean
+  id: string
+  isConnectable: boolean
+  positionAbsoluteX: number
+  positionAbsoluteY: number
+  selected: boolean
+  type: string
+  zIndex: number
+}
+
+type TestReactFlowProps = {
+  children?: ReactNode
+  edges?: readonly unknown[]
+  fitView?: boolean
+  nodeTypes?: Record<string, ComponentType<TestNodeComponentProps>>
+  nodes?: readonly TestNode[]
+  nodesConnectable?: boolean
+  nodesDraggable?: boolean
+  proOptions?: {
+    hideAttribution?: boolean
+  }
+}
+
+export const reactFlowActions = {
+  fitView: vi.fn(() => Promise.resolve(true)),
+  getZoom: vi.fn(() => 1),
+  zoomTo: vi.fn(() => Promise.resolve(true)),
+}
+
+export function createReactFlowTestModule() {
+  return {
+    ReactFlow({
+      children,
+      edges = [],
+      fitView = false,
+      nodeTypes = {},
+      nodes = [],
+      nodesConnectable = true,
+      nodesDraggable = true,
+      proOptions,
+    }: TestReactFlowProps) {
+      return (
+        <div
+          aria-label="React Flow canvas"
+          data-edge-count={edges.length}
+          data-fit-view={fitView}
+          data-hide-attribution={proOptions?.hideAttribution ?? false}
+          data-nodes-connectable={nodesConnectable}
+          data-nodes-draggable={nodesDraggable}
+          data-testid="react-flow"
+          role="group"
+        >
+          {nodes.map((node) => {
+            const NodeComponent = node.type ? nodeTypes[node.type] : undefined
+
+            return (
+              <div
+                data-height={node.height}
+                data-node-id={node.id}
+                data-testid={`react-flow-node-${node.id}`}
+                data-width={node.width}
+                key={node.id}
+              >
+                {NodeComponent ? (
+                  <NodeComponent
+                    data={node.data ?? {}}
+                    dragging={false}
+                    id={node.id}
+                    isConnectable={false}
+                    positionAbsoluteX={node.position?.x ?? 0}
+                    positionAbsoluteY={node.position?.y ?? 0}
+                    selected={false}
+                    type={node.type ?? "default"}
+                    zIndex={0}
+                  />
+                ) : (
+                  String(node.data?.label ?? node.id)
+                )}
+              </div>
+            )
+          })}
+          {children}
+        </div>
+      )
+    },
+    ReactFlowProvider({ children }: { children: ReactNode }) {
+      return <div data-testid="react-flow-provider">{children}</div>
+    },
+    useReactFlow() {
+      return {
+        ...reactFlowActions,
+        viewportInitialized: true,
+      }
+    },
+  }
+}

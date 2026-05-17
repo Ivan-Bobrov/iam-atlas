@@ -7,10 +7,11 @@ the taxonomy hierarchy, so the taxonomy can be corrected, refined, and extended 
 
 - [ ] The system shall allow the user to update the editable node information defined in
   [`taxonomy-node-schema.md`](taxonomy-node-schema.md) for an existing node.
-- [ ] The system shall allow the user to change a node's parent when a structural move is required.
-- [ ] When a node is moved, its existing child nodes shall remain attached to that node and be moved together with it.
-- [ ] After a valid modification, the system shall update the taxonomy structure so the modified node remains under its
-  current parent in a valid hierarchical position.
+- [ ] The system shall allow the user to move a node to a different valid parent when a structural move is required.
+- [ ] When a node is moved to a different parent, its existing child nodes shall remain attached to that node and be
+  moved together with it.
+- [ ] After a valid modification, the system shall update the taxonomy structure so the modified node remains in a
+  valid hierarchical position.
   The children of each node shall be displayed in ascending alphabetical order by `shortLabel`.
 - [ ] The system shall confirm successful modification through visible system feedback.
 
@@ -47,8 +48,8 @@ relationships, duplicated visible nodes, or loss of previously stored informatio
 ##### TAX-FEAT-03-QS-REL-01: Persistent and Consistent Taxonomy State after Node Modification
 
 - **Source of stimulus:** User
-- **Stimulus:** The user modifies an existing node by updating its metadata and assigning it to a different valid
-  parent node.
+- **Stimulus:** The user modifies an existing node by updating its metadata and moving it to a different valid parent
+  branch.
 - **Environment:** The taxonomy is loaded, the local data store is available, and the taxonomy is valid before the
   operation.
 - **System artifact:** Node modification workflow, taxonomy state, hierarchy update logic, and persistence mechanism.
@@ -86,8 +87,7 @@ The main concern is smooth response under realistic local workload rather than h
 ##### TAX-FEAT-03-QS-PER-02: Timely Visual Repositioning after a Structural Node Modification
 
 - **Source of stimulus:** User
-- **Stimulus:** The user changes the parent of an existing node, and the moved node is sorted as the first child under
-  its new parent.
+- **Stimulus:** The user moves an existing node, and the moved node is sorted as the first child under its new parent.
 - **Environment:** The taxonomy is visible in the user interface, already loaded into memory, and the new parent node
   has 1,000 existing child nodes.
 - **System artifact:** Node modification workflow, taxonomy update logic, and taxonomy visualization.

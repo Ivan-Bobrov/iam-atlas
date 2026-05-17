@@ -129,6 +129,13 @@ Backward-compatible clarification changes do not require a schema version change
 Mutable fields must still satisfy validation rules after every change.
 Changing `parentId` is a structural move, not ordinary metadata editing.
 
+## Derived Parent Location Editing
+
+A user-facing editing workflow may represent the target parent as a derived hierarchy location rather than as
+`parentId` itself.
+When a structural move is submitted, that location resolves to the `parentId` of the selected parent node.
+The derived parent location is not stored as a canonical taxonomy node field.
+
 ## Root Node Rules
 
 Exactly one taxonomy node is the root node.

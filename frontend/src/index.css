@@ -5,6 +5,10 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/*
+ * IAM Atlas maps Figma semantic variables into Tailwind and shadcn token names
+ * so components use the local styling system while preserving Figma's intent.
+ */
 @theme inline {
   --font-heading: var(--font-sans);
   --font-sans: "Inter Variable", sans-serif;

@@ -13,6 +13,8 @@ slide, or scale animations.
 Supporting overview sections may animate both into and out of view as the user scrolls through the Home page.
 These animations must preserve native scrolling, respect reduced-motion preferences, and never change navigation, route
 state, or taxonomy data.
+Home hero text and preview dimensions may use responsive sizing to preserve the same composition across phone, medium,
+and large desktop viewports.
 
 ## Scope
 

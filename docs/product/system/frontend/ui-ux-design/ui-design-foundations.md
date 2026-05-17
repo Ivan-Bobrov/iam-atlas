@@ -35,6 +35,16 @@ Recurring values such as colors, typography, spacing, radii, strokes, and compon
 system instead of being redefined manually in every mockup.
 Detailed component variants, token values, and visual states are maintained directly in Figma.
 
+## Design Token Translation
+
+Figma remains the place where semantic variable names express design intent, such as
+`color/action/primary/background/default`.
+The React implementation intentionally translates those meanings into Tailwind CSS and shadcn-compatible variables.
+For example, the stylesheet exposes action and surface intent through variables such as `--primary`,
+`--primary-hover`, `--secondary-border`, `--destructive`, `--surface-logo`, and `--text-muted`.
+The Tailwind theme aliases then make those values available to components through local utility classes.
+This translation layer keeps the implementation aligned with the project styling system and is not token drift.
+
 ## Color System
 
 The color system is intentionally small.
@@ -63,6 +73,13 @@ The type system covers display text, titles, body text, labels, and captions.
 These styles create a consistent hierarchy across the interface.
 Page titles, section headings, body copy, form labels, sidebar fields, and compact metadata use predefined styles
 instead of manually adjusted text properties.
+
+Responsive typography is part of the implemented Home page design intent.
+Figma text styles define the baseline hierarchy, while React may use responsive `clamp(...)` values for the Home hero
+and supporting overview text when fixed Figma sizes would not preserve the intended layout across supported viewport
+widths.
+Once those responsive values are implemented, they are canonical for the implementation and should be reflected in Figma
+through notes rather than by forcing every CSS calculation into Figma text styles.
 
 ## Iconography
 

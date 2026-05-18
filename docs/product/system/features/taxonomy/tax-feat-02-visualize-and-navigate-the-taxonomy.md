@@ -7,18 +7,18 @@ selected nodes, and locating relevant parts of the hierarchy through search.
 
 ## Scope
 
-- [ ] The system shall display the taxonomy as a readable hierarchy rooted in the root node.
-- [ ] The system shall display the children of each node in ascending alphabetical order by `shortLabel`.
-- [ ] The system shall allow the user to move through the visible hierarchy and focus on different branches of the
+- [x] The system shall display the taxonomy as a readable hierarchy rooted in the root node.
+- [x] The system shall display the children of each node in ascending alphabetical order by `shortLabel`.
+- [x] The system shall allow the user to move through the visible hierarchy and focus on different branches of the
   taxonomy.
-- [ ] The system shall allow the user to collapse an expanded subtree to hide its descendants without removing them from
+- [x] The system shall allow the user to collapse an expanded subtree to hide its descendants without removing them from
   the taxonomy.
-- [ ] The system shall allow the user to expand a collapsed subtree to reveal its descendants.
-- [ ] The system shall allow the user to select a node and display its stored information in a detail panel.
-- [ ] When a node is selected, the system shall keep the selected node, its ancestor branch, and the connections along
+- [x] The system shall allow the user to expand a collapsed subtree to reveal its descendants.
+- [x] The system shall allow the user to select a node and display its stored information in a detail panel.
+- [x] When a node is selected, the system shall keep the selected node, its ancestor branch, and the connections along
   that branch visually emphasized while dimming visible nodes and connections outside the selected branch.
-- [ ] At most one node shall be selected at a time.
-- [ ] If a selected node is hidden by collapsing one of its ancestors, the system shall clear the selection and close
+- [x] At most one node shall be selected at a time.
+- [x] If a selected node is hidden by collapsing one of its ancestors, the system shall clear the selection and close
   the detail panel.
 - [ ] The system shall allow the user to search for nodes by matching queries against `shortLabel` and `fullLabel`.
 - [ ] The system shall perform search case-insensitively and support partial text matches.
@@ -31,7 +31,7 @@ selected nodes, and locating relevant parts of the hierarchy through search.
 
 ## Constraints
 
-- [ ] The root node shall never be hidden from the taxonomy canvas.
+- [x] The root node shall never be hidden from the taxonomy canvas.
   Collapsing the root-level branch may hide the root node's descendants, but the root node itself shall remain visible.
 - [ ] If a search returns no match, the system shall preserve the existing taxonomy state and inform the user that no
   matching node was found.

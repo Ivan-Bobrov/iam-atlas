@@ -26,7 +26,7 @@ and large desktop viewports.
 - [x] The system shall display project background information that explains why IAM Atlas exists.
 - [x] The system shall summarize the core taxonomy capabilities documented in the taxonomy feature specifications.
 - [x] The system shall display maintainer information relevant to the current version.
-- [ ] The system shall allow users to navigate from the Home route to the Taxonomy route.
+- [x] The system shall allow users to navigate from the Home route to the Taxonomy route.
 - [x] The system shall hide primary navigation while the Home hero fills the viewport.
 - [x] The system shall show primary navigation as a fixed control after users scroll the hero down.
 - [x] The system shall allow the supporting overview sections to align with the top of the viewport after the Home hero

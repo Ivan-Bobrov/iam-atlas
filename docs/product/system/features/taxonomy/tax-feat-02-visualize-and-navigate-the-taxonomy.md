@@ -28,7 +28,8 @@ selected nodes, and locating relevant parts of the hierarchy through search.
 
 ## Constraints
 
-- [ ] The root node shall never be collapsed.
+- [ ] The root node shall never be hidden from the taxonomy canvas.
+  Collapsing the root-level branch may hide the root node's descendants, but the root node itself shall remain visible.
 - [ ] If a search returns no match, the system shall preserve the existing taxonomy state and inform the user that no
   matching node was found.
 - [ ] The system shall not automatically choose one result when multiple search matches exist without explicit user

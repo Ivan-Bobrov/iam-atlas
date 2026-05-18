@@ -38,6 +38,13 @@ type TestReactFlowProps = {
   }
 }
 
+type TestHandleProps = {
+  className?: string
+  isConnectable?: boolean
+  position: string
+  type: string
+}
+
 export const reactFlowActions = {
   fitView: vi.fn(() => Promise.resolve(true)),
   getZoom: vi.fn(() => 1),
@@ -46,6 +53,23 @@ export const reactFlowActions = {
 
 export function createReactFlowTestModule() {
   return {
+    Handle({ className, isConnectable, position, type }: TestHandleProps) {
+      return (
+        <span
+          className={className}
+          data-is-connectable={isConnectable}
+          data-position={position}
+          data-testid={`react-flow-handle-${type}-${position}`}
+          data-type={type}
+        />
+      )
+    },
+    Position: {
+      Bottom: "bottom",
+      Left: "left",
+      Right: "right",
+      Top: "top",
+    },
     ReactFlow({
       children,
       edges = [],

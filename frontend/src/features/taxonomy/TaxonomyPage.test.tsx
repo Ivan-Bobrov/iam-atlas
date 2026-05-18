@@ -24,8 +24,12 @@ describe("TaxonomyPage", () => {
     reactFlowActions.zoomTo.mockClear()
   })
 
-  it("renders the default taxonomy canvas with only the IAM root node", () => {
+  it("renders the expanded default taxonomy demo canvas", () => {
     render(<TaxonomyPage />)
+
+    const collapseIamButton = screen.getByRole("button", {
+      name: "Collapse IAM",
+    })
 
     expect(
       screen.getByRole("region", { name: "Taxonomy workspace" })
@@ -34,14 +38,82 @@ describe("TaxonomyPage", () => {
       screen.getByRole("region", { name: "Taxonomy canvas" })
     ).toBeInTheDocument()
     expect(screen.getByText("IAM")).toBeVisible()
-
-    expect(screen.queryByText("Identity Management")).not.toBeInTheDocument()
-    expect(screen.queryByText("Access Management")).not.toBeInTheDocument()
+    expect(screen.getByText("Access Management")).toBeVisible()
+    expect(screen.getByText("Identity Management")).toBeVisible()
+    expect(screen.getByText("Access Control")).toBeVisible()
+    expect(screen.getByText("AuthN")).toBeVisible()
+    expect(screen.getByText("AuthZ")).toBeVisible()
+    expect(screen.getByText("Identity Deprovisioning")).toBeVisible()
+    expect(screen.getByText("Identity Maintenance")).toBeVisible()
+    expect(screen.getByText("Identity Provisioning")).toBeVisible()
+    expect(collapseIamButton).toBeVisible()
+    expect(collapseIamButton).toHaveAttribute("aria-expanded", "true")
+    expect(collapseIamButton).toHaveAttribute("data-slot", "button")
+    expect(collapseIamButton).toHaveAttribute("data-variant", "secondary")
+    expect(collapseIamButton).toHaveAttribute("data-size", "icon-xs")
+    expect(collapseIamButton).toHaveClass("!pointer-events-auto")
+    expect(screen.getAllByTestId("react-flow-handle-target-top")).toHaveLength(
+      9
+    )
+    expect(
+      screen.getAllByTestId("react-flow-handle-source-bottom")
+    ).toHaveLength(9)
+    expect(
+      screen.getByRole("button", { name: "Collapse Access Management" })
+    ).toBeVisible()
+    expect(
+      screen.getByRole("button", { name: "Collapse Identity Management" })
+    ).toBeVisible()
     expect(screen.queryByRole("complementary")).not.toBeInTheDocument()
     expect(screen.queryByRole("search")).not.toBeInTheDocument()
     expect(
       screen.queryByRole("button", { name: /search/i })
     ).not.toBeInTheDocument()
+  })
+
+  it("collapses and expands the root branch while keeping IAM visible", () => {
+    render(<TaxonomyPage />)
+
+    fireEvent.click(screen.getByRole("button", { name: "Collapse IAM" }))
+
+    expect(screen.getByText("IAM")).toBeVisible()
+    expect(screen.queryByText("Access Management")).not.toBeInTheDocument()
+    expect(screen.queryByText("Identity Management")).not.toBeInTheDocument()
+
+    const expandIamButton = screen.getByRole("button", {
+      name: "Expand IAM",
+    })
+
+    expect(expandIamButton).toHaveAttribute("aria-expanded", "false")
+
+    fireEvent.click(expandIamButton)
+
+    expect(screen.getByText("IAM")).toBeVisible()
+    expect(screen.getByText("Access Management")).toBeVisible()
+    expect(screen.getByText("Identity Management")).toBeVisible()
+    expect(screen.getByText("Access Control")).toBeVisible()
+    expect(screen.getByText("Identity Provisioning")).toBeVisible()
+  })
+
+  it("collapses only the selected branch descendants", () => {
+    render(<TaxonomyPage />)
+
+    fireEvent.click(
+      screen.getByRole("button", { name: "Collapse Access Management" })
+    )
+
+    expect(screen.getByText("IAM")).toBeVisible()
+    expect(screen.getByText("Access Management")).toBeVisible()
+    expect(screen.getByText("Identity Management")).toBeVisible()
+    expect(screen.queryByText("Access Control")).not.toBeInTheDocument()
+    expect(screen.queryByText("AuthN")).not.toBeInTheDocument()
+    expect(screen.queryByText("AuthZ")).not.toBeInTheDocument()
+    expect(screen.getByText("Identity Deprovisioning")).toBeVisible()
+    expect(screen.getByText("Identity Maintenance")).toBeVisible()
+    expect(screen.getByText("Identity Provisioning")).toBeVisible()
+    expect(
+      screen.getByRole("button", { name: "Expand Access Management" })
+    ).toHaveAttribute("aria-expanded", "false")
   })
 
   it("exposes the planned canvas toolbar without owning shell navigation", () => {

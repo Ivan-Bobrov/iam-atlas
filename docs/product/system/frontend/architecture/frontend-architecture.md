@@ -110,19 +110,24 @@ calculated derived values.
 
 ## Taxonomy Data Flow And Rendering
 
-The taxonomy UI is driven by a pipeline from stored node records to rendered graph elements.
+The taxonomy UI is driven by a pipeline from bundled canonical taxonomy data and local stored node records to rendered
+graph elements.
 The node schema itself is documented in [Node Schema](../../features/taxonomy/taxonomy-node-schema.md).
-This section describes how the frontend uses that data without repeating the schema.
+This section describes how the frontend loads, stores, derives, and renders that data without repeating the schema.
 
 ```mermaid
 flowchart LR
-    Storage["IndexedDB snapshot"]
+    CanonicalJson["Bundled canonical taxonomy JSON"]
+    Adapter["Taxonomy storage adapter"]
+    Storage["IndexedDB active snapshot"]
     Canonical["Canonical node records"]
     Indexes["Derived hierarchy and search indexes"]
     Visible["Visible tree"]
     Layout["D3 tidy-tree layout"]
     Graph["React Flow nodes and edges"]
     UI["Canvas, search, and sidebar UI"]
+    CanonicalJson --> Adapter
+    Adapter --> Storage
     Storage --> Canonical
     Canonical --> Indexes
     Indexes --> Visible
@@ -131,6 +136,45 @@ flowchart LR
     Graph --> UI
     Indexes --> UI
 ```
+
+### Persistence Boundary
+
+Taxonomy storage is a replaceable adapter behind the taxonomy workspace.
+The taxonomy workspace should depend on taxonomy persistence capabilities.
+Presentational UI components should call workspace commands and should not call IndexedDB or storage adapters directly.
+
+IndexedDB is the current local adapter.
+It stores one active local taxonomy snapshot initialized from the bundled canonical taxonomy JSON.
+The active snapshot contains canonical flat node records and storage metadata such as schema version, base canonical
+revision, update timestamp, and deterministic fingerprints.
+It must not persist derived indexes, visible graph layout, search results, selected node details, or React Flow view
+models.
+
+The storage boundary exposes load and save operations for complete taxonomy snapshots.
+Snapshot storage is the preferred first implementation because IAM Atlas currently works with modest taxonomy sizes and
+because taxonomy validity is a whole-structure concern.
+Exactly one root, no orphan nodes, no cycles, and unique identifiers are easier to preserve when the workspace saves a
+validated complete snapshot.
+
+When the app ships a newer bundled canonical taxonomy, the adapter compares the existing local snapshot with the
+canonical revision it was based on.
+If the local snapshot is still identical to that base canonical data, the adapter may replace it with the newer bundled
+canonical snapshot.
+If the local snapshot has been customized, or if missing metadata prevents the adapter from proving that it is
+unchanged, the adapter preserves the local snapshot and reports that it is based on an older canonical revision.
+This favors local data preservation over silent canonical updates.
+
+Per-node IndexedDB records are intentionally deferred.
+They should be reconsidered only if IAM Atlas grows enough to need partial loading, larger storage-level indexes,
+persistent history, collaboration, or merge workflows that cannot be served well by complete snapshots.
+
+Keeping this boundary small leaves room for backend synchronization, import/export, and migrations without rewriting
+page or component code.
+
+Effects may synchronize React with browser storage.
+Effects should not derive taxonomy data that can be calculated during render.
+This follows React's guidance in
+[You Might Not Need an Effect](https://react.dev/learn/you-might-not-need-an-effect).
 
 ### Canonical Data And Derived Structures
 
@@ -257,23 +301,3 @@ Hierarchy operations, validation rules, sorting, search matching, breadcrumb cal
 should be testable without rendering React components.
 React render logic must stay side-effect free, following React's rule that
 [components and hooks must be pure](https://react.dev/reference/rules/components-and-hooks-must-be-pure).
-
-## Persistence Boundary
-
-Taxonomy storage is a replaceable adapter behind the taxonomy workspace.
-The taxonomy workspace should depend on taxonomy persistence capabilities.
-Presentational UI components should call workspace commands and should not call IndexedDB or storage adapters directly.
-
-IndexedDB is the current local adapter.
-It should persist canonical flat node records and storage metadata such as schema version and update timestamp.
-It should not persist derived indexes, visible graph layout, search results, selected node details, or React Flow view
-models.
-
-The storage boundary should expose load and save operations for taxonomy snapshots.
-Keeping this boundary small leaves room for backend synchronization, import/export, and migrations without rewriting
-page or component code.
-
-Effects may synchronize React with browser storage.
-Effects should not derive taxonomy data that can be calculated during render.
-This follows React's guidance in
-[You Might Not Need an Effect](https://react.dev/learn/you-might-not-need-an-effect).

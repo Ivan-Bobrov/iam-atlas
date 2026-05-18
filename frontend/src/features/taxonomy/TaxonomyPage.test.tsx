@@ -1,8 +1,18 @@
-import { fireEvent, render, screen, within } from "@testing-library/react"
+import { act, fireEvent, render, screen, within } from "@testing-library/react"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
 import { TaxonomyPage } from "./TaxonomyPage"
 
+import { canonicalTaxonomyBundle } from "@/features/taxonomy/data/canonical-taxonomy"
+import { resetOutdatedCanonicalSnapshotAlertForTests } from "@/features/taxonomy/storage/outdated-canonical-snapshot-alert"
+import {
+  createTaxonomySnapshotFromCanonicalBundle,
+  prepareTaxonomySnapshotForSave,
+} from "@/features/taxonomy/storage/taxonomy-snapshot"
+import type {
+  TaxonomyLoadSnapshotResult,
+  TaxonomyStorage,
+} from "@/features/taxonomy/storage/taxonomy-storage"
 import { queryPrimaryNavigation } from "@/test/app-navigation"
 import { reactFlowActions } from "@/test/react-flow"
 import {
@@ -17,15 +27,40 @@ vi.mock("@xyflow/react", async () => {
 })
 
 describe("TaxonomyPage", () => {
+  const canonicalSnapshot = createTaxonomySnapshotFromCanonicalBundle(
+    canonicalTaxonomyBundle
+  )
+
+  function createResolvedTaxonomyStorage(
+    result: TaxonomyLoadSnapshotResult = {
+      snapshot: canonicalSnapshot,
+      status: "loaded-current",
+    }
+  ): TaxonomyStorage {
+    return {
+      loadSnapshot: vi.fn(() => Promise.resolve(result)),
+      saveSnapshot: vi.fn((snapshot) => Promise.resolve(snapshot)),
+    }
+  }
+
+  async function renderLoadedTaxonomyPage() {
+    const view = render(<TaxonomyPage />)
+
+    await screen.findByText("IAM")
+
+    return view
+  }
+
   beforeEach(() => {
+    resetOutdatedCanonicalSnapshotAlertForTests()
     reactFlowActions.fitView.mockClear()
     reactFlowActions.getZoom.mockReset()
     reactFlowActions.getZoom.mockReturnValue(1)
     reactFlowActions.zoomTo.mockClear()
   })
 
-  it("renders the expanded default taxonomy demo canvas", () => {
-    render(<TaxonomyPage />)
+  it("renders the expanded default taxonomy demo canvas", async () => {
+    await renderLoadedTaxonomyPage()
 
     const collapseIamButton = screen.getByRole("button", {
       name: "Collapse IAM",
@@ -80,8 +115,129 @@ describe("TaxonomyPage", () => {
     expect(selectIamButton).toHaveClass("!pointer-events-auto")
   })
 
-  it("selects a visible node, highlights its branch, and opens read-only details", () => {
-    render(<TaxonomyPage />)
+  it("renders the canvas from storage-loaded nodes", async () => {
+    const storageSnapshot = prepareTaxonomySnapshotForSave({
+      ...canonicalSnapshot,
+      nodes: canonicalSnapshot.nodes.map((node) =>
+        node.id === "n-iam"
+          ? {
+              ...node,
+              fullLabel: "Stored Identity and Access Management",
+              shortLabel: "Stored IAM",
+            }
+          : node
+      ),
+    })
+
+    render(
+      <TaxonomyPage
+        storage={createResolvedTaxonomyStorage({
+          snapshot: storageSnapshot,
+          status: "loaded-current",
+        })}
+      />
+    )
+
+    expect(await screen.findByText("Stored IAM")).toBeVisible()
+    expect(
+      screen.getByRole("button", {
+        name: "Select Stored Identity and Access Management",
+      })
+    ).toBeVisible()
+    expect(screen.queryByText("IAM")).not.toBeInTheDocument()
+  })
+
+  it("shows a loading gate while the taxonomy snapshot is pending", async () => {
+    let resolveSnapshot!: (result: TaxonomyLoadSnapshotResult) => void
+    const loadSnapshot = new Promise<TaxonomyLoadSnapshotResult>((resolve) => {
+      resolveSnapshot = resolve
+    })
+    const storage: TaxonomyStorage = {
+      loadSnapshot: vi.fn(() => loadSnapshot),
+      saveSnapshot: vi.fn((snapshot) => Promise.resolve(snapshot)),
+    }
+
+    render(<TaxonomyPage storage={storage} />)
+
+    expect(screen.getByRole("status")).toHaveTextContent(
+      "Loading taxonomy data..."
+    )
+
+    await act(async () => {
+      resolveSnapshot({
+        snapshot: canonicalSnapshot,
+        status: "loaded-current",
+      })
+      await loadSnapshot
+    })
+
+    expect(await screen.findByText("IAM")).toBeVisible()
+  })
+
+  it("shows an error state when taxonomy storage fails", async () => {
+    const storage: TaxonomyStorage = {
+      loadSnapshot: vi.fn(() =>
+        Promise.reject(new Error("IndexedDB unavailable."))
+      ),
+      saveSnapshot: vi.fn((snapshot) => Promise.resolve(snapshot)),
+    }
+
+    render(<TaxonomyPage storage={storage} />)
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Taxonomy data could not be loaded."
+    )
+    expect(screen.queryByText("IAM")).not.toBeInTheDocument()
+  })
+
+  it("alerts once per app session for an outdated customized snapshot", async () => {
+    const alert = vi.spyOn(window, "alert").mockImplementation(() => {})
+    const storage = createResolvedTaxonomyStorage({
+      snapshot: canonicalSnapshot,
+      status: "outdated-customized",
+    })
+    const firstRender = render(<TaxonomyPage storage={storage} />)
+
+    await screen.findByText("IAM")
+    firstRender.unmount()
+    render(<TaxonomyPage storage={storage} />)
+    await screen.findByText("IAM")
+
+    expect(alert).toHaveBeenCalledTimes(1)
+    expect(alert).toHaveBeenCalledWith(
+      "Your local IAM taxonomy is based on an older bundled canonical taxonomy. " +
+        "IAM Atlas is preserving your local changes."
+    )
+  })
+
+  it("does not alert for current or auto-upgraded snapshots", async () => {
+    const alert = vi.spyOn(window, "alert").mockImplementation(() => {})
+    const currentRender = render(
+      <TaxonomyPage
+        storage={createResolvedTaxonomyStorage({
+          snapshot: canonicalSnapshot,
+          status: "loaded-current",
+        })}
+      />
+    )
+
+    await screen.findByText("IAM")
+    currentRender.unmount()
+    render(
+      <TaxonomyPage
+        storage={createResolvedTaxonomyStorage({
+          snapshot: canonicalSnapshot,
+          status: "upgraded-clean",
+        })}
+      />
+    )
+    await screen.findByText("IAM")
+
+    expect(alert).not.toHaveBeenCalled()
+  })
+
+  it("selects a visible node, highlights its branch, and opens read-only details", async () => {
+    await renderLoadedTaxonomyPage()
 
     fireEvent.click(
       screen.getByRole("button", { name: "Select Authentication" })
@@ -135,8 +291,8 @@ describe("TaxonomyPage", () => {
     expect(screen.getByRole("button", { name: "Delete node" })).toBeDisabled()
   })
 
-  it("keeps only one selected node and lets the user close the details sidebar", () => {
-    render(<TaxonomyPage />)
+  it("keeps only one selected node and lets the user close the details sidebar", async () => {
+    await renderLoadedTaxonomyPage()
 
     const authenticationButton = screen.getByRole("button", {
       name: "Select Authentication",
@@ -165,8 +321,8 @@ describe("TaxonomyPage", () => {
     expect(identityManagementButton).toHaveAttribute("aria-pressed", "false")
   })
 
-  it("does not select a node when the user toggles branch expansion", () => {
-    render(<TaxonomyPage />)
+  it("does not select a node when the user toggles branch expansion", async () => {
+    await renderLoadedTaxonomyPage()
 
     fireEvent.click(
       screen.getByRole("button", { name: "Collapse Access Management" })
@@ -180,8 +336,8 @@ describe("TaxonomyPage", () => {
     ).toHaveAttribute("aria-pressed", "false")
   })
 
-  it("clears the selected hidden descendant when an ancestor branch collapses", () => {
-    render(<TaxonomyPage />)
+  it("clears the selected hidden descendant when an ancestor branch collapses", async () => {
+    await renderLoadedTaxonomyPage()
 
     fireEvent.click(
       screen.getByRole("button", { name: "Select Authentication" })
@@ -199,8 +355,8 @@ describe("TaxonomyPage", () => {
     ).toHaveAttribute("data-visual-state", "default")
   })
 
-  it("collapses and expands the root branch while keeping IAM visible", () => {
-    render(<TaxonomyPage />)
+  it("collapses and expands the root branch while keeping IAM visible", async () => {
+    await renderLoadedTaxonomyPage()
 
     fireEvent.click(screen.getByRole("button", { name: "Collapse IAM" }))
 
@@ -223,8 +379,8 @@ describe("TaxonomyPage", () => {
     expect(screen.getByText("Identity Provisioning")).toBeVisible()
   })
 
-  it("collapses only the selected branch descendants", () => {
-    render(<TaxonomyPage />)
+  it("collapses only the selected branch descendants", async () => {
+    await renderLoadedTaxonomyPage()
 
     fireEvent.click(
       screen.getByRole("button", { name: "Collapse Access Management" })
@@ -244,8 +400,8 @@ describe("TaxonomyPage", () => {
     ).toHaveAttribute("aria-expanded", "false")
   })
 
-  it("exposes the planned canvas toolbar without owning shell navigation", () => {
-    render(<TaxonomyPage />)
+  it("exposes the planned canvas toolbar without owning shell navigation", async () => {
+    await renderLoadedTaxonomyPage()
 
     const toolbar = getTaxonomyCanvasToolbar()
     const toolbarFrame = toolbar.parentElement
@@ -270,8 +426,8 @@ describe("TaxonomyPage", () => {
     expect(queryPrimaryNavigation()).not.toBeInTheDocument()
   })
 
-  it("connects canvas toolbar buttons to React Flow viewport actions", () => {
-    render(<TaxonomyPage />)
+  it("connects canvas toolbar buttons to React Flow viewport actions", async () => {
+    await renderLoadedTaxonomyPage()
 
     const toolbar = getTaxonomyCanvasToolbar()
     const { fitViewButton, zoomInButton, zoomOutButton } =

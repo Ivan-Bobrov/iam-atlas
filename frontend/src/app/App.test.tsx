@@ -129,13 +129,13 @@ describe("App", () => {
     }
   })
 
-  it("renders the Taxonomy route with taxonomy navigation active", () => {
+  it("renders the Taxonomy route with taxonomy navigation active", async () => {
     renderAppAt("/taxonomy")
 
+    expect(await screen.findByText("IAM")).toBeVisible()
     expect(
       screen.getByRole("region", { name: "Taxonomy workspace" })
     ).toBeInTheDocument()
-    expect(screen.getByText("IAM")).toBeVisible()
     expect(
       screen.queryByRole("heading", { level: 1, name: "IAM ATLAS" })
     ).not.toBeInTheDocument()
@@ -151,11 +151,12 @@ describe("App", () => {
     expect(taxonomyLink).toHaveAttribute("aria-current", "page")
   })
 
-  it("uses class-based route entrance transitions in both route directions", () => {
+  it("uses class-based route entrance transitions in both route directions", async () => {
     const { container } = renderAppAt("/")
 
     fireEvent.click(screen.getByRole("link", { name: "Explore IAM Taxonomy" }))
 
+    expect(await screen.findByText("IAM")).toBeVisible()
     expect(
       screen.getByRole("region", { name: "Taxonomy workspace" })
     ).toBeInTheDocument()

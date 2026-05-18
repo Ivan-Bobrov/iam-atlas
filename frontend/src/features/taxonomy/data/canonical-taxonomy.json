@@ -1,0 +1,120 @@
+{
+  "format": "iam-atlas-canonical-taxonomy",
+  "formatVersion": 1,
+  "taxonomy": {
+    "schemaVersion": 1,
+    "revision": "test-data-v1",
+    "rootNodeId": "n-iam",
+    "updatedAt": "2026-05-18T00:00:00.000Z",
+    "nodes": [
+      {
+        "id": "n-iam",
+        "parentId": null,
+        "shortLabel": "IAM",
+        "fullLabel": "Identity and Access Management",
+        "description": "Identity and Access Management organizes concepts for identifying entities, managing identities, and governing access to resources.",
+        "anchorSource": {
+          "cite": "IAM Atlas project documentation",
+          "url": "https://example.invalid/iam-atlas"
+        },
+        "supportingSources": []
+      },
+      {
+        "id": "n-access-management",
+        "parentId": "n-iam",
+        "shortLabel": "Access Management",
+        "fullLabel": "Access Management",
+        "description": "Access Management covers authentication, authorization, and access control concepts.",
+        "anchorSource": {
+          "cite": "IAM Atlas project documentation",
+          "url": "https://example.invalid/iam-atlas"
+        },
+        "supportingSources": []
+      },
+      {
+        "id": "n-identity-management",
+        "parentId": "n-iam",
+        "shortLabel": "Identity Management",
+        "fullLabel": "Identity Management",
+        "description": "Identity Management covers the lifecycle and attributes of digital identities.",
+        "anchorSource": {
+          "cite": "IAM Atlas project documentation",
+          "url": "https://example.invalid/iam-atlas"
+        },
+        "supportingSources": []
+      },
+      {
+        "id": "n-access-control",
+        "parentId": "n-access-management",
+        "shortLabel": "Access Control",
+        "fullLabel": "Access Control",
+        "description": "Access Control covers models and mechanisms that decide which subjects may access which resources.",
+        "anchorSource": {
+          "cite": "IAM Atlas project documentation",
+          "url": "https://example.invalid/iam-atlas"
+        },
+        "supportingSources": []
+      },
+      {
+        "id": "n-authentication",
+        "parentId": "n-access-management",
+        "shortLabel": "AuthN",
+        "fullLabel": "Authentication",
+        "description": "Authentication covers the verification of an entity's claimed identity.",
+        "anchorSource": {
+          "cite": "IAM Atlas project documentation",
+          "url": "https://example.invalid/iam-atlas"
+        },
+        "supportingSources": []
+      },
+      {
+        "id": "n-authorization",
+        "parentId": "n-access-management",
+        "shortLabel": "AuthZ",
+        "fullLabel": "Authorization",
+        "description": "Authorization covers the granting and evaluation of permissions after identity has been established.",
+        "anchorSource": {
+          "cite": "IAM Atlas project documentation",
+          "url": "https://example.invalid/iam-atlas"
+        },
+        "supportingSources": []
+      },
+      {
+        "id": "n-identity-deprovisioning",
+        "parentId": "n-identity-management",
+        "shortLabel": "Identity Deprovisioning",
+        "fullLabel": "Identity Deprovisioning",
+        "description": "Identity Deprovisioning covers retiring or removing identities and access when they are no longer valid.",
+        "anchorSource": {
+          "cite": "IAM Atlas project documentation",
+          "url": "https://example.invalid/iam-atlas"
+        },
+        "supportingSources": []
+      },
+      {
+        "id": "n-identity-maintenance",
+        "parentId": "n-identity-management",
+        "shortLabel": "Identity Maintenance",
+        "fullLabel": "Identity Maintenance",
+        "description": "Identity Maintenance covers updates to identity attributes, relationships, and lifecycle state.",
+        "anchorSource": {
+          "cite": "IAM Atlas project documentation",
+          "url": "https://example.invalid/iam-atlas"
+        },
+        "supportingSources": []
+      },
+      {
+        "id": "n-identity-provisioning",
+        "parentId": "n-identity-management",
+        "shortLabel": "Identity Provisioning",
+        "fullLabel": "Identity Provisioning",
+        "description": "Identity Provisioning covers creating identities and preparing the attributes and accounts they need.",
+        "anchorSource": {
+          "cite": "IAM Atlas project documentation",
+          "url": "https://example.invalid/iam-atlas"
+        },
+        "supportingSources": []
+      }
+    ]
+  }
+}

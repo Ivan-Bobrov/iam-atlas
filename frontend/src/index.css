@@ -15,10 +15,12 @@
   --font-sans: "Inter Variable", sans-serif;
   --shadow-floating-control: var(--floating-control-shadow);
   --shadow-navigation: 0 8px 24px 0 rgb(0 0 0 / 12%);
+  --shadow-taxonomy-node-selected: var(--taxonomy-node-selected-shadow);
   --spacing-floating-control-offset: var(--floating-control-offset);
   --spacing-taxonomy-control: var(--taxonomy-control-size);
   --spacing-taxonomy-node-height: var(--taxonomy-node-height);
   --spacing-taxonomy-node-width: var(--taxonomy-node-width);
+  --spacing-taxonomy-sidebar-width: var(--taxonomy-sidebar-width);
   --color-primary-hover: var(--primary-hover);
   --color-secondary-hover: var(--secondary-hover);
   --color-secondary-border: var(--secondary-border);
@@ -116,7 +118,9 @@
   --taxonomy-connector-stroke: 2px;
   --taxonomy-control-size: 48px;
   --taxonomy-node-height: 50px;
+  --taxonomy-node-selected-shadow: 0 4px 12px 0 rgb(0 0 0 / 10%);
   --taxonomy-node-width: 150px;
+  --taxonomy-sidebar-width: 400px;
   --sidebar: var(--iam-color-spring-wood);
   --sidebar-foreground: var(--iam-color-cutty-sark);
   --sidebar-primary: var(--iam-color-cutty-sark);

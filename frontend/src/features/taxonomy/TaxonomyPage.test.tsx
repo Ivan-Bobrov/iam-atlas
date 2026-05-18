@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react"
+import { fireEvent, render, screen, within } from "@testing-library/react"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
 import { TaxonomyPage } from "./TaxonomyPage"
@@ -69,6 +69,134 @@ describe("TaxonomyPage", () => {
     expect(
       screen.queryByRole("button", { name: /search/i })
     ).not.toBeInTheDocument()
+    const selectIamButton = screen.getByRole("button", {
+      name: "Select Identity and Access Management",
+    })
+
+    expect(selectIamButton).toHaveAttribute("aria-pressed", "false")
+    expect(selectIamButton).toHaveClass("nodrag")
+    expect(selectIamButton).toHaveClass("nopan")
+    expect(selectIamButton).toHaveClass("nowheel")
+    expect(selectIamButton).toHaveClass("!pointer-events-auto")
+  })
+
+  it("selects a visible node, highlights its branch, and opens read-only details", () => {
+    render(<TaxonomyPage />)
+
+    fireEvent.click(
+      screen.getByRole("button", { name: "Select Authentication" })
+    )
+
+    const sidebar = screen.getByRole("complementary", {
+      name: "Node details",
+    })
+
+    expect(sidebar).toBeVisible()
+    expect(
+      screen.getByRole("button", { name: "Select Authentication" })
+    ).toHaveAttribute("aria-pressed", "true")
+    expect(
+      screen.getByRole("button", { name: "Select Authentication" })
+    ).toHaveAttribute("data-visual-state", "selected")
+    expect(
+      screen.getByRole("button", { name: "Select Access Management" })
+    ).toHaveAttribute("data-visual-state", "context")
+    expect(
+      screen.getByRole("button", {
+        name: "Select Identity and Access Management",
+      })
+    ).toHaveAttribute("data-visual-state", "context")
+    expect(
+      screen.getByRole("button", { name: "Select Authorization" })
+    ).toHaveAttribute("data-visual-state", "dimmed")
+    expect(screen.getByText("IAM/Access Management/AuthN")).toBeVisible()
+    expect(screen.getByText("Full Label")).toBeVisible()
+    expect(screen.getByText("Authentication")).toBeVisible()
+    expect(screen.getByText("Description")).toBeVisible()
+    expect(
+      screen.getByText(
+        "Authentication covers the verification of an entity's claimed identity."
+      )
+    ).toBeVisible()
+    expect(screen.getByText("Anchor Source")).toBeVisible()
+    expect(screen.getByText("IAM Atlas project documentation")).toBeVisible()
+    expect(screen.getByText("Supporting Sources (0)")).toBeVisible()
+    expect(screen.getByText("No supporting sources.")).toBeVisible()
+    expect(screen.queryByText("Notes")).not.toBeInTheDocument()
+    expect(
+      screen.getByRole("link", {
+        name: "View source: IAM Atlas project documentation",
+      })
+    ).toHaveAttribute("href", "https://example.invalid/iam-atlas")
+    expect(screen.getByRole("button", { name: "Edit node" })).toBeDisabled()
+    expect(
+      screen.getByRole("button", { name: "Create child node" })
+    ).toBeDisabled()
+    expect(screen.getByRole("button", { name: "Delete node" })).toBeDisabled()
+  })
+
+  it("keeps only one selected node and lets the user close the details sidebar", () => {
+    render(<TaxonomyPage />)
+
+    const authenticationButton = screen.getByRole("button", {
+      name: "Select Authentication",
+    })
+    const identityManagementButton = screen.getByRole("button", {
+      name: "Select Identity Management",
+    })
+
+    fireEvent.click(authenticationButton)
+    fireEvent.click(identityManagementButton)
+
+    expect(authenticationButton).toHaveAttribute("aria-pressed", "false")
+    expect(identityManagementButton).toHaveAttribute("aria-pressed", "true")
+    expect(screen.getByText("IAM/Identity Management")).toBeVisible()
+    expect(
+      within(
+        screen.getByRole("complementary", { name: "Node details" })
+      ).getByText("Identity Management")
+    ).toBeVisible()
+
+    fireEvent.click(screen.getByRole("button", { name: "Close node details" }))
+
+    expect(
+      screen.queryByRole("complementary", { name: "Node details" })
+    ).not.toBeInTheDocument()
+    expect(identityManagementButton).toHaveAttribute("aria-pressed", "false")
+  })
+
+  it("does not select a node when the user toggles branch expansion", () => {
+    render(<TaxonomyPage />)
+
+    fireEvent.click(
+      screen.getByRole("button", { name: "Collapse Access Management" })
+    )
+
+    expect(
+      screen.queryByRole("complementary", { name: "Node details" })
+    ).not.toBeInTheDocument()
+    expect(
+      screen.getByRole("button", { name: "Select Access Management" })
+    ).toHaveAttribute("aria-pressed", "false")
+  })
+
+  it("clears the selected hidden descendant when an ancestor branch collapses", () => {
+    render(<TaxonomyPage />)
+
+    fireEvent.click(
+      screen.getByRole("button", { name: "Select Authentication" })
+    )
+    fireEvent.click(
+      screen.getByRole("button", { name: "Collapse Access Management" })
+    )
+
+    expect(screen.queryByText("AuthN")).not.toBeInTheDocument()
+    expect(
+      screen.queryByRole("complementary", { name: "Node details" })
+    ).not.toBeInTheDocument()
+    expect(
+      screen.getByRole("button", { name: "Select Access Management" })
+    ).toHaveAttribute("data-visual-state", "default")
   })
 
   it("collapses and expands the root branch while keeping IAM visible", () => {

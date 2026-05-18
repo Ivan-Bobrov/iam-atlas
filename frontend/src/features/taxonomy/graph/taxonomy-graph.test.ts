@@ -21,11 +21,23 @@ describe("deriveTaxonomyGraph", () => {
     return graphNode
   }
 
+  function getGraphEdge(
+    graph: ReturnType<typeof deriveTaxonomyGraph>,
+    id: string
+  ) {
+    const graphEdge = graph.edges.find((edge) => edge.id === id)
+
+    if (!graphEdge) {
+      throw new Error(`Expected taxonomy graph edge ${id} to be derived.`)
+    }
+
+    return graphEdge
+  }
+
   it("derives the expanded default IAM demo taxonomy graph", () => {
-    const graph = deriveTaxonomyGraph(
-      initialTaxonomyNodes,
-      deriveExpandableTaxonomyNodeIds(initialTaxonomyNodes)
-    )
+    const graph = deriveTaxonomyGraph(initialTaxonomyNodes, {
+      expandedNodeIds: deriveExpandableTaxonomyNodeIds(initialTaxonomyNodes),
+    })
 
     expect(graph.nodes.map((node) => node.id)).toEqual([
       "n-iam",
@@ -93,6 +105,7 @@ describe("deriveTaxonomyGraph", () => {
         isExpanded: true,
         nodeId: "n-iam",
         shortLabel: "IAM",
+        visualState: "default",
       },
       deletable: false,
       draggable: false,
@@ -146,13 +159,113 @@ describe("deriveTaxonomyGraph", () => {
       x: 1080,
       y: 420,
     })
+    expect(graph.nodes.map((node) => node.data.visualState)).toEqual(
+      Array.from({ length: 9 }, () => "default")
+    )
+    expect(graph.edges.map((edge) => edge.data?.visualState)).toEqual(
+      Array.from({ length: 8 }, () => "default")
+    )
+  })
+
+  it("emphasizes the selected node, its ancestors, and the connections on that branch", () => {
+    const graph = deriveTaxonomyGraph(initialTaxonomyNodes, {
+      expandedNodeIds: deriveExpandableTaxonomyNodeIds(initialTaxonomyNodes),
+      selectedNodeId: "n-authentication",
+    })
+
+    expect(getGraphNode(graph.nodes, "n-authentication").data).toMatchObject({
+      visualState: "selected",
+    })
+    expect(getGraphNode(graph.nodes, "n-access-management").data).toMatchObject(
+      {
+        visualState: "context",
+      }
+    )
+    expect(getGraphNode(graph.nodes, "n-iam").data).toMatchObject({
+      visualState: "context",
+    })
+    expect(getGraphNode(graph.nodes, "n-authorization").data).toMatchObject({
+      visualState: "dimmed",
+    })
+    expect(
+      getGraphNode(graph.nodes, "n-identity-management").data
+    ).toMatchObject({
+      visualState: "dimmed",
+    })
+    expect(
+      getGraphEdge(graph, "n-iam->n-access-management").data
+    ).toMatchObject({
+      visualState: "active",
+    })
+    expect(getGraphEdge(graph, "n-iam->n-access-management").style).toEqual(
+      expect.objectContaining({
+        opacity: 1,
+      })
+    )
+    expect(
+      getGraphEdge(graph, "n-access-management->n-authentication").data
+    ).toMatchObject({
+      visualState: "active",
+    })
+    expect(
+      getGraphEdge(graph, "n-access-management->n-authorization").data
+    ).toMatchObject({
+      visualState: "dimmed",
+    })
+    expect(
+      getGraphEdge(graph, "n-access-management->n-authorization").style
+    ).toEqual(
+      expect.objectContaining({
+        opacity: 0.2,
+      })
+    )
+    expect(
+      getGraphEdge(graph, "n-iam->n-identity-management").data
+    ).toMatchObject({
+      visualState: "dimmed",
+    })
+  })
+
+  it("dims every connection when the selected node is the root", () => {
+    const graph = deriveTaxonomyGraph(initialTaxonomyNodes, {
+      expandedNodeIds: deriveExpandableTaxonomyNodeIds(initialTaxonomyNodes),
+      selectedNodeId: "n-iam",
+    })
+
+    expect(getGraphNode(graph.nodes, "n-iam").data).toMatchObject({
+      visualState: "selected",
+    })
+    expect(
+      graph.nodes
+        .filter((node) => node.id !== "n-iam")
+        .map((node) => node.data.visualState)
+    ).toEqual(Array.from({ length: 8 }, () => "dimmed"))
+    expect(graph.edges.map((edge) => edge.data?.visualState)).toEqual(
+      Array.from({ length: 8 }, () => "dimmed")
+    )
+    expect(graph.edges.map((edge) => edge.style?.opacity)).toEqual(
+      Array.from({ length: 8 }, () => 0.2)
+    )
+  })
+
+  it("falls back to the default visual state when the selected node is not visible", () => {
+    const graph = deriveTaxonomyGraph(initialTaxonomyNodes, {
+      expandedNodeIds: new Set(["n-iam", "n-identity-management"]),
+      selectedNodeId: "n-authentication",
+    })
+
+    expect(graph.nodes.map((node) => node.data.visualState)).toEqual(
+      Array.from({ length: 6 }, () => "default")
+    )
+    expect(graph.edges.map((edge) => edge.data?.visualState)).toEqual(
+      Array.from({ length: 5 }, () => "default")
+    )
   })
 
   it("hides only the descendants of a collapsed branch", () => {
-    const graph = deriveTaxonomyGraph(
-      initialTaxonomyNodes,
-      new Set(["n-iam", "n-identity-management"])
-    )
+    const graph = deriveTaxonomyGraph(initialTaxonomyNodes, {
+      expandedNodeIds: new Set(["n-iam", "n-identity-management"]),
+    })
 
     expect(graph.nodes.map((node) => node.id)).toEqual([
       "n-iam",
@@ -184,7 +297,9 @@ describe("deriveTaxonomyGraph", () => {
   })
 
   it("keeps the root visible when the root branch is collapsed", () => {
-    const graph = deriveTaxonomyGraph(initialTaxonomyNodes, new Set())
+    const graph = deriveTaxonomyGraph(initialTaxonomyNodes, {
+      expandedNodeIds: new Set(),
+    })
 
     expect(graph.edges).toEqual([])
     expect(graph.nodes).toHaveLength(1)

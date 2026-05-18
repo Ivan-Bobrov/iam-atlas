@@ -4,10 +4,16 @@ import { Minus, Plus } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import type { TaxonomyGraphNode } from "@/features/taxonomy/graph/taxonomy-graph"
+import { cn } from "@/lib/utils"
 
 export function TaxonomyNodeCard({ data }: NodeProps<TaxonomyGraphNode>) {
   const ExpandCollapseIcon = data.isExpanded ? Minus : Plus
   const expandCollapseLabel = `${data.isExpanded ? "Collapse" : "Expand"} ${data.shortLabel}`
+  const selectLabel = `Select ${data.fullLabel}`
+
+  function handleSelectNode() {
+    data.onSelectNode?.(data.nodeId)
+  }
 
   function handleToggleExpanded(event: MouseEvent<HTMLButtonElement>) {
     event.stopPropagation()
@@ -20,7 +26,7 @@ export function TaxonomyNodeCard({ data }: NodeProps<TaxonomyGraphNode>) {
 
   return (
     <div
-      className="relative flex h-taxonomy-node-height w-taxonomy-node-width items-center justify-center rounded-lg bg-primary p-2 text-center text-sm leading-5 font-medium text-primary-foreground"
+      className="relative h-taxonomy-node-height w-taxonomy-node-width"
       title={data.fullLabel}
     >
       <Handle
@@ -29,7 +35,21 @@ export function TaxonomyNodeCard({ data }: NodeProps<TaxonomyGraphNode>) {
         position={Position.Top}
         type="target"
       />
-      <span className="max-w-full break-words">{data.shortLabel}</span>
+      <button
+        aria-label={selectLabel}
+        aria-pressed={data.visualState === "selected"}
+        className={cn(
+          "nodrag nopan nowheel !pointer-events-auto flex size-full items-center justify-center rounded-lg bg-primary p-2 text-center text-sm leading-5 font-medium text-primary-foreground transition-[box-shadow,opacity] outline-none focus-visible:ring-3 focus-visible:ring-ring/30",
+          data.visualState === "selected" &&
+            "shadow-taxonomy-node-selected ring-2 ring-primary/25",
+          data.visualState === "dimmed" && "opacity-20"
+        )}
+        data-visual-state={data.visualState}
+        onClick={handleSelectNode}
+        type="button"
+      >
+        <span className="max-w-full break-words">{data.shortLabel}</span>
+      </button>
       {data.hasChildren ? (
         <Button
           aria-expanded={data.isExpanded}

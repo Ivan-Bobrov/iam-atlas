@@ -14,9 +14,12 @@ selected nodes, and locating relevant parts of the hierarchy through search.
 - [ ] The system shall allow the user to collapse an expanded subtree to hide its descendants without removing them from
   the taxonomy.
 - [ ] The system shall allow the user to expand a collapsed subtree to reveal its descendants.
-- [ ] The system shall allow the user to select a node, display its stored information in a detail panel, and make the
-  currently selected node visually distinguishable from other visible nodes.
+- [ ] The system shall allow the user to select a node and display its stored information in a detail panel.
+- [ ] When a node is selected, the system shall keep the selected node, its ancestor branch, and the connections along
+  that branch visually emphasized while dimming visible nodes and connections outside the selected branch.
 - [ ] At most one node shall be selected at a time.
+- [ ] If a selected node is hidden by collapsing one of its ancestors, the system shall clear the selection and close
+  the detail panel.
 - [ ] The system shall allow the user to search for nodes by matching queries against `shortLabel` and `fullLabel`.
 - [ ] The system shall perform search case-insensitively and support partial text matches.
 - [ ] If a search query matches multiple nodes, the system shall present all matching results to the user.

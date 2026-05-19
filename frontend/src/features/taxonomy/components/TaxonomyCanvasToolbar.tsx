@@ -89,7 +89,7 @@ export function TaxonomyCanvasToolbar({
     <div
       aria-label="Taxonomy canvas controls"
       className={cn(
-        "flex h-taxonomy-control items-center justify-center gap-2 rounded-lg bg-background px-2 py-3 text-foreground shadow-floating-control",
+        "flex h-taxonomy-control w-taxonomy-toolbar-width items-center justify-center gap-2 rounded-lg bg-background px-2 py-3 text-foreground shadow-floating-control",
         className
       )}
       role="toolbar"

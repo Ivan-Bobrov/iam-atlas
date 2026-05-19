@@ -10,6 +10,69 @@ export function indexTaxonomyNodesById(nodes: readonly TaxonomyNode[]) {
   return nodesById
 }
 
+function compareTaxonomyNodesByShortLabel(
+  firstNode: TaxonomyNode,
+  secondNode: TaxonomyNode
+) {
+  return firstNode.shortLabel.localeCompare(secondNode.shortLabel)
+}
+
+export function indexTaxonomyChildNodesByParentId(
+  nodes: readonly TaxonomyNode[]
+): ReadonlyMap<string, readonly TaxonomyNode[]> {
+  const childrenByParentId = new Map<string, TaxonomyNode[]>()
+
+  for (const node of nodes) {
+    if (node.parentId === null) {
+      continue
+    }
+
+    const children = childrenByParentId.get(node.parentId) ?? []
+
+    children.push(node)
+    childrenByParentId.set(node.parentId, children)
+  }
+
+  for (const children of childrenByParentId.values()) {
+    children.sort(compareTaxonomyNodesByShortLabel)
+  }
+
+  return childrenByParentId
+}
+
+export function deriveSortedTaxonomyNodes(nodes: readonly TaxonomyNode[]) {
+  const rootNode = nodes.find((node) => node.parentId === null)
+
+  if (!rootNode) {
+    return [...nodes].sort(compareTaxonomyNodesByShortLabel)
+  }
+
+  const sortedNodes: TaxonomyNode[] = []
+  const visitedNodeIds = new Set<string>()
+  const childrenByParentId = indexTaxonomyChildNodesByParentId(nodes)
+
+  function visitNode(node: TaxonomyNode) {
+    if (visitedNodeIds.has(node.id)) {
+      return
+    }
+
+    visitedNodeIds.add(node.id)
+    sortedNodes.push(node)
+
+    for (const childNode of childrenByParentId.get(node.id) ?? []) {
+      visitNode(childNode)
+    }
+  }
+
+  visitNode(rootNode)
+
+  const unreachableNodes = nodes
+    .filter((node) => !visitedNodeIds.has(node.id))
+    .sort(compareTaxonomyNodesByShortLabel)
+
+  return [...sortedNodes, ...unreachableNodes]
+}
+
 export function deriveTaxonomyNodePath({
   nodeId,
   nodesById,

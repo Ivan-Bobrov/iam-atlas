@@ -51,6 +51,50 @@ describe("TaxonomyPage", () => {
     return view
   }
 
+  function getTaxonomySearchFrame() {
+    const collapsedSearchButton = screen.queryByRole("button", {
+      name: "Open taxonomy search",
+    })
+
+    if (collapsedSearchButton) {
+      return collapsedSearchButton.parentElement as HTMLElement
+    }
+
+    return screen.getByRole("search", {
+      name: "Taxonomy search",
+    }).parentElement?.parentElement as HTMLElement
+  }
+
+  function expectTaxonomySearchFrameState({
+    detailsState,
+    searchState,
+    width,
+  }: {
+    detailsState: "closed" | "open"
+    searchState: "collapsed" | "open"
+    width: string
+  }) {
+    const searchFrame = getTaxonomySearchFrame()
+
+    expect(searchFrame).toHaveAttribute(
+      "data-details-sidebar-state",
+      detailsState
+    )
+    expect(searchFrame).toHaveAttribute("data-search-state", searchState)
+    expect(searchFrame).toHaveClass(
+      "right-[var(--taxonomy-search-control-right)]"
+    )
+    expect(
+      searchFrame.style.getPropertyValue("--taxonomy-search-active-width")
+    ).toBe(width)
+
+    if (detailsState === "open") {
+      expect(searchFrame).toHaveClass(
+        "md:right-[var(--taxonomy-floating-inline-offset)]"
+      )
+    }
+  }
+
   beforeEach(() => {
     resetOutdatedCanonicalSnapshotAlertForTests()
     reactFlowActions.fitView.mockClear()
@@ -102,8 +146,13 @@ describe("TaxonomyPage", () => {
     expect(screen.queryByRole("complementary")).not.toBeInTheDocument()
     expect(screen.queryByRole("search")).not.toBeInTheDocument()
     expect(
-      screen.queryByRole("button", { name: /search/i })
-    ).not.toBeInTheDocument()
+      screen.getByRole("button", { name: "Open taxonomy search" })
+    ).toBeVisible()
+    expectTaxonomySearchFrameState({
+      detailsState: "closed",
+      searchState: "collapsed",
+      width: "var(--taxonomy-search-collapsed-width)",
+    })
     const selectIamButton = screen.getByRole("button", {
       name: "Select Identity and Access Management",
     })
@@ -291,6 +340,282 @@ describe("TaxonomyPage", () => {
     expect(screen.getByRole("button", { name: "Delete node" })).toBeDisabled()
   })
 
+  it("opens taxonomy search, focuses the input, and expands result match details without selecting", async () => {
+    await renderLoadedTaxonomyPage()
+
+    fireEvent.click(
+      screen.getByRole("button", { name: "Open taxonomy search" })
+    )
+
+    const searchInput = screen.getByRole("searchbox", {
+      name: "Search taxonomy",
+    })
+
+    expect(
+      screen.getByRole("search", { name: "Taxonomy search" })
+    ).toBeVisible()
+    expect(searchInput).toHaveFocus()
+    expect(searchInput).toHaveAttribute("placeholder", "Search nodes")
+    expectTaxonomySearchFrameState({
+      detailsState: "closed",
+      searchState: "open",
+      width: "var(--taxonomy-search-width)",
+    })
+    expect(
+      screen.queryByRole("list", { name: "Taxonomy search results" })
+    ).not.toBeInTheDocument()
+
+    fireEvent.change(searchInput, { target: { value: "Authentication" } })
+
+    const result = screen
+      .getByRole("button", { name: "Select AuthN search result" })
+      .closest("li") as HTMLElement
+
+    expect(result).toBeVisible()
+    expect(within(result).getByText("AuthN")).toBeVisible()
+    expect(within(result).getByText("IAM/Access Management")).toBeVisible()
+    expect(screen.queryByText("Full Label")).not.toBeInTheDocument()
+
+    fireEvent.click(
+      within(result).getByRole("button", {
+        name: "Show match details for AuthN",
+      })
+    )
+
+    expect(within(result).getByText("Full Label")).toBeVisible()
+    expect(within(result).getByText("Authentication")).toBeVisible()
+    expect(
+      screen.getByRole("search", { name: "Taxonomy search" })
+    ).toBeVisible()
+    expect(
+      screen.queryByRole("complementary", { name: "Node details" })
+    ).not.toBeInTheDocument()
+    expect(
+      screen.getByRole("button", { name: "Select Authentication" })
+    ).toHaveAttribute("aria-pressed", "false")
+  })
+
+  it("collapses expanded taxonomy search when the user clicks or focuses outside it", async () => {
+    await renderLoadedTaxonomyPage()
+
+    fireEvent.click(
+      screen.getByRole("button", { name: "Open taxonomy search" })
+    )
+
+    const searchInput = screen.getByRole("searchbox", {
+      name: "Search taxonomy",
+    })
+
+    fireEvent.pointerDown(searchInput)
+
+    expect(
+      screen.getByRole("search", { name: "Taxonomy search" })
+    ).toBeVisible()
+
+    fireEvent.pointerDown(
+      screen.getByRole("region", { name: "Taxonomy canvas" })
+    )
+
+    expect(screen.queryByRole("search")).not.toBeInTheDocument()
+
+    fireEvent.click(
+      screen.getByRole("button", { name: "Open taxonomy search" })
+    )
+    fireEvent.pointerDown(screen.getByRole("button", { name: "Zoom in" }))
+
+    expect(screen.queryByRole("search")).not.toBeInTheDocument()
+
+    fireEvent.click(
+      screen.getByRole("button", { name: "Open taxonomy search" })
+    )
+    fireEvent.focusIn(screen.getByRole("button", { name: "Zoom out" }))
+
+    expect(screen.queryByRole("search")).not.toBeInTheDocument()
+  })
+
+  it("searches source citations and notes as typed match details", async () => {
+    const storageSnapshot = prepareTaxonomySnapshotForSave({
+      ...canonicalSnapshot,
+      nodes: canonicalSnapshot.nodes.map((node) =>
+        node.id === "n-authentication"
+          ? {
+              ...node,
+              anchorSource: {
+                cite: "Boe et al., 2022",
+                url: "https://doi.org/10.1000/authentication",
+              },
+              notes: "Reviewed through login proofing terminology.",
+              supportingSources: [
+                {
+                  cite: "NIST SP 800-63",
+                  url: "https://doi.org/10.6028/NIST.SP.800-63-3",
+                },
+              ],
+            }
+          : node
+      ),
+    })
+
+    render(
+      <TaxonomyPage
+        storage={createResolvedTaxonomyStorage({
+          snapshot: storageSnapshot,
+          status: "loaded-current",
+        })}
+      />
+    )
+    await screen.findByText("IAM")
+
+    fireEvent.click(
+      screen.getByRole("button", { name: "Open taxonomy search" })
+    )
+    fireEvent.change(
+      screen.getByRole("searchbox", { name: "Search taxonomy" }),
+      {
+        target: { value: "Boe et al." },
+      }
+    )
+
+    const sourceResult = screen
+      .getByRole("button", { name: "Select AuthN search result" })
+      .closest("li") as HTMLElement
+
+    fireEvent.click(
+      within(sourceResult).getByRole("button", {
+        name: "Show match details for AuthN",
+      })
+    )
+
+    expect(within(sourceResult).getByText("Anchor Source")).toBeVisible()
+    expect(within(sourceResult).getByText("Boe et al., 2022")).toBeVisible()
+
+    fireEvent.change(
+      screen.getByRole("searchbox", { name: "Search taxonomy" }),
+      {
+        target: { value: "login proofing" },
+      }
+    )
+
+    const notesResult = screen
+      .getByRole("button", { name: "Select AuthN search result" })
+      .closest("li") as HTMLElement
+
+    fireEvent.click(
+      within(notesResult).getByRole("button", {
+        name: "Show match details for AuthN",
+      })
+    )
+
+    expect(within(notesResult).getByText("Notes")).toBeVisible()
+    expect(
+      within(notesResult).getByText(
+        "Reviewed through login proofing terminology."
+      )
+    ).toBeVisible()
+  })
+
+  it("preserves taxonomy state when search has no matches", async () => {
+    await renderLoadedTaxonomyPage()
+
+    fireEvent.click(
+      screen.getByRole("button", { name: "Select Authentication" })
+    )
+    fireEvent.click(
+      screen.getByRole("button", { name: "Open taxonomy search" })
+    )
+    fireEvent.change(
+      screen.getByRole("searchbox", { name: "Search taxonomy" }),
+      {
+        target: { value: "no matching taxonomy node" },
+      }
+    )
+
+    expect(screen.getByRole("status")).toHaveTextContent(
+      "No matching node was found."
+    )
+    expect(
+      screen.getByRole("button", { name: "Select Authentication" })
+    ).toHaveAttribute("aria-pressed", "true")
+    expect(
+      screen.getByRole("complementary", { name: "Node details" })
+    ).toBeVisible()
+  })
+
+  it("selects a search result hidden by a collapsed branch, opens details on the right, and shifts search left", async () => {
+    await renderLoadedTaxonomyPage()
+
+    fireEvent.click(
+      screen.getByRole("button", { name: "Collapse Access Management" })
+    )
+    expect(screen.queryByText("AuthN")).not.toBeInTheDocument()
+
+    fireEvent.click(
+      screen.getByRole("button", { name: "Open taxonomy search" })
+    )
+    fireEvent.change(
+      screen.getByRole("searchbox", { name: "Search taxonomy" }),
+      {
+        target: { value: "Authentication" },
+      }
+    )
+    fireEvent.click(
+      screen.getByRole("button", { name: "Select AuthN search result" })
+    )
+
+    const sidebar = screen.getByRole("complementary", {
+      name: "Node details",
+    })
+
+    expect(screen.queryByRole("search")).not.toBeInTheDocument()
+    expect(screen.getByText("AuthN")).toBeVisible()
+    expect(
+      screen.getByRole("button", { name: "Select Authentication" })
+    ).toHaveAttribute("aria-pressed", "true")
+    expect(sidebar).toBeVisible()
+    expect(sidebar.parentElement).toHaveClass("right-0")
+    expect(sidebar.parentElement).not.toHaveClass("left-0")
+    expect(sidebar).toHaveClass("border-l")
+    expect(sidebar).not.toHaveClass("border-r")
+    expectTaxonomySearchFrameState({
+      detailsState: "open",
+      searchState: "collapsed",
+      width: "var(--taxonomy-search-collapsed-width)",
+    })
+    expect(reactFlowActions.fitView).toHaveBeenCalledWith({
+      duration: 180,
+      maxZoom: 1,
+      nodes: [{ id: "n-authentication" }],
+      padding: 0.45,
+    })
+  })
+
+  it("updates floating search layout when details are open and search expands", async () => {
+    await renderLoadedTaxonomyPage()
+
+    fireEvent.click(
+      screen.getByRole("button", { name: "Select Authentication" })
+    )
+
+    expectTaxonomySearchFrameState({
+      detailsState: "open",
+      searchState: "collapsed",
+      width: "var(--taxonomy-search-collapsed-width)",
+    })
+
+    fireEvent.click(
+      screen.getByRole("button", { name: "Open taxonomy search" })
+    )
+
+    expect(
+      screen.getByRole("searchbox", { name: "Search taxonomy" })
+    ).toHaveAttribute("placeholder", "Search nodes")
+    expectTaxonomySearchFrameState({
+      detailsState: "open",
+      searchState: "open",
+      width: "var(--taxonomy-search-width)",
+    })
+  })
+
   it("keeps only one selected node and lets the user close the details sidebar", async () => {
     await renderLoadedTaxonomyPage()
 
@@ -415,10 +740,11 @@ describe("TaxonomyPage", () => {
     expect(fitViewButton).toBeVisible()
     expect(zoomInButton.querySelector("svg")).toHaveClass("lucide-plus")
     expect(zoomOutButton.querySelector("svg")).toHaveClass("lucide-minus")
+    expect(toolbar).toHaveClass("w-taxonomy-toolbar-width")
     expect(toolbarFrame).toHaveClass("bottom-floating-control-offset")
-    expect(toolbarFrame).toHaveClass("left-1")
-    expect(toolbarFrame).toHaveClass("min-[410px]:left-4")
-    expect(toolbarFrame).toHaveClass("sm:left-6")
+    expect(toolbarFrame).toHaveClass(
+      "left-[var(--taxonomy-floating-inline-offset)]"
+    )
     expect(toolbarFrame).not.toHaveClass("bottom-20")
     expect(reactFlowCanvas).not.toContainElement(toolbar)
     expect(reactFlowProvider).toContainElement(toolbar)

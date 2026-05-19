@@ -46,6 +46,8 @@ describe("TaxonomyNodeDetailsSidebar", () => {
     })
 
     expect(sidebar).toBeVisible()
+    expect(sidebar).toHaveClass("border-l")
+    expect(sidebar).not.toHaveClass("border-r")
     expect(
       screen.getByRole("heading", { level: 2, name: "Node Details" })
     ).toBeVisible()

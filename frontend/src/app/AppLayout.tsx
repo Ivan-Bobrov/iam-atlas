@@ -1,10 +1,13 @@
-import { useCallback, useMemo, useState } from "react"
+import { useCallback, useMemo, useState, type CSSProperties } from "react"
 import { Outlet, useLocation } from "react-router"
 
 import { cn } from "@/lib/utils"
 
 import { AppNavigation } from "./AppNavigation"
-import type { AppLayoutOutletContext } from "./AppLayoutContext"
+import type {
+  AppLayoutOutletContext,
+  AppNavigationBounds,
+} from "./AppLayoutContext"
 import { getAppRouteIdForPathname, type AppRouteId } from "./routes"
 
 type RouteTransitionDirection = "backward" | "forward"
@@ -43,6 +46,8 @@ export function AppLayout() {
       locationKey: "",
       visible: false,
     })
+  const [navigationBounds, setNavigationBoundsState] =
+    useState<AppNavigationBounds | null>(null)
 
   const routeTransitionDirection = getRouteTransitionDirection(currentRouteId)
   const isNavigationVisible =
@@ -68,10 +73,29 @@ export function AppLayout() {
     },
     [location.key]
   )
-  const outletContext = useMemo<AppLayoutOutletContext>(
-    () => ({ setNavigationVisible }),
-    [setNavigationVisible]
+  const setNavigationBounds = useCallback(
+    (bounds: AppNavigationBounds | null) => {
+      setNavigationBoundsState((currentBounds) => {
+        if (
+          currentBounds?.start === bounds?.start &&
+          currentBounds?.end === bounds?.end
+        ) {
+          return currentBounds
+        }
+
+        return bounds
+      })
+    },
+    []
   )
+  const outletContext = useMemo<AppLayoutOutletContext>(
+    () => ({ setNavigationBounds, setNavigationVisible }),
+    [setNavigationBounds, setNavigationVisible]
+  )
+  const navigationStyle = {
+    "--app-navigation-bound-end": navigationBounds?.end ?? "0px",
+    "--app-navigation-bound-start": navigationBounds?.start ?? "0px",
+  } as CSSProperties
 
   return (
     <div className="relative min-h-svh bg-background text-foreground">
@@ -90,12 +114,13 @@ export function AppLayout() {
       <footer
         aria-hidden={!isNavigationVisible}
         className={cn(
-          "pointer-events-none fixed inset-x-0 bottom-floating-control-offset z-50 flex justify-center px-6 transition-[opacity,transform] duration-[250ms] ease-out motion-reduce:transition-none",
+          "pointer-events-none fixed right-[var(--app-navigation-bound-end)] bottom-floating-control-offset left-[var(--app-navigation-bound-start)] z-50 flex justify-center px-6 transition-[opacity,transform,right,left] duration-[250ms] ease-out motion-reduce:transition-none",
           isNavigationVisible
             ? "translate-y-0 opacity-100"
             : "translate-y-3 opacity-0"
         )}
         inert={!isNavigationVisible}
+        style={navigationStyle}
       >
         <AppNavigation className="pointer-events-auto" />
       </footer>

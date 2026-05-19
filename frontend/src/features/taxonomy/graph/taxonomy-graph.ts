@@ -4,6 +4,7 @@ import type { Edge, Node, XYPosition } from "@xyflow/react"
 
 import {
   deriveTaxonomyNodePath,
+  indexTaxonomyChildNodesByParentId,
   indexTaxonomyNodesById,
 } from "@/features/taxonomy/model/taxonomy-node-hierarchy"
 import type { TaxonomyNode } from "@/features/taxonomy/model/taxonomy-node"
@@ -72,34 +73,6 @@ type DeriveTaxonomyGraphOptions = {
 
 function normalizeCoordinate(value: number) {
   return Object.is(value, -0) ? 0 : value
-}
-
-function compareTaxonomyNodesByShortLabel(
-  firstNode: TaxonomyNode,
-  secondNode: TaxonomyNode
-) {
-  return firstNode.shortLabel.localeCompare(secondNode.shortLabel)
-}
-
-function indexChildrenByParentId(nodes: readonly TaxonomyNode[]) {
-  const childrenByParentId = new Map<string, TaxonomyNode[]>()
-
-  for (const node of nodes) {
-    if (node.parentId === null) {
-      continue
-    }
-
-    const children = childrenByParentId.get(node.parentId) ?? []
-
-    children.push(node)
-    childrenByParentId.set(node.parentId, children)
-  }
-
-  for (const children of childrenByParentId.values()) {
-    children.sort(compareTaxonomyNodesByShortLabel)
-  }
-
-  return childrenByParentId
 }
 
 function buildVisibleTaxonomyTree(
@@ -262,7 +235,7 @@ function deriveTaxonomyEdgeVisualState({
 export function deriveExpandableTaxonomyNodeIds(
   nodes: readonly TaxonomyNode[]
 ) {
-  const childrenByParentId = indexChildrenByParentId(nodes)
+  const childrenByParentId = indexTaxonomyChildNodesByParentId(nodes)
 
   return new Set(childrenByParentId.keys())
 }
@@ -280,7 +253,7 @@ export function deriveTaxonomyGraph(
     }
   }
 
-  const childrenByParentId = indexChildrenByParentId(nodes)
+  const childrenByParentId = indexTaxonomyChildNodesByParentId(nodes)
   const expandedNodeIds =
     options.expandedNodeIds ?? deriveExpandableTaxonomyNodeIds(nodes)
   const selectedNodeId = options.selectedNodeId ?? null

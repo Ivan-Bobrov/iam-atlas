@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest"
 
 import {
+  deriveSortedTaxonomyNodes,
   deriveTaxonomyNodeBreadcrumbLabels,
   deriveTaxonomyNodePath,
+  indexTaxonomyChildNodesByParentId,
   indexTaxonomyNodesById,
   isTaxonomyNodeAncestor,
 } from "./taxonomy-node-hierarchy"
@@ -11,10 +13,115 @@ import { initialTaxonomyNodes } from "@/features/taxonomy/data/initial-taxonomy"
 import type { TaxonomyNode } from "@/features/taxonomy/model/taxonomy-node"
 
 describe("taxonomy node hierarchy helpers", () => {
+  function createTaxonomyNode({
+    id,
+    parentId,
+    shortLabel,
+  }: Pick<TaxonomyNode, "id" | "parentId" | "shortLabel">): TaxonomyNode {
+    return {
+      id,
+      parentId,
+      shortLabel,
+      fullLabel: shortLabel,
+      description: `${shortLabel} description.`,
+      anchorSource: {
+        cite: `${shortLabel} source`,
+        url: `https://example.invalid/${id}`,
+      },
+      supportingSources: [],
+    }
+  }
+
   it("indexes taxonomy nodes by id", () => {
     const nodesById = indexTaxonomyNodesById(initialTaxonomyNodes)
 
     expect(nodesById.get("n-authentication")?.fullLabel).toBe("Authentication")
+  })
+
+  it("indexes child nodes by parent id with sorted siblings", () => {
+    const nodes = [
+      createTaxonomyNode({
+        id: "n-root",
+        parentId: null,
+        shortLabel: "Root",
+      }),
+      createTaxonomyNode({
+        id: "n-zulu",
+        parentId: "n-root",
+        shortLabel: "Zulu",
+      }),
+      createTaxonomyNode({
+        id: "n-alpha",
+        parentId: "n-root",
+        shortLabel: "Alpha",
+      }),
+    ]
+
+    const childrenByParentId = indexTaxonomyChildNodesByParentId(nodes)
+
+    expect(childrenByParentId.get("n-root")?.map((node) => node.id)).toEqual([
+      "n-alpha",
+      "n-zulu",
+    ])
+    expect(childrenByParentId.has("n-alpha")).toBe(false)
+  })
+
+  it("derives root-first sorted traversal before sorted unreachable nodes", () => {
+    const nodes = [
+      createTaxonomyNode({
+        id: "n-zulu",
+        parentId: "n-root",
+        shortLabel: "Zulu",
+      }),
+      createTaxonomyNode({
+        id: "n-orphan-beta",
+        parentId: "n-missing",
+        shortLabel: "Beta Orphan",
+      }),
+      createTaxonomyNode({
+        id: "n-root",
+        parentId: null,
+        shortLabel: "Root",
+      }),
+      createTaxonomyNode({
+        id: "n-alpha",
+        parentId: "n-root",
+        shortLabel: "Alpha",
+      }),
+      createTaxonomyNode({
+        id: "n-orphan-alpha",
+        parentId: "n-missing",
+        shortLabel: "Alpha Orphan",
+      }),
+    ]
+
+    expect(deriveSortedTaxonomyNodes(nodes).map((node) => node.id)).toEqual([
+      "n-root",
+      "n-alpha",
+      "n-zulu",
+      "n-orphan-alpha",
+      "n-orphan-beta",
+    ])
+  })
+
+  it("falls back to flat sorted traversal when no root exists", () => {
+    const nodes = [
+      createTaxonomyNode({
+        id: "n-beta",
+        parentId: "n-missing",
+        shortLabel: "Beta",
+      }),
+      createTaxonomyNode({
+        id: "n-alpha",
+        parentId: "n-missing",
+        shortLabel: "Alpha",
+      }),
+    ]
+
+    expect(deriveSortedTaxonomyNodes(nodes).map((node) => node.id)).toEqual([
+      "n-alpha",
+      "n-beta",
+    ])
   })
 
   it("derives a root-to-node path and breadcrumb labels", () => {

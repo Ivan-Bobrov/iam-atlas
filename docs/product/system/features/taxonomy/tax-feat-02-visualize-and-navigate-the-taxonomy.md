@@ -20,24 +20,35 @@ selected nodes, and locating relevant parts of the hierarchy through search.
 - [x] At most one node shall be selected at a time.
 - [x] If a selected node is hidden by collapsing one of its ancestors, the system shall clear the selection and close
   the detail panel.
-- [ ] The system shall allow the user to search for nodes by matching queries against `shortLabel` and `fullLabel`.
-- [ ] The system shall perform search case-insensitively and support partial text matches.
-- [ ] If a search query matches multiple nodes, the system shall present all matching results to the user.
-- [ ] Each search result shall display enough hierarchy context to distinguish it from other matches.
-- [ ] When the user selects a search result, the system shall reveal that node in the hierarchy, expand the necessary
+- [x] The system shall allow the user to search for nodes by matching queries against human-readable stored node
+  content.
+  Searchable content includes `shortLabel`, `fullLabel`, `description`, `notes`, source citations, and source URLs.
+  Structural identifiers such as `id` and `parentId` shall not be searchable through the user-facing taxonomy search.
+- [x] The system shall perform search case-insensitively and support partial text matches.
+- [x] If a search query matches multiple nodes, the system shall present all matching results to the user.
+- [x] Each search result shall display enough hierarchy context to distinguish it from other matches.
+- [x] Each search result shall allow the user to inspect the matching fields and their field types before selecting the
+  result.
+- [x] When the user selects a search result, the system shall reveal that node in the hierarchy, expand the necessary
   ancestor path if needed, and make that node the currently selected node.
-- [ ] When a searched or selected node is shown, the system shall preserve enough surrounding hierarchy for the user to
+- [x] When a searched or selected node is shown, the system shall preserve enough surrounding hierarchy for the user to
   understand that node's position in context.
+- [x] The system shall allow the user to dismiss the expanded search control with Escape or by clicking or moving focus
+  outside the search control.
+- [x] The system shall keep the floating canvas toolbar, primary navigation, and search control visually balanced while
+  the search control expands or the node detail panel opens.
 
 ## Constraints
 
 - [x] The root node shall never be hidden from the taxonomy canvas.
   Collapsing the root-level branch may hide the root node's descendants, but the root node itself shall remain visible.
-- [ ] If a search returns no match, the system shall preserve the existing taxonomy state and inform the user that no
+- [x] If a search returns no match, the system shall preserve the existing taxonomy state and inform the user that no
   matching node was found.
-- [ ] The system shall not automatically choose one result when multiple search matches exist without explicit user
+- [x] The system shall not automatically choose one result when multiple search matches exist without explicit user
   selection.
-- [ ] Search shall not permanently modify the taxonomy structure or stored node data.
+- [x] Search shall not permanently modify the taxonomy structure or stored node data.
+- [x] The node detail panel shall remain a right-side panel so the taxonomy canvas and floating controls retain their
+  established spatial orientation.
 
 ## Quality Alignment
 
@@ -100,8 +111,8 @@ The key performance concern is smooth interaction under realistic local workload
 ##### TAX-FEAT-02-QS-PER-02: Timely Navigation to a Search Result
 
 - **Source of stimulus:** User
-- **Stimulus:** The user searches for a node by label in a taxonomy containing 1,000 nodes, and at least one matching
-  node exists.
+- **Stimulus:** The user searches for a node by readable node content in a taxonomy containing 1,000 nodes, and at
+  least one matching node exists.
 - **Environment:** The taxonomy is already loaded, searchable, and available in the running application.
 - **System artifact:** Search behavior, selection logic, and taxonomy visualization.
 - **System response:** The system identifies a matching node, reveals the relevant hierarchy if necessary, and presents

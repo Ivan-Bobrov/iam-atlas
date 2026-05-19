@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react"
+import { fireEvent, render, screen, waitFor } from "@testing-library/react"
 import { MemoryRouter } from "react-router"
 import { describe, expect, it, vi } from "vitest"
 
@@ -68,6 +68,44 @@ function renderAppAt(path: "/" | "/taxonomy") {
       <App />
     </MemoryRouter>
   )
+}
+
+const taxonomyNavigationBoundStart =
+  "calc(var(--taxonomy-floating-inline-offset) + var(--taxonomy-toolbar-width))"
+
+function getTaxonomyNavigationBoundEnd({
+  isSearchOpen,
+  isSidebarOpen,
+}: {
+  isSearchOpen: boolean
+  isSidebarOpen: boolean
+}) {
+  return `calc(${
+    isSidebarOpen ? "var(--taxonomy-sidebar-width)" : "0px"
+  } + var(--taxonomy-floating-inline-offset) + ${
+    isSearchOpen
+      ? "var(--taxonomy-search-width)"
+      : "var(--taxonomy-search-collapsed-width)"
+  })`
+}
+
+async function expectNavigationBounds({
+  end,
+  footer,
+  start,
+}: {
+  end: string
+  footer: HTMLElement
+  start: string
+}) {
+  await waitFor(() => {
+    expect(footer.style.getPropertyValue("--app-navigation-bound-start")).toBe(
+      start
+    )
+    expect(footer.style.getPropertyValue("--app-navigation-bound-end")).toBe(
+      end
+    )
+  })
 }
 
 describe("App", () => {
@@ -149,6 +187,124 @@ describe("App", () => {
     expect(homeLink).toHaveAttribute("href", "/")
     expect(taxonomyLink).toHaveAttribute("href", "/taxonomy")
     expect(taxonomyLink).toHaveAttribute("aria-current", "page")
+  })
+
+  it("centers primary navigation between taxonomy toolbar and search control", async () => {
+    renderAppAt("/taxonomy")
+
+    expect(await screen.findByText("IAM")).toBeVisible()
+
+    const navigation = getPrimaryNavigation()
+    const footer = navigation.closest("footer") as HTMLElement
+
+    expect(footer).toHaveClass("left-[var(--app-navigation-bound-start)]")
+    expect(footer).toHaveClass("right-[var(--app-navigation-bound-end)]")
+
+    await expectNavigationBounds({
+      end: getTaxonomyNavigationBoundEnd({
+        isSearchOpen: false,
+        isSidebarOpen: false,
+      }),
+      footer,
+      start: taxonomyNavigationBoundStart,
+    })
+
+    fireEvent.click(
+      screen.getByRole("button", { name: "Open taxonomy search" })
+    )
+
+    await expectNavigationBounds({
+      end: getTaxonomyNavigationBoundEnd({
+        isSearchOpen: true,
+        isSidebarOpen: false,
+      }),
+      footer,
+      start: taxonomyNavigationBoundStart,
+    })
+
+    fireEvent.keyDown(
+      screen.getByRole("searchbox", { name: "Search taxonomy" }),
+      { key: "Escape" }
+    )
+
+    await expectNavigationBounds({
+      end: getTaxonomyNavigationBoundEnd({
+        isSearchOpen: false,
+        isSidebarOpen: false,
+      }),
+      footer,
+      start: taxonomyNavigationBoundStart,
+    })
+
+    fireEvent.click(
+      screen.getByRole("button", { name: "Select Authentication" })
+    )
+
+    await expectNavigationBounds({
+      end: getTaxonomyNavigationBoundEnd({
+        isSearchOpen: false,
+        isSidebarOpen: true,
+      }),
+      footer,
+      start: taxonomyNavigationBoundStart,
+    })
+
+    fireEvent.click(
+      screen.getByRole("button", { name: "Open taxonomy search" })
+    )
+
+    await expectNavigationBounds({
+      end: getTaxonomyNavigationBoundEnd({
+        isSearchOpen: true,
+        isSidebarOpen: true,
+      }),
+      footer,
+      start: taxonomyNavigationBoundStart,
+    })
+
+    fireEvent.click(screen.getByRole("button", { name: "Close node details" }))
+
+    await expectNavigationBounds({
+      end: getTaxonomyNavigationBoundEnd({
+        isSearchOpen: true,
+        isSidebarOpen: false,
+      }),
+      footer,
+      start: taxonomyNavigationBoundStart,
+    })
+  })
+
+  it("resets taxonomy navigation bounds when the route changes", async () => {
+    renderAppAt("/taxonomy")
+
+    expect(await screen.findByText("IAM")).toBeVisible()
+
+    const navigation = getPrimaryNavigation()
+    const footer = navigation.closest("footer") as HTMLElement
+
+    fireEvent.click(
+      screen.getByRole("button", { name: "Select Authentication" })
+    )
+
+    await expectNavigationBounds({
+      end: getTaxonomyNavigationBoundEnd({
+        isSearchOpen: false,
+        isSidebarOpen: true,
+      }),
+      footer,
+      start: taxonomyNavigationBoundStart,
+    })
+
+    fireEvent.click(screen.getByRole("link", { name: "Home" }))
+
+    await waitFor(() => {
+      expect(
+        footer.style.getPropertyValue("--app-navigation-bound-start")
+      ).toBe("0px")
+      expect(footer.style.getPropertyValue("--app-navigation-bound-end")).toBe(
+        "0px"
+      )
+    })
   })
 
   it("uses class-based route entrance transitions in both route directions", async () => {

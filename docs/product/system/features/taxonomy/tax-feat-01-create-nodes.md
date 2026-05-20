@@ -7,24 +7,26 @@ refinement.
 
 ## Scope
 
-- [ ] The system shall allow the user to create a new taxonomy node under an existing parent node.
-- [ ] The system shall require the user to provide the minimum required node information defined in
+- [x] The system shall allow the user to create a new taxonomy node under an existing parent node.
+- [x] The system shall require the user to provide the minimum required node information defined in
   [`taxonomy-node-schema.md`](taxonomy-node-schema.md) to create the node in a valid and meaningful way.
-- [ ] After the parent has been assigned, the system shall update the taxonomy structure so the new node appears under
+- [x] After the parent has been assigned, the system shall update the taxonomy structure so the new node appears under
   that parent in a valid hierarchical position.
   The children of each node shall be displayed in ascending alphabetical order by `shortLabel`.
-- [ ] The system shall confirm successful creation through visible system feedback.
+- [x] The system shall confirm successful creation through visible system feedback.
 
 ## Constraints
 
-- [ ] The root node shall be created automatically.
-- [ ] The system shall associate each new node with exactly one parent at creation time.
-- [ ] The system shall prevent creation when required fields are missing or invalid.
-- [ ] The system shall prevent creation of nodes with the same ID.
-- [ ] The system shall not create orphan nodes. Every created node must belong to a valid parent unless a separate
+- [x] The root node shall be created automatically.
+- [x] The system shall associate each new node with exactly one parent at creation time.
+- [x] The system shall prevent creation when required fields are missing or invalid.
+- [x] The system shall prevent creation of nodes with the same ID.
+- [x] The system shall not create orphan nodes. Every created node must belong to a valid parent unless a separate
   root-management feature is introduced.
-- [ ] If node creation fails, the system shall preserve the existing taxonomy state and inform the user that the
+- [x] If node creation fails, the system shall preserve the existing taxonomy state and inform the user that the
   operation was not completed.
+- [x] Custom taxonomy changes created through this workflow shall be stored in the active local IndexedDB snapshot.
+  The workflow shall not create, update, export, or import custom taxonomy JSON files.
 
 ## Quality Alignment
 

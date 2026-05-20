@@ -4,12 +4,14 @@ import {
   useMemo,
   useState,
   type CSSProperties,
+  type ReactNode,
 } from "react"
 import { ReactFlowProvider, useReactFlow } from "@xyflow/react"
 
 import { TaxonomyCanvas } from "@/features/taxonomy/components/TaxonomyCanvas"
 import { TaxonomyCanvasToolbar } from "@/features/taxonomy/components/TaxonomyCanvasToolbar"
 import { TaxonomyNodeDetailsSidebar } from "@/features/taxonomy/components/TaxonomyNodeDetailsSidebar"
+import { TaxonomyNodeFormSidebar } from "@/features/taxonomy/components/TaxonomyNodeFormSidebar"
 import { TaxonomySearchControl } from "@/features/taxonomy/components/TaxonomySearchControl"
 import { taxonomyFitViewOptions } from "@/features/taxonomy/components/taxonomy-canvas-viewport"
 import {
@@ -23,6 +25,11 @@ import {
   isTaxonomyNodeAncestor,
 } from "@/features/taxonomy/model/taxonomy-node-hierarchy"
 import type { TaxonomyNode } from "@/features/taxonomy/model/taxonomy-node"
+import {
+  createEmptyTaxonomyNodeFormValue,
+  createTaxonomyNodeFromForm,
+  type SanitizedTaxonomyNodeFormValue,
+} from "@/features/taxonomy/model/taxonomy-node-create"
 import { searchTaxonomyNodes } from "@/features/taxonomy/search/taxonomy-search"
 import { indexedDbTaxonomyStorage } from "@/features/taxonomy/storage/indexeddb-taxonomy-storage"
 import { showOutdatedCanonicalSnapshotAlertOnce } from "@/features/taxonomy/storage/outdated-canonical-snapshot-alert"
@@ -33,6 +40,7 @@ import type {
 import { cn } from "@/lib/utils"
 
 type TaxonomyPageProps = {
+  generateNodeId?: () => string
   onDetailsSidebarOpenChange?: (isOpen: boolean) => void
   onSearchOpenChange?: (isOpen: boolean) => void
   storage?: TaxonomyStorage
@@ -50,20 +58,32 @@ type TaxonomyPageLoadState =
       status: "loading"
     }
 
+type TaxonomySidebarState =
+  | {
+      mode: "create"
+      parentNodeId: string
+    }
+  | {
+      mode: "details"
+      nodeId: string
+    }
+  | null
+
 const emptyTaxonomyNodes: readonly TaxonomyNode[] = []
+const taxonomyWorkflowStatusTimeoutMs = 4_000
 
 function getTaxonomySearchControlStyle({
-  isDetailsSidebarOpen,
+  isTaxonomySidebarOpen,
   isSearchOpen,
 }: {
-  isDetailsSidebarOpen: boolean
+  isTaxonomySidebarOpen: boolean
   isSearchOpen: boolean
 }) {
   return {
     "--taxonomy-search-active-width": isSearchOpen
       ? "var(--taxonomy-search-width)"
       : "var(--taxonomy-search-collapsed-width)",
-    "--taxonomy-search-sidebar-offset": isDetailsSidebarOpen
+    "--taxonomy-search-sidebar-offset": isTaxonomySidebarOpen
       ? "var(--taxonomy-sidebar-width)"
       : "0px",
     "--taxonomy-search-control-right": [
@@ -92,6 +112,14 @@ function TaxonomyWorkspaceStatus({
   )
 }
 
+function TaxonomySidebarFrame({ children }: { children: ReactNode }) {
+  return (
+    <div className="absolute inset-y-0 right-0 z-30 w-full max-w-taxonomy-sidebar-width bg-background shadow-navigation md:relative md:z-auto md:w-taxonomy-sidebar-width md:max-w-none md:shadow-none">
+      {children}
+    </div>
+  )
+}
+
 function TaxonomyFocusedNodeViewport({
   nodeId,
   onFocusComplete,
@@ -117,6 +145,7 @@ function TaxonomyFocusedNodeViewport({
 }
 
 export function TaxonomyPage({
+  generateNodeId,
   onDetailsSidebarOpenChange,
   onSearchOpenChange,
   storage = indexedDbTaxonomyStorage,
@@ -128,6 +157,7 @@ export function TaxonomyPage({
     () => new Set()
   )
   const [selectedNodeId, setSelectedNodeId] = useState<null | string>(null)
+  const [sidebarState, setSidebarState] = useState<TaxonomySidebarState>(null)
   const [isSearchOpen, setIsSearchOpen] = useState(false)
   const [searchQuery, setSearchQuery] = useState("")
   const [expandedSearchResultNodeId, setExpandedSearchResultNodeId] = useState<
@@ -136,6 +166,11 @@ export function TaxonomyPage({
   const [focusedSearchResultNodeId, setFocusedSearchResultNodeId] = useState<
     null | string
   >(null)
+  const [isCreatingNode, setIsCreatingNode] = useState(false)
+  const [createNodeSubmitError, setCreateNodeSubmitError] = useState<
+    null | string
+  >(null)
+  const [workflowStatus, setWorkflowStatus] = useState<null | string>(null)
   useEffect(() => {
     let isCurrentLoad = true
 
@@ -182,9 +217,37 @@ export function TaxonomyPage({
   )
   const handleSelectNode = useCallback((nodeId: string) => {
     setSelectedNodeId(nodeId)
+    setSidebarState({
+      mode: "details",
+      nodeId,
+    })
+    setCreateNodeSubmitError(null)
+    setWorkflowStatus(null)
   }, [])
-  const handleCloseNodeDetails = useCallback(() => {
+  const handleCloseTaxonomySidebar = useCallback(() => {
     setSelectedNodeId(null)
+    setSidebarState(null)
+    setCreateNodeSubmitError(null)
+  }, [])
+  const handleOpenCreateChildNode = useCallback((parentNodeId: string) => {
+    setSelectedNodeId(parentNodeId)
+    setSidebarState({
+      mode: "create",
+      parentNodeId,
+    })
+    setCreateNodeSubmitError(null)
+    setWorkflowStatus(null)
+  }, [])
+  const handleCancelCreateNode = useCallback(() => {
+    setSidebarState((currentSidebarState) =>
+      currentSidebarState?.mode === "create"
+        ? {
+            mode: "details",
+            nodeId: currentSidebarState.parentNodeId,
+          }
+        : currentSidebarState
+    )
+    setCreateNodeSubmitError(null)
   }, [])
   const handleOpenTaxonomySearch = useCallback(() => {
     setIsSearchOpen(true)
@@ -220,10 +283,16 @@ export function TaxonomyPage({
         return nextExpandedNodeIds
       })
       setSelectedNodeId(nodeId)
+      setSidebarState({
+        mode: "details",
+        nodeId,
+      })
       setFocusedSearchResultNodeId(nodeId)
       setIsSearchOpen(false)
       setSearchQuery("")
       setExpandedSearchResultNodeId(null)
+      setCreateNodeSubmitError(null)
+      setWorkflowStatus(null)
     },
     [nodesById]
   )
@@ -243,25 +312,21 @@ export function TaxonomyPage({
         return nextExpandedNodeIds
       })
 
-      if (isCollapsing) {
-        setSelectedNodeId((currentSelectedNodeId) => {
-          if (
-            currentSelectedNodeId &&
-            currentSelectedNodeId !== nodeId &&
-            isTaxonomyNodeAncestor({
-              ancestorNodeId: nodeId,
-              descendantNodeId: currentSelectedNodeId,
-              nodesById,
-            })
-          ) {
-            return null
-          }
-
-          return currentSelectedNodeId
+      if (
+        isCollapsing &&
+        selectedNodeId &&
+        selectedNodeId !== nodeId &&
+        isTaxonomyNodeAncestor({
+          ancestorNodeId: nodeId,
+          descendantNodeId: selectedNodeId,
+          nodesById,
         })
+      ) {
+        setSelectedNodeId(null)
+        setSidebarState(null)
       }
     },
-    [expandedNodeIds, nodesById]
+    [expandedNodeIds, nodesById, selectedNodeId]
   )
   const taxonomyGraph = useMemo(
     () =>
@@ -280,15 +345,17 @@ export function TaxonomyPage({
     ]
   )
   const selectedNodeDetails = useMemo(() => {
-    if (!selectedNodeId) {
+    if (sidebarState?.mode !== "details") {
       return null
     }
 
-    const selectedNode = nodesById.get(selectedNodeId)
+    const selectedNode = nodesById.get(sidebarState.nodeId)
 
     if (
       !selectedNode ||
-      !taxonomyGraph.nodes.some((graphNode) => graphNode.id === selectedNodeId)
+      !taxonomyGraph.nodes.some(
+        (graphNode) => graphNode.id === sidebarState.nodeId
+      )
     ) {
       return null
     }
@@ -300,22 +367,127 @@ export function TaxonomyPage({
       }),
       node: selectedNode,
     }
-  }, [nodesById, selectedNodeId, taxonomyGraph.nodes])
-  const isDetailsSidebarOpen = selectedNodeDetails !== null
+  }, [nodesById, sidebarState, taxonomyGraph.nodes])
+  const createNodeDetails = useMemo(() => {
+    if (sidebarState?.mode !== "create") {
+      return null
+    }
+
+    const parentNode = nodesById.get(sidebarState.parentNodeId)
+
+    if (
+      !parentNode ||
+      !taxonomyGraph.nodes.some(
+        (graphNode) => graphNode.id === sidebarState.parentNodeId
+      )
+    ) {
+      return null
+    }
+
+    return {
+      breadcrumbLabels: deriveTaxonomyNodeBreadcrumbLabels({
+        nodeId: parentNode.id,
+        nodesById,
+      }),
+      initialValue: createEmptyTaxonomyNodeFormValue(parentNode.id),
+      parentNode,
+    }
+  }, [nodesById, sidebarState, taxonomyGraph.nodes])
+  const isTaxonomySidebarOpen =
+    selectedNodeDetails !== null || createNodeDetails !== null
+
+  const handleSubmitCreateNode = useCallback(
+    async (value: SanitizedTaxonomyNodeFormValue) => {
+      if (loadState.status !== "loaded" || sidebarState?.mode !== "create") {
+        return
+      }
+
+      setIsCreatingNode(true)
+      setCreateNodeSubmitError(null)
+
+      const creationResult = createTaxonomyNodeFromForm({
+        ...(generateNodeId ? { generateNodeId } : {}),
+        nodes: loadState.result.snapshot.nodes,
+        parentId: sidebarState.parentNodeId,
+        value,
+      })
+
+      if (creationResult.status === "invalid") {
+        setCreateNodeSubmitError("Node creation could not be completed.")
+        setIsCreatingNode(false)
+
+        return
+      }
+
+      try {
+        const savedSnapshot = await storage.saveSnapshot({
+          ...loadState.result.snapshot,
+          nodes: creationResult.nodes,
+          updatedAt: new Date().toISOString(),
+        })
+
+        setLoadState((currentLoadState) =>
+          currentLoadState.status === "loaded"
+            ? {
+                result: {
+                  ...currentLoadState.result,
+                  snapshot: savedSnapshot,
+                },
+                status: "loaded",
+              }
+            : currentLoadState
+        )
+        setExpandedNodeIds((currentExpandedNodeIds) => {
+          const nextExpandedNodeIds = new Set(currentExpandedNodeIds)
+
+          if (creationResult.node.parentId) {
+            nextExpandedNodeIds.add(creationResult.node.parentId)
+          }
+
+          return nextExpandedNodeIds
+        })
+        setSelectedNodeId(creationResult.node.id)
+        setSidebarState({
+          mode: "details",
+          nodeId: creationResult.node.id,
+        })
+        setFocusedSearchResultNodeId(creationResult.node.id)
+        setWorkflowStatus(`Created node ${creationResult.node.shortLabel}.`)
+      } catch {
+        setCreateNodeSubmitError("Node creation could not be saved.")
+      } finally {
+        setIsCreatingNode(false)
+      }
+    },
+    [generateNodeId, loadState, sidebarState, storage]
+  )
 
   useEffect(() => {
-    onDetailsSidebarOpenChange?.(isDetailsSidebarOpen)
-  }, [isDetailsSidebarOpen, onDetailsSidebarOpenChange])
+    onDetailsSidebarOpenChange?.(isTaxonomySidebarOpen)
+  }, [isTaxonomySidebarOpen, onDetailsSidebarOpenChange])
   useEffect(() => {
     onSearchOpenChange?.(isSearchOpen)
   }, [isSearchOpen, onSearchOpenChange])
+  useEffect(() => {
+    if (!workflowStatus) {
+      return
+    }
+
+    const timeoutId = window.setTimeout(() => {
+      setWorkflowStatus(null)
+    }, taxonomyWorkflowStatusTimeoutMs)
+
+    return () => {
+      window.clearTimeout(timeoutId)
+    }
+  }, [workflowStatus])
   const searchControlStyle = useMemo(
     () =>
       getTaxonomySearchControlStyle({
-        isDetailsSidebarOpen,
+        isTaxonomySidebarOpen,
         isSearchOpen,
       }),
-    [isDetailsSidebarOpen, isSearchOpen]
+    [isSearchOpen, isTaxonomySidebarOpen]
   )
 
   if (loadState.status === "loading") {
@@ -350,11 +522,11 @@ export function TaxonomyPage({
           <div
             className={cn(
               "absolute right-[var(--taxonomy-search-control-right)] bottom-floating-control-offset z-20 transition-[right] duration-[250ms] ease-out motion-reduce:transition-none",
-              isDetailsSidebarOpen &&
+              isTaxonomySidebarOpen &&
                 "md:right-[var(--taxonomy-floating-inline-offset)]"
             )}
             data-details-sidebar-state={
-              isDetailsSidebarOpen ? "open" : "closed"
+              isTaxonomySidebarOpen ? "open" : "closed"
             }
             data-search-state={isSearchOpen ? "open" : "collapsed"}
             style={searchControlStyle}
@@ -374,12 +546,39 @@ export function TaxonomyPage({
         </div>
 
         {selectedNodeDetails ? (
-          <div className="absolute inset-y-0 right-0 z-30 w-full max-w-taxonomy-sidebar-width bg-background shadow-navigation md:relative md:z-auto md:w-taxonomy-sidebar-width md:max-w-none md:shadow-none">
+          <TaxonomySidebarFrame>
             <TaxonomyNodeDetailsSidebar
               breadcrumbLabels={selectedNodeDetails.breadcrumbLabels}
               node={selectedNodeDetails.node}
-              onClose={handleCloseNodeDetails}
+              onClose={handleCloseTaxonomySidebar}
+              onCreateChildNode={handleOpenCreateChildNode}
             />
+          </TaxonomySidebarFrame>
+        ) : null}
+
+        {createNodeDetails ? (
+          <TaxonomySidebarFrame>
+            <TaxonomyNodeFormSidebar
+              breadcrumbLabels={createNodeDetails.breadcrumbLabels}
+              initialValue={createNodeDetails.initialValue}
+              isSubmitting={isCreatingNode}
+              key={createNodeDetails.parentNode.id}
+              mode="create"
+              onCancel={handleCancelCreateNode}
+              onClose={handleCancelCreateNode}
+              onSubmit={handleSubmitCreateNode}
+              parentLabel={createNodeDetails.parentNode.shortLabel}
+              submitError={createNodeSubmitError ?? undefined}
+            />
+          </TaxonomySidebarFrame>
+        ) : null}
+
+        {workflowStatus ? (
+          <div
+            className="absolute top-4 left-1/2 z-40 -translate-x-1/2 rounded-sm border border-border bg-popover px-4 py-2 text-sm text-popover-foreground shadow-floating-control"
+            role="status"
+          >
+            {workflowStatus}
           </div>
         ) : null}
 

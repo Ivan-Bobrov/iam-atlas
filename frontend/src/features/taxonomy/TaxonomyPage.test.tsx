@@ -95,6 +95,47 @@ describe("TaxonomyPage", () => {
     }
   }
 
+  function openCreateNodeSidebarUnderAuthentication() {
+    fireEvent.click(
+      screen.getByRole("button", { name: "Select Authentication" })
+    )
+    fireEvent.click(screen.getByRole("button", { name: "Create child node" }))
+
+    return screen.getByRole("complementary", {
+      name: "Create node",
+    })
+  }
+
+  function fillValidCreateNodeForm({
+    anchorSourceCitation = "Doe et al., 2020",
+    anchorSourceUrl = "https://example.invalid/mfa",
+    description = "Uses more than one authentication factor.",
+    fullLabel = "Multi-Factor Authentication",
+    shortLabel = "MFA",
+  }: {
+    anchorSourceCitation?: string
+    anchorSourceUrl?: string
+    description?: string
+    fullLabel?: string
+    shortLabel?: string
+  } = {}) {
+    fireEvent.change(screen.getByLabelText("Short Label"), {
+      target: { value: shortLabel },
+    })
+    fireEvent.change(screen.getByLabelText("Full Label"), {
+      target: { value: fullLabel },
+    })
+    fireEvent.change(screen.getByLabelText("Description"), {
+      target: { value: description },
+    })
+    fireEvent.change(screen.getByLabelText("Anchor Source Citation"), {
+      target: { value: anchorSourceCitation },
+    })
+    fireEvent.change(screen.getByLabelText("Anchor Source URL"), {
+      target: { value: anchorSourceUrl },
+    })
+  }
+
   beforeEach(() => {
     resetOutdatedCanonicalSnapshotAlertForTests()
     reactFlowActions.fitView.mockClear()
@@ -297,6 +338,9 @@ describe("TaxonomyPage", () => {
     })
 
     expect(sidebar).toBeVisible()
+    expect(sidebar).toHaveClass(
+      "pb-[calc(var(--floating-control-offset)+var(--taxonomy-control-size)+24px)]"
+    )
     expect(
       screen.getByRole("button", { name: "Select Authentication" })
     ).toHaveAttribute("aria-pressed", "true")
@@ -336,8 +380,147 @@ describe("TaxonomyPage", () => {
     expect(screen.getByRole("button", { name: "Edit node" })).toBeDisabled()
     expect(
       screen.getByRole("button", { name: "Create child node" })
-    ).toBeDisabled()
+    ).toBeEnabled()
     expect(screen.getByRole("button", { name: "Delete node" })).toBeDisabled()
+  })
+
+  it("opens create mode from node details and returns to parent details when cancelled", async () => {
+    await renderLoadedTaxonomyPage()
+
+    const createSidebar = openCreateNodeSidebarUnderAuthentication()
+
+    expect(createSidebar).toBeVisible()
+    expect(createSidebar).toHaveClass(
+      "pb-[calc(var(--floating-control-offset)+var(--taxonomy-control-size)+24px)]"
+    )
+    expect(
+      screen.getByRole("heading", { level: 2, name: "Create Node" })
+    ).toBeVisible()
+    expect(screen.getByText("IAM/Access Management/AuthN")).toBeVisible()
+    expect(screen.getByLabelText("Parent Node")).toHaveValue("AuthN")
+    expectTaxonomySearchFrameState({
+      detailsState: "open",
+      searchState: "collapsed",
+      width: "var(--taxonomy-search-collapsed-width)",
+    })
+
+    fireEvent.click(screen.getByRole("button", { name: "Cancel" }))
+
+    expect(
+      screen.getByRole("complementary", { name: "Node details" })
+    ).toBeVisible()
+    expect(
+      screen.queryByRole("complementary", { name: "Create node" })
+    ).not.toBeInTheDocument()
+    expect(screen.getByText("IAM/Access Management/AuthN")).toBeVisible()
+  })
+
+  it("prevents invalid create-node submissions from saving", async () => {
+    const storage = createResolvedTaxonomyStorage()
+
+    render(<TaxonomyPage storage={storage} />)
+    await screen.findByText("IAM")
+
+    openCreateNodeSidebarUnderAuthentication()
+    fireEvent.click(screen.getByRole("button", { name: "Create node" }))
+
+    expect(storage.saveSnapshot).not.toHaveBeenCalled()
+    expect(screen.getByText("Short label is required.")).toBeVisible()
+    expect(screen.getByText("Full label is required.")).toBeVisible()
+    expect(screen.getByText("Description is required.")).toBeVisible()
+  })
+
+  it("creates a child node in IndexedDB storage, selects it, and opens its details", async () => {
+    const storage = createResolvedTaxonomyStorage()
+
+    render(<TaxonomyPage generateNodeId={() => "mfa"} storage={storage} />)
+    await screen.findByText("IAM")
+
+    openCreateNodeSidebarUnderAuthentication()
+    fillValidCreateNodeForm()
+
+    vi.useFakeTimers()
+
+    try {
+      fireEvent.click(screen.getByRole("button", { name: "Create node" }))
+
+      await act(async () => {
+        await Promise.resolve()
+      })
+
+      expect(screen.getByText("Created node MFA.")).toBeVisible()
+      act(() => {
+        vi.advanceTimersByTime(3_999)
+      })
+      expect(screen.getByText("Created node MFA.")).toBeVisible()
+      act(() => {
+        vi.advanceTimersByTime(1)
+      })
+      expect(screen.queryByText("Created node MFA.")).not.toBeInTheDocument()
+    } finally {
+      vi.useRealTimers()
+    }
+
+    expect(storage.saveSnapshot).toHaveBeenCalledTimes(1)
+
+    const savedSnapshot = vi.mocked(storage.saveSnapshot).mock.calls[0]?.[0]
+    const savedNode = savedSnapshot?.nodes.find((node) => node.id === "n-mfa")
+
+    expect(savedNode).toMatchObject({
+      anchorSource: {
+        cite: "Doe et al., 2020",
+        url: "https://example.invalid/mfa",
+      },
+      description: "Uses more than one authentication factor.",
+      fullLabel: "Multi-Factor Authentication",
+      parentId: "n-authentication",
+      shortLabel: "MFA",
+      supportingSources: [],
+    })
+    expect(screen.getByText("MFA")).toBeVisible()
+    expect(
+      screen.getByRole("button", {
+        name: "Select Multi-Factor Authentication",
+      })
+    ).toHaveAttribute("aria-pressed", "true")
+    expect(
+      screen.getByRole("complementary", { name: "Node details" })
+    ).toBeVisible()
+    expect(screen.getByText("IAM/Access Management/AuthN/MFA")).toBeVisible()
+    expect(reactFlowActions.fitView).toHaveBeenCalledWith({
+      duration: 180,
+      maxZoom: 1,
+      nodes: [{ id: "n-mfa" }],
+      padding: 0.45,
+    })
+  })
+
+  it("preserves taxonomy state and the create draft when create-node persistence fails", async () => {
+    const storage = createResolvedTaxonomyStorage()
+
+    vi.mocked(storage.saveSnapshot).mockRejectedValueOnce(
+      new Error("IndexedDB failed.")
+    )
+
+    render(<TaxonomyPage generateNodeId={() => "mfa"} storage={storage} />)
+    await screen.findByText("IAM")
+
+    openCreateNodeSidebarUnderAuthentication()
+    fillValidCreateNodeForm()
+    fireEvent.click(screen.getByRole("button", { name: "Create node" }))
+
+    expect(
+      await screen.findByText("Node creation could not be saved.")
+    ).toBeVisible()
+    expect(screen.getByLabelText("Short Label")).toHaveValue("MFA")
+    expect(
+      screen.queryByRole("button", {
+        name: "Select Multi-Factor Authentication",
+      })
+    ).not.toBeInTheDocument()
+    expect(
+      screen.getByRole("button", { name: "Select Authentication" })
+    ).toHaveAttribute("aria-pressed", "true")
   })
 
   it("opens taxonomy search, focuses the input, and expands result match details without selecting", async () => {

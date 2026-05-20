@@ -1,17 +1,24 @@
-import { ExternalLink, X } from "lucide-react"
+import { ExternalLink } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
+import {
+  TaxonomySidebarActions,
+  TaxonomySidebarHeader,
+  TaxonomySidebarPanel,
+  TaxonomySidebarSectionLabel,
+  TaxonomySidebarSourceList,
+} from "@/features/taxonomy/components/TaxonomySidebar"
 import type {
   TaxonomyNode,
   TaxonomySource,
 } from "@/features/taxonomy/model/taxonomy-node"
-import { cn } from "@/lib/utils"
 
 type TaxonomyNodeDetailsSidebarProps = {
   breadcrumbLabels: readonly string[]
   className?: string
   node: TaxonomyNode
   onClose: () => void
+  onCreateChildNode: (nodeId: string) => void
 }
 
 type TaxonomyNodeDetailsFieldProps = {
@@ -23,14 +30,33 @@ type TaxonomySourceItemProps = {
   source: TaxonomySource
 }
 
+function compareTaxonomySourcesByCitation(
+  firstSource: TaxonomySource,
+  secondSource: TaxonomySource
+) {
+  const citationComparison = firstSource.cite.localeCompare(
+    secondSource.cite,
+    undefined,
+    {
+      sensitivity: "base",
+    }
+  )
+
+  return citationComparison === 0
+    ? firstSource.url.localeCompare(secondSource.url, undefined, {
+        sensitivity: "base",
+      })
+    : citationComparison
+}
+
 function TaxonomyNodeDetailsField({
   label,
   value,
 }: TaxonomyNodeDetailsFieldProps) {
   return (
-    <div className="flex w-full flex-col gap-0">
-      <dt className="text-sm leading-5 font-medium text-text-muted">{label}</dt>
-      <dd className="text-base leading-[26px] text-foreground">{value}</dd>
+    <div className="flex w-full flex-col gap-1">
+      <TaxonomySidebarSectionLabel label={label} />
+      <p className="text-base leading-[26px] text-foreground">{value}</p>
     </div>
   )
 }
@@ -58,98 +84,88 @@ export function TaxonomyNodeDetailsSidebar({
   className,
   node,
   onClose,
+  onCreateChildNode,
 }: TaxonomyNodeDetailsSidebarProps) {
   const supportingSourceCount = node.supportingSources.length
+  const sortedSupportingSources = [...node.supportingSources].sort(
+    compareTaxonomySourcesByCitation
+  )
 
   return (
-    <aside
+    <TaxonomySidebarPanel
       aria-label="Node details"
-      className={cn(
-        "flex h-full w-full flex-col overflow-hidden border-l border-border bg-background px-6 py-4 text-foreground",
-        className
-      )}
-    >
-      <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto">
-        <header className="flex flex-col gap-3">
-          <div className="flex items-center justify-between gap-3">
-            <h2 className="text-xl leading-7 font-medium">Node Details</h2>
-            <Button
-              aria-label="Close node details"
-              onClick={onClose}
-              size="icon-sm"
-              type="button"
-              variant="ghost"
-            >
-              <X aria-hidden="true" data-icon="inline-start" />
+      className={className}
+      actions={
+        <TaxonomySidebarActions>
+          <div className="flex flex-col gap-3">
+            <Button className="w-full" disabled type="button">
+              Edit node
             </Button>
+            <div className="flex gap-3">
+              <Button
+                className="min-w-0 flex-1"
+                onClick={() => {
+                  onCreateChildNode(node.id)
+                }}
+                type="button"
+                variant="secondary"
+              >
+                Create child node
+              </Button>
+              <Button
+                className="min-w-0 flex-1"
+                disabled
+                type="button"
+                variant="destructive"
+              >
+                Delete node
+              </Button>
+            </div>
           </div>
-          <p className="text-base leading-[26px] text-text-muted">
-            {breadcrumbLabels.join("/")}
-          </p>
-        </header>
+        </TaxonomySidebarActions>
+      }
+    >
+      <TaxonomySidebarHeader
+        closeLabel="Close node details"
+        onClose={onClose}
+        path={breadcrumbLabels.join("/")}
+        title="Node Details"
+      />
 
-        <dl className="flex flex-col gap-5">
-          <TaxonomyNodeDetailsField label="Full Label" value={node.fullLabel} />
-          <TaxonomyNodeDetailsField
-            label="Description"
-            value={node.description}
-          />
+      <div className="flex flex-col gap-5">
+        <TaxonomyNodeDetailsField label="Full Label" value={node.fullLabel} />
+        <TaxonomyNodeDetailsField
+          label="Description"
+          value={node.description}
+        />
 
-          <div className="flex w-full flex-col gap-0">
-            <dt className="text-sm leading-5 font-medium text-text-muted">
-              Anchor Source
-            </dt>
-            <dd>
-              <TaxonomySourceItem source={node.anchorSource} />
-            </dd>
-          </div>
+        <TaxonomySidebarSourceList label="Anchor Source" variant="readonly">
+          <TaxonomySourceItem source={node.anchorSource} />
+        </TaxonomySidebarSourceList>
 
-          <div className="flex w-full flex-col gap-1">
-            <dt className="text-sm leading-5 font-medium text-text-muted">
-              Supporting Sources ({supportingSourceCount})
-            </dt>
-            <dd className="flex flex-col gap-1">
-              {supportingSourceCount > 0 ? (
-                node.supportingSources.map((source) => (
-                  <TaxonomySourceItem key={source.url} source={source} />
-                ))
-              ) : (
-                <p className="text-base leading-[26px] text-foreground">
-                  No supporting sources.
-                </p>
-              )}
-            </dd>
-          </div>
+        <TaxonomySidebarSourceList
+          count={supportingSourceCount}
+          label="Supporting Sources"
+          variant="readonly"
+        >
+          {supportingSourceCount > 0 ? (
+            sortedSupportingSources.map((source, index) => (
+              <TaxonomySourceItem
+                key={`${source.cite}-${source.url}-${index}`}
+                source={source}
+              />
+            ))
+          ) : (
+            <p className="text-base leading-[26px] text-foreground">
+              No supporting sources.
+            </p>
+          )}
+        </TaxonomySidebarSourceList>
 
-          {node.notes ? (
-            <TaxonomyNodeDetailsField label="Notes" value={node.notes} />
-          ) : null}
-        </dl>
+        {node.notes ? (
+          <TaxonomyNodeDetailsField label="Notes" value={node.notes} />
+        ) : null}
       </div>
-
-      <div className="flex shrink-0 flex-col gap-3 border-t border-border py-5">
-        <Button className="w-full" disabled type="button">
-          Edit node
-        </Button>
-        <div className="flex gap-3">
-          <Button
-            className="min-w-0 flex-1"
-            disabled
-            type="button"
-            variant="secondary"
-          >
-            Create child node
-          </Button>
-          <Button
-            className="min-w-0 flex-1"
-            disabled
-            type="button"
-            variant="destructive"
-          >
-            Delete node
-          </Button>
-        </div>
-      </div>
-    </aside>
+    </TaxonomySidebarPanel>
   )
 }

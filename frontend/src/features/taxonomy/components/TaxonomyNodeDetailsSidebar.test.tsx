@@ -29,6 +29,14 @@ const authenticationNode = {
   ],
 } as const satisfies TaxonomyNode
 
+const rootNode = {
+  ...authenticationNode,
+  id: "n-iam",
+  parentId: null,
+  shortLabel: "IAM",
+  fullLabel: "Identity and Access Management",
+} as const satisfies TaxonomyNode
+
 const authenticationBreadcrumbItems = [
   {
     id: "n-iam",
@@ -51,15 +59,18 @@ describe("TaxonomyNodeDetailsSidebar", () => {
   it("renders read-only details, source links, and available workflow actions", () => {
     const handleClose = vi.fn()
     const handleCreateChildNode = vi.fn()
+    const handleDeleteNode = vi.fn()
     const handleEditNode = vi.fn()
     const handleSelectBreadcrumbNode = vi.fn()
 
     render(
       <TaxonomyNodeDetailsSidebar
         breadcrumbItems={authenticationBreadcrumbItems}
+        canDeleteNode
         node={authenticationNode}
         onClose={handleClose}
         onCreateChildNode={handleCreateChildNode}
+        onDeleteNode={handleDeleteNode}
         onEditNode={handleEditNode}
         onSelectBreadcrumbNode={handleSelectBreadcrumbNode}
       />
@@ -137,11 +148,12 @@ describe("TaxonomyNodeDetailsSidebar", () => {
     expect(
       screen.getByRole("button", { name: "Create child node" })
     ).toBeEnabled()
-    expect(screen.getByRole("button", { name: "Delete node" })).toBeDisabled()
+    expect(screen.getByRole("button", { name: "Delete node" })).toBeEnabled()
 
     fireEvent.click(screen.getByRole("button", { name: "Close node details" }))
     fireEvent.click(screen.getByRole("button", { name: "Edit node" }))
     fireEvent.click(screen.getByRole("button", { name: "Create child node" }))
+    fireEvent.click(screen.getByRole("button", { name: "Delete node" }))
     fireEvent.click(
       screen.getByRole("button", { name: "Go to IAM / Access Management" })
     )
@@ -149,8 +161,37 @@ describe("TaxonomyNodeDetailsSidebar", () => {
     expect(handleClose).toHaveBeenCalledTimes(1)
     expect(handleEditNode).toHaveBeenCalledWith("n-authentication")
     expect(handleCreateChildNode).toHaveBeenCalledWith("n-authentication")
+    expect(handleDeleteNode).toHaveBeenCalledWith("n-authentication")
     expect(handleSelectBreadcrumbNode).toHaveBeenCalledWith(
       "n-access-management"
     )
+  })
+
+  it("keeps root node deletion unavailable", () => {
+    const handleDeleteNode = vi.fn()
+
+    render(
+      <TaxonomyNodeDetailsSidebar
+        breadcrumbItems={[
+          {
+            id: "n-iam",
+            label: "IAM",
+            pathLabel: "IAM",
+          },
+        ]}
+        canDeleteNode={false}
+        node={rootNode}
+        onClose={vi.fn()}
+        onCreateChildNode={vi.fn()}
+        onDeleteNode={handleDeleteNode}
+        onEditNode={vi.fn()}
+        onSelectBreadcrumbNode={vi.fn()}
+      />
+    )
+
+    fireEvent.click(screen.getByRole("button", { name: "Delete node" }))
+
+    expect(screen.getByRole("button", { name: "Delete node" })).toBeDisabled()
+    expect(handleDeleteNode).not.toHaveBeenCalled()
   })
 })

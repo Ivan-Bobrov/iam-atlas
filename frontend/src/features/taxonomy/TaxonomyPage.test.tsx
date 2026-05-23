@@ -486,7 +486,7 @@ describe("TaxonomyPage", () => {
     expect(
       screen.getByRole("button", { name: "Create child node" })
     ).toBeEnabled()
-    expect(screen.getByRole("button", { name: "Delete node" })).toBeDisabled()
+    expect(screen.getByRole("button", { name: "Delete node" })).toBeEnabled()
   })
 
   it("navigates from details breadcrumbs to a visible parent without saving taxonomy data", async () => {
@@ -943,6 +943,222 @@ describe("TaxonomyPage", () => {
     expect(
       screen.getByRole("button", { name: "Select Authentication" })
     ).toHaveAttribute("aria-pressed", "true")
+  })
+
+  it("deletes a confirmed non-root subtree in IndexedDB storage and focuses its parent", async () => {
+    const storage = createResolvedTaxonomyStorage()
+    const confirm = vi.spyOn(window, "confirm").mockReturnValue(true)
+
+    render(<TaxonomyPage storage={storage} />)
+    await screen.findByText("IAM")
+
+    fireEvent.click(
+      screen.getByRole("button", { name: "Select Access Management" })
+    )
+    fireEvent.click(
+      screen.getByRole("button", { name: "Open taxonomy search" })
+    )
+    fireEvent.change(
+      screen.getByRole("searchbox", { name: "Search taxonomy" }),
+      {
+        target: { value: "authentication" },
+      }
+    )
+
+    expect(
+      screen.getByRole("search", { name: "Taxonomy search" })
+    ).toBeVisible()
+
+    vi.useFakeTimers()
+
+    try {
+      fireEvent.click(screen.getByRole("button", { name: "Delete node" }))
+
+      await act(async () => {
+        await Promise.resolve()
+      })
+
+      expect(confirm).toHaveBeenCalledWith(
+        "Delete Access Management?\n\n" +
+          "This will also delete all descendant nodes. This action cannot be undone."
+      )
+      expect(storage.saveSnapshot).toHaveBeenCalledTimes(1)
+
+      const savedSnapshot = vi.mocked(storage.saveSnapshot).mock.calls[0]?.[0]
+      const savedNodeIds = savedSnapshot?.nodes.map((node) => node.id)
+
+      expect(savedNodeIds).not.toContain("n-access-management")
+      expect(savedNodeIds).not.toContain("n-access-control")
+      expect(savedNodeIds).not.toContain("n-authentication")
+      expect(savedNodeIds).not.toContain("n-authorization")
+      expect(savedNodeIds).toContain("n-iam")
+      expect(savedNodeIds).toContain("n-identity-management")
+      expect(
+        screen.queryByRole("button", { name: "Select Access Management" })
+      ).not.toBeInTheDocument()
+      expect(
+        screen.queryByRole("button", { name: "Select Authentication" })
+      ).not.toBeInTheDocument()
+      expect(
+        screen.getByRole("button", {
+          name: "Select Identity and Access Management",
+        })
+      ).toHaveAttribute("aria-pressed", "true")
+      expectSidebarBreadcrumbPath("IAM")
+      expect(
+        screen.queryByRole("search", { name: "Taxonomy search" })
+      ).not.toBeInTheDocument()
+      expect(screen.getByText("Deleted node Access Management.")).toBeVisible()
+      expect(reactFlowActions.fitView).toHaveBeenCalledWith({
+        duration: 180,
+        maxZoom: 1,
+        nodes: [{ id: "n-iam" }],
+        padding: 0.45,
+      })
+
+      act(() => {
+        vi.advanceTimersByTime(4_000)
+      })
+      expect(
+        screen.queryByText("Deleted node Access Management.")
+      ).not.toBeInTheDocument()
+    } finally {
+      vi.useRealTimers()
+      confirm.mockRestore()
+    }
+  })
+
+  it("disables node deletion while deletion persistence is pending", async () => {
+    const storage = createResolvedTaxonomyStorage()
+    const confirm = vi.spyOn(window, "confirm").mockReturnValue(true)
+    let resolveSaveSnapshot: (() => void) | undefined
+
+    vi.mocked(storage.saveSnapshot).mockImplementationOnce(
+      (snapshot) =>
+        new Promise((resolve) => {
+          resolveSaveSnapshot = () => {
+            resolve(snapshot)
+          }
+        })
+    )
+
+    render(<TaxonomyPage storage={storage} />)
+    await screen.findByText("IAM")
+
+    try {
+      fireEvent.click(
+        screen.getByRole("button", { name: "Select Authentication" })
+      )
+      fireEvent.click(screen.getByRole("button", { name: "Delete node" }))
+
+      await act(async () => {
+        await Promise.resolve()
+      })
+
+      expect(storage.saveSnapshot).toHaveBeenCalledTimes(1)
+      expect(screen.getByRole("button", { name: "Delete node" })).toBeDisabled()
+
+      await act(async () => {
+        resolveSaveSnapshot?.()
+        await Promise.resolve()
+      })
+
+      expect(screen.getByText("Deleted node AuthN.")).toBeVisible()
+      expect(
+        screen.getByRole("button", { name: "Select Access Management" })
+      ).toHaveAttribute("aria-pressed", "true")
+      expect(screen.getByRole("button", { name: "Delete node" })).toBeEnabled()
+    } finally {
+      confirm.mockRestore()
+    }
+  })
+
+  it("preserves taxonomy state when node deletion is cancelled", async () => {
+    const storage = createResolvedTaxonomyStorage()
+    const confirm = vi.spyOn(window, "confirm").mockReturnValue(false)
+
+    render(<TaxonomyPage storage={storage} />)
+    await screen.findByText("IAM")
+
+    try {
+      fireEvent.click(
+        screen.getByRole("button", { name: "Select Authentication" })
+      )
+      fireEvent.click(screen.getByRole("button", { name: "Delete node" }))
+
+      expect(confirm).toHaveBeenCalledWith(
+        "Delete Authentication?\n\n" +
+          "This will also delete all descendant nodes. This action cannot be undone."
+      )
+      expect(storage.saveSnapshot).not.toHaveBeenCalled()
+      expect(
+        screen.getByRole("button", { name: "Select Authentication" })
+      ).toHaveAttribute("aria-pressed", "true")
+      expect(
+        screen.getByRole("complementary", { name: "Node details" })
+      ).toBeVisible()
+      expectSidebarBreadcrumbPath("IAM / Access Management / AuthN")
+      expect(screen.queryByText("Deleted node AuthN.")).not.toBeInTheDocument()
+    } finally {
+      confirm.mockRestore()
+    }
+  })
+
+  it("keeps the root node protected from deletion", async () => {
+    const storage = createResolvedTaxonomyStorage()
+    const confirm = vi.spyOn(window, "confirm").mockReturnValue(true)
+
+    render(<TaxonomyPage storage={storage} />)
+    await screen.findByText("IAM")
+
+    try {
+      fireEvent.click(
+        screen.getByRole("button", {
+          name: "Select Identity and Access Management",
+        })
+      )
+      fireEvent.click(screen.getByRole("button", { name: "Delete node" }))
+
+      expect(screen.getByRole("button", { name: "Delete node" })).toBeDisabled()
+      expect(confirm).not.toHaveBeenCalled()
+      expect(storage.saveSnapshot).not.toHaveBeenCalled()
+    } finally {
+      confirm.mockRestore()
+    }
+  })
+
+  it("preserves taxonomy state when node deletion persistence fails", async () => {
+    const storage = createResolvedTaxonomyStorage()
+    const confirm = vi.spyOn(window, "confirm").mockReturnValue(true)
+
+    vi.mocked(storage.saveSnapshot).mockRejectedValueOnce(
+      new Error("IndexedDB failed.")
+    )
+
+    render(<TaxonomyPage storage={storage} />)
+    await screen.findByText("IAM")
+
+    try {
+      fireEvent.click(
+        screen.getByRole("button", { name: "Select Authentication" })
+      )
+      fireEvent.click(screen.getByRole("button", { name: "Delete node" }))
+
+      expect(
+        await screen.findByText("Node deletion could not be saved.")
+      ).toBeVisible()
+      expect(storage.saveSnapshot).toHaveBeenCalledTimes(1)
+      expect(
+        screen.getByRole("button", { name: "Select Authentication" })
+      ).toHaveAttribute("aria-pressed", "true")
+      expect(
+        screen.getByRole("complementary", { name: "Node details" })
+      ).toBeVisible()
+      expectSidebarBreadcrumbPath("IAM / Access Management / AuthN")
+      expect(screen.queryByText("Deleted node AuthN.")).not.toBeInTheDocument()
+    } finally {
+      confirm.mockRestore()
+    }
   })
 
   it("opens taxonomy search, focuses the input, and expands result match details without selecting", async () => {

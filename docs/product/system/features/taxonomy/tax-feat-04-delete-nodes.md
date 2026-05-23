@@ -7,20 +7,22 @@ representation stays aligned with the stored data.
 
 ## Scope
 
-- [ ] The system shall allow the user to see which node is selected for deletion before the operation is confirmed.
-- [ ] The system shall ask the user to confirm the deletion before the operation is performed and notify the user that
+- [x] The system shall allow the user to see which node is selected for deletion before the operation is confirmed.
+- [x] The system shall ask the user to confirm the deletion before the operation is performed and notify the user that
   deleting a node also deletes all of its descendant nodes.
-- [ ] When a node is deleted, the system shall remove that node together with all of its descendant nodes from the
+- [x] When a node is deleted, the system shall remove that node together with all of its descendant nodes from the
   taxonomy.
-- [ ] After a valid deletion, the system shall update the taxonomy structure so that the remaining hierarchy stays
+- [x] After a valid deletion, the system shall update the taxonomy structure so that the remaining hierarchy stays
   valid and all affected visible node positions are updated accordingly.
-- [ ] The system shall confirm successful deletion through visible system feedback.
+- [x] The system shall confirm successful deletion through visible system feedback.
 
 ## Constraints
 
-- [ ] The root node shall not be deletable.
-- [ ] If node deletion fails, the system shall preserve the existing taxonomy state and inform the user that the
+- [x] The root node shall not be deletable.
+- [x] If node deletion fails, the system shall preserve the existing taxonomy state and inform the user that the
   operation was not completed.
+- [x] Custom taxonomy changes deleted through this workflow shall be stored in the active local IndexedDB snapshot.
+  The workflow shall not create, update, export, or import custom taxonomy JSON files.
 
 ## Quality Alignment
 

@@ -87,9 +87,11 @@ describe("taxonomy sidebars", () => {
     const { rerender } = render(
       <TaxonomyNodeDetailsSidebar
         breadcrumbItems={authenticationBreadcrumbItems}
+        canDeleteNode
         node={authenticationNode}
         onClose={vi.fn()}
         onCreateChildNode={vi.fn()}
+        onDeleteNode={vi.fn()}
         onEditNode={vi.fn()}
         onSelectBreadcrumbNode={vi.fn()}
       />

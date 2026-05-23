@@ -32,6 +32,7 @@ import {
   updateTaxonomyNodeFromForm,
   type SanitizedTaxonomyNodeFormValue,
 } from "@/features/taxonomy/model/taxonomy-node-create"
+import { deleteTaxonomyNodeSubtree } from "@/features/taxonomy/model/taxonomy-node-delete"
 import { createTaxonomyBreadcrumbItems } from "@/features/taxonomy/model/taxonomy-path"
 import { searchTaxonomyNodes } from "@/features/taxonomy/search/taxonomy-search"
 import { indexedDbTaxonomyStorage } from "@/features/taxonomy/storage/indexeddb-taxonomy-storage"
@@ -151,6 +152,13 @@ function TaxonomyFocusedNodeViewport({
   return null
 }
 
+function createTaxonomyNodeDeleteConfirmationMessage(node: TaxonomyNode) {
+  return (
+    `Delete ${node.fullLabel}?\n\n` +
+    "This will also delete all descendant nodes. This action cannot be undone."
+  )
+}
+
 export function TaxonomyPage({
   generateNodeId,
   onDetailsSidebarOpenChange,
@@ -179,6 +187,7 @@ export function TaxonomyPage({
   const [updateNodeSubmitError, setUpdateNodeSubmitError] = useState<
     null | string
   >(null)
+  const [isDeletingNode, setIsDeletingNode] = useState(false)
   const [workflowStatus, setWorkflowStatus] = useState<null | string>(null)
   useEffect(() => {
     let isCurrentLoad = true
@@ -600,6 +609,110 @@ export function TaxonomyPage({
     },
     [loadState, sidebarState, storage]
   )
+  const handleDeleteNode = useCallback(
+    async (nodeId: string) => {
+      if (loadState.status !== "loaded") {
+        return
+      }
+
+      const node = loadState.result.snapshot.nodes.find(
+        (currentNode) => currentNode.id === nodeId
+      )
+
+      if (!node) {
+        setWorkflowStatus("Node deletion could not be completed.")
+
+        return
+      }
+
+      if (node.parentId === null) {
+        setWorkflowStatus("The root node cannot be deleted.")
+
+        return
+      }
+
+      if (!window.confirm(createTaxonomyNodeDeleteConfirmationMessage(node))) {
+        return
+      }
+
+      const deletionResult = deleteTaxonomyNodeSubtree({
+        nodeId,
+        nodes: loadState.result.snapshot.nodes,
+      })
+
+      if (deletionResult.status === "invalid") {
+        setWorkflowStatus(
+          deletionResult.reason === "root-node"
+            ? "The root node cannot be deleted."
+            : "Node deletion could not be completed."
+        )
+
+        return
+      }
+
+      setIsDeletingNode(true)
+
+      try {
+        const savedSnapshot = await storage.saveSnapshot({
+          ...loadState.result.snapshot,
+          nodes: deletionResult.nodes,
+          updatedAt: new Date().toISOString(),
+        })
+        const savedNodesById = indexTaxonomyNodesById(savedSnapshot.nodes)
+        const parentNode = savedNodesById.get(deletionResult.parentNodeId)
+
+        setLoadState((currentLoadState) =>
+          currentLoadState.status === "loaded"
+            ? {
+                result: {
+                  ...currentLoadState.result,
+                  snapshot: savedSnapshot,
+                },
+                status: "loaded",
+              }
+            : currentLoadState
+        )
+        setExpandedNodeIds((currentExpandedNodeIds) => {
+          const nextExpandedNodeIds = new Set(currentExpandedNodeIds)
+
+          for (const deletedNodeId of deletionResult.deletedNodeIds) {
+            nextExpandedNodeIds.delete(deletedNodeId)
+          }
+
+          if (parentNode) {
+            nextExpandedNodeIds.add(parentNode.id)
+          }
+
+          return nextExpandedNodeIds
+        })
+
+        if (parentNode) {
+          setSelectedNodeId(parentNode.id)
+          setSidebarState({
+            mode: "details",
+            nodeId: parentNode.id,
+          })
+          setFocusedNodeId(parentNode.id)
+        } else {
+          setSelectedNodeId(null)
+          setSidebarState(null)
+          setFocusedNodeId(null)
+        }
+
+        setIsSearchOpen(false)
+        setSearchQuery("")
+        setExpandedSearchResultNodeId(null)
+        setCreateNodeSubmitError(null)
+        setUpdateNodeSubmitError(null)
+        setWorkflowStatus(`Deleted node ${deletionResult.node.shortLabel}.`)
+      } catch {
+        setWorkflowStatus("Node deletion could not be saved.")
+      } finally {
+        setIsDeletingNode(false)
+      }
+    },
+    [loadState, storage]
+  )
 
   useEffect(() => {
     onDetailsSidebarOpenChange?.(isTaxonomySidebarOpen)
@@ -688,9 +801,13 @@ export function TaxonomyPage({
           <TaxonomySidebarFrame>
             <TaxonomyNodeDetailsSidebar
               breadcrumbItems={selectedNodeDetails.breadcrumbItems}
+              canDeleteNode={
+                selectedNodeDetails.node.parentId !== null && !isDeletingNode
+              }
               node={selectedNodeDetails.node}
               onClose={handleCloseTaxonomySidebar}
               onCreateChildNode={handleOpenCreateChildNode}
+              onDeleteNode={handleDeleteNode}
               onEditNode={handleOpenEditNode}
               onSelectBreadcrumbNode={handleRevealNodeDetails}
             />

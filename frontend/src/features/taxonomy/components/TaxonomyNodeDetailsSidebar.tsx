@@ -16,10 +16,12 @@ import type { TaxonomyBreadcrumbItem } from "@/features/taxonomy/model/taxonomy-
 
 type TaxonomyNodeDetailsSidebarProps = {
   breadcrumbItems: readonly TaxonomyBreadcrumbItem[]
+  canDeleteNode: boolean
   className?: string
   node: TaxonomyNode
   onClose: () => void
   onCreateChildNode: (nodeId: string) => void
+  onDeleteNode: (nodeId: string) => void
   onEditNode: (nodeId: string) => void
   onSelectBreadcrumbNode: (nodeId: string) => void
 }
@@ -84,10 +86,12 @@ function TaxonomySourceItem({ source }: TaxonomySourceItemProps) {
 
 export function TaxonomyNodeDetailsSidebar({
   breadcrumbItems,
+  canDeleteNode,
   className,
   node,
   onClose,
   onCreateChildNode,
+  onDeleteNode,
   onEditNode,
   onSelectBreadcrumbNode,
 }: TaxonomyNodeDetailsSidebarProps) {
@@ -125,7 +129,10 @@ export function TaxonomyNodeDetailsSidebar({
               </Button>
               <Button
                 className="min-w-0 flex-1"
-                disabled
+                disabled={!canDeleteNode}
+                onClick={() => {
+                  onDeleteNode(node.id)
+                }}
                 type="button"
                 variant="destructive"
               >

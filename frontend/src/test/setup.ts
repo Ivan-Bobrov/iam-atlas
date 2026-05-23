@@ -53,11 +53,61 @@ function ensureAnimationFrame() {
   })
 }
 
+function ensurePointerCapture() {
+  if (typeof Element.prototype.hasPointerCapture !== "function") {
+    Object.defineProperty(Element.prototype, "hasPointerCapture", {
+      configurable: true,
+      value: () => false,
+    })
+  }
+
+  if (typeof Element.prototype.releasePointerCapture !== "function") {
+    Object.defineProperty(Element.prototype, "releasePointerCapture", {
+      configurable: true,
+      value: () => {},
+    })
+  }
+
+  if (typeof Element.prototype.setPointerCapture !== "function") {
+    Object.defineProperty(Element.prototype, "setPointerCapture", {
+      configurable: true,
+      value: () => {},
+    })
+  }
+}
+
+function ensureScrollIntoView() {
+  if (typeof Element.prototype.scrollIntoView !== "function") {
+    Object.defineProperty(Element.prototype, "scrollIntoView", {
+      configurable: true,
+      value: () => {},
+    })
+  }
+}
+
+function ensureResizeObserver() {
+  if (typeof ResizeObserver === "function") {
+    return
+  }
+
+  vi.stubGlobal(
+    "ResizeObserver",
+    class ResizeObserver {
+      disconnect() {}
+      observe() {}
+      unobserve() {}
+    }
+  )
+}
+
 beforeEach(() => {
   vi.stubGlobal("indexedDB", new IDBFactory())
   vi.stubGlobal("IDBKeyRange", IDBKeyRange)
   ensureMatchMedia()
   ensureAnimationFrame()
+  ensurePointerCapture()
+  ensureResizeObserver()
+  ensureScrollIntoView()
 })
 
 afterEach(() => {

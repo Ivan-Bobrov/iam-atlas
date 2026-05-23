@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest"
 import { TaxonomyPage } from "./TaxonomyPage"
 
 import { canonicalTaxonomyBundle } from "@/features/taxonomy/data/canonical-taxonomy"
+import type { TaxonomyNode } from "@/features/taxonomy/model/taxonomy-node"
 import { resetOutdatedCanonicalSnapshotAlertForTests } from "@/features/taxonomy/storage/outdated-canonical-snapshot-alert"
 import {
   createTaxonomySnapshotFromCanonicalBundle,
@@ -41,6 +42,80 @@ describe("TaxonomyPage", () => {
       loadSnapshot: vi.fn(() => Promise.resolve(result)),
       saveSnapshot: vi.fn((snapshot) => Promise.resolve(snapshot)),
     }
+  }
+
+  function createDeepTaxonomyStorage() {
+    const deepNodes: readonly TaxonomyNode[] = [
+      ...canonicalSnapshot.nodes,
+      {
+        anchorSource: {
+          cite: "IAM Atlas project documentation",
+          url: "https://example.invalid/iam-atlas",
+        },
+        description: "A deeper access review branch for breadcrumb navigation.",
+        fullLabel: "Access Review",
+        id: "n-access-review",
+        parentId: "n-identity-maintenance",
+        shortLabel: "Access Review",
+        supportingSources: [],
+      },
+      {
+        anchorSource: {
+          cite: "IAM Atlas project documentation",
+          url: "https://example.invalid/iam-atlas",
+        },
+        description: "A deep evidence node for breadcrumb navigation.",
+        fullLabel: "Evidence",
+        id: "n-access-review-evidence",
+        parentId: "n-access-review",
+        shortLabel: "Evidence",
+        supportingSources: [],
+      },
+    ]
+
+    return createResolvedTaxonomyStorage({
+      snapshot: prepareTaxonomySnapshotForSave({
+        ...canonicalSnapshot,
+        nodes: deepNodes,
+      }),
+      status: "loaded-current",
+    })
+  }
+
+  function createTestRect(width: number) {
+    return {
+      bottom: 0,
+      height: 0,
+      left: 0,
+      right: width,
+      toJSON: () => ({}),
+      top: 0,
+      width,
+      x: 0,
+      y: 0,
+    } satisfies DOMRect
+  }
+
+  function mockBreadcrumbMeasurements({
+    containerWidth,
+    fullPathWidth,
+  }: {
+    containerWidth: number
+    fullPathWidth: number
+  }) {
+    vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(
+      function getBoundingClientRect(this: HTMLElement) {
+        if (this.dataset.taxonomyBreadcrumbContainer === "true") {
+          return createTestRect(containerWidth)
+        }
+
+        if (this.dataset.taxonomyBreadcrumbMeasurement === "full") {
+          return createTestRect(fullPathWidth)
+        }
+
+        return createTestRect(0)
+      }
+    )
   }
 
   async function renderLoadedTaxonomyPage() {
@@ -106,6 +181,15 @@ describe("TaxonomyPage", () => {
     })
   }
 
+  function openEditNodeSidebarForNode(selectButtonName: string) {
+    fireEvent.click(screen.getByRole("button", { name: selectButtonName }))
+    fireEvent.click(screen.getByRole("button", { name: "Edit node" }))
+
+    return screen.getByRole("complementary", {
+      name: "Edit node",
+    })
+  }
+
   function fillValidCreateNodeForm({
     anchorSourceCitation = "Doe et al., 2020",
     anchorSourceUrl = "https://example.invalid/mfa",
@@ -134,6 +218,27 @@ describe("TaxonomyPage", () => {
     fireEvent.change(screen.getByLabelText("Anchor Source URL"), {
       target: { value: anchorSourceUrl },
     })
+  }
+
+  async function chooseParentNodeOption(optionName: string) {
+    const parentSelect = screen.getByRole("combobox", {
+      name: /Parent Node/,
+    })
+
+    expect(parentSelect).toHaveAttribute("data-slot", "select-trigger")
+
+    fireEvent.pointerDown(parentSelect, {
+      button: 0,
+      ctrlKey: false,
+      pointerType: "mouse",
+    })
+    fireEvent.click(await screen.findByRole("option", { name: optionName }))
+  }
+
+  function expectSidebarBreadcrumbPath(path: string) {
+    expect(
+      screen.getByRole("navigation", { name: /breadcrumb/i })
+    ).toHaveAttribute("title", path)
   }
 
   beforeEach(() => {
@@ -358,7 +463,7 @@ describe("TaxonomyPage", () => {
     expect(
       screen.getByRole("button", { name: "Select Authorization" })
     ).toHaveAttribute("data-visual-state", "dimmed")
-    expect(screen.getByText("IAM/Access Management/AuthN")).toBeVisible()
+    expectSidebarBreadcrumbPath("IAM / Access Management / AuthN")
     expect(screen.getByText("Full Label")).toBeVisible()
     expect(screen.getByText("Authentication")).toBeVisible()
     expect(screen.getByText("Description")).toBeVisible()
@@ -377,11 +482,324 @@ describe("TaxonomyPage", () => {
         name: "View source: IAM Atlas project documentation",
       })
     ).toHaveAttribute("href", "https://example.invalid/iam-atlas")
-    expect(screen.getByRole("button", { name: "Edit node" })).toBeDisabled()
+    expect(screen.getByRole("button", { name: "Edit node" })).toBeEnabled()
     expect(
       screen.getByRole("button", { name: "Create child node" })
     ).toBeEnabled()
     expect(screen.getByRole("button", { name: "Delete node" })).toBeDisabled()
+  })
+
+  it("navigates from details breadcrumbs to a visible parent without saving taxonomy data", async () => {
+    const storage = createResolvedTaxonomyStorage()
+
+    render(<TaxonomyPage storage={storage} />)
+    await screen.findByText("IAM")
+
+    fireEvent.click(
+      screen.getByRole("button", { name: "Select Authentication" })
+    )
+    fireEvent.click(
+      screen.getByRole("button", { name: "Open taxonomy search" })
+    )
+    fireEvent.change(
+      screen.getByRole("searchbox", { name: "Search taxonomy" }),
+      {
+        target: { value: "identity" },
+      }
+    )
+
+    reactFlowActions.fitView.mockClear()
+    fireEvent.click(
+      screen.getByRole("button", { name: "Go to IAM / Access Management" })
+    )
+
+    expect(storage.saveSnapshot).not.toHaveBeenCalled()
+    expect(screen.queryByRole("search")).not.toBeInTheDocument()
+    expect(
+      screen.getByRole("button", { name: "Select Access Management" })
+    ).toHaveAttribute("aria-pressed", "true")
+    expect(
+      screen.getByRole("button", { name: "Select Authentication" })
+    ).toHaveAttribute("aria-pressed", "false")
+    expectSidebarBreadcrumbPath("IAM / Access Management")
+    expect(reactFlowActions.fitView).toHaveBeenCalledWith({
+      duration: 180,
+      maxZoom: 1,
+      nodes: [{ id: "n-access-management" }],
+      padding: 0.45,
+    })
+  })
+
+  it("navigates from collapsed breadcrumb ancestors through the ellipsis menu", async () => {
+    const storage = createDeepTaxonomyStorage()
+
+    mockBreadcrumbMeasurements({
+      containerWidth: 220,
+      fullPathWidth: 560,
+    })
+
+    render(<TaxonomyPage storage={storage} />)
+    await screen.findByText("IAM")
+
+    fireEvent.click(screen.getByRole("button", { name: "Select Evidence" }))
+
+    expectSidebarBreadcrumbPath(
+      "IAM / Identity Management / Identity Maintenance / Access Review / Evidence"
+    )
+    expect(
+      screen.getByRole("button", { name: "Show 4 ancestor nodes" })
+    ).toBeVisible()
+    expect(
+      screen.queryByRole("button", { name: "Go to IAM" })
+    ).not.toBeInTheDocument()
+    expect(
+      screen.queryByRole("button", {
+        name: "Go to IAM / Identity Management",
+      })
+    ).not.toBeInTheDocument()
+    expect(
+      screen.queryByRole("button", {
+        name: "Go to IAM / Identity Management / Identity Maintenance / Access Review",
+      })
+    ).not.toBeInTheDocument()
+
+    reactFlowActions.fitView.mockClear()
+    fireEvent.pointerDown(
+      screen.getByRole("button", { name: "Show 4 ancestor nodes" }),
+      {
+        button: 0,
+        ctrlKey: false,
+        pointerType: "mouse",
+      }
+    )
+    fireEvent.click(
+      await screen.findByRole("menuitem", {
+        name: "Go to IAM / Identity Management / Identity Maintenance / Access Review",
+      })
+    )
+
+    expect(storage.saveSnapshot).not.toHaveBeenCalled()
+    expect(
+      screen.getByRole("button", { name: "Select Access Review" })
+    ).toHaveAttribute("aria-pressed", "true")
+    expectSidebarBreadcrumbPath(
+      "IAM / Identity Management / Identity Maintenance / Access Review"
+    )
+    expect(reactFlowActions.fitView).toHaveBeenCalledWith({
+      duration: 180,
+      maxZoom: 1,
+      nodes: [{ id: "n-access-review" }],
+      padding: 0.45,
+    })
+  })
+
+  it("opens edit mode from node details and returns to details when cancelled", async () => {
+    await renderLoadedTaxonomyPage()
+
+    const editSidebar = openEditNodeSidebarForNode("Select Authentication")
+
+    expect(editSidebar).toBeVisible()
+    expect(
+      screen.getByRole("heading", { level: 2, name: "Edit Node" })
+    ).toBeVisible()
+    expect(
+      within(editSidebar).queryByRole("navigation", { name: /breadcrumb/i })
+    ).not.toBeInTheDocument()
+    expect(
+      screen.getByRole("combobox", { name: /Parent Node/ })
+    ).toHaveTextContent("Access Management")
+    expect(
+      screen.getByRole("combobox", { name: /Parent Node/ })
+    ).not.toHaveTextContent("IAM /")
+    expect(screen.getByLabelText("Short Label")).toHaveValue("AuthN")
+
+    fireEvent.change(screen.getByLabelText("Short Label"), {
+      target: { value: "Changed draft" },
+    })
+    fireEvent.click(screen.getByRole("button", { name: "Cancel" }))
+
+    expect(
+      screen.getByRole("complementary", { name: "Node details" })
+    ).toBeVisible()
+    expect(
+      screen.queryByRole("complementary", { name: "Edit node" })
+    ).not.toBeInTheDocument()
+    expectSidebarBreadcrumbPath("IAM / Access Management / AuthN")
+    expect(screen.queryByText("Changed draft")).not.toBeInTheDocument()
+  })
+
+  it("shows a dash for the root node parent when editing IAM", async () => {
+    await renderLoadedTaxonomyPage()
+
+    const editSidebar = openEditNodeSidebarForNode(
+      "Select Identity and Access Management"
+    )
+
+    expect(
+      within(editSidebar).queryByRole("navigation", { name: /breadcrumb/i })
+    ).not.toBeInTheDocument()
+    expect(screen.getByLabelText("Parent Node")).toHaveValue("-")
+    expect(screen.getByLabelText("Parent Node")).toHaveAttribute("readonly")
+    expect(
+      screen.queryByRole("combobox", { name: /Parent Node/ })
+    ).not.toBeInTheDocument()
+  })
+
+  it("updates a node in IndexedDB storage, selects it, and opens updated details", async () => {
+    const storage = createResolvedTaxonomyStorage()
+
+    render(<TaxonomyPage storage={storage} />)
+    await screen.findByText("IAM")
+
+    openEditNodeSidebarForNode("Select Authentication")
+    fireEvent.change(screen.getByLabelText("Short Label"), {
+      target: { value: "AuthN Method" },
+    })
+    fireEvent.change(screen.getByLabelText("Full Label"), {
+      target: { value: "Authentication Method" },
+    })
+    fireEvent.change(screen.getByLabelText("Description"), {
+      target: { value: "Updated authentication description." },
+    })
+
+    vi.useFakeTimers()
+
+    try {
+      fireEvent.click(screen.getByRole("button", { name: "Save changes" }))
+
+      await act(async () => {
+        await Promise.resolve()
+      })
+
+      expect(screen.getByText("Updated node AuthN Method.")).toBeVisible()
+      act(() => {
+        vi.advanceTimersByTime(4_000)
+      })
+      expect(
+        screen.queryByText("Updated node AuthN Method.")
+      ).not.toBeInTheDocument()
+    } finally {
+      vi.useRealTimers()
+    }
+
+    expect(storage.saveSnapshot).toHaveBeenCalledTimes(1)
+
+    const savedSnapshot = vi.mocked(storage.saveSnapshot).mock.calls[0]?.[0]
+    const savedNode = savedSnapshot?.nodes.find(
+      (node) => node.id === "n-authentication"
+    )
+
+    expect(savedNode).toMatchObject({
+      description: "Updated authentication description.",
+      fullLabel: "Authentication Method",
+      parentId: "n-access-management",
+      shortLabel: "AuthN Method",
+    })
+    expect(
+      within(screen.getByTestId("react-flow-node-n-authentication")).getByText(
+        "AuthN Method"
+      )
+    ).toBeVisible()
+    expect(
+      screen.getByRole("button", { name: "Select Authentication Method" })
+    ).toHaveAttribute("aria-pressed", "true")
+    expect(
+      screen.getByRole("complementary", { name: "Node details" })
+    ).toBeVisible()
+    expectSidebarBreadcrumbPath("IAM / Access Management / AuthN Method")
+    expect(reactFlowActions.fitView).toHaveBeenCalledWith({
+      duration: 180,
+      maxZoom: 1,
+      nodes: [{ id: "n-authentication" }],
+      padding: 0.45,
+    })
+  })
+
+  it("moves a node while keeping its children attached to the moved node", async () => {
+    const storage = createResolvedTaxonomyStorage()
+
+    render(<TaxonomyPage storage={storage} />)
+    await screen.findByText("IAM")
+
+    openEditNodeSidebarForNode("Select Access Management")
+    await chooseParentNodeOption("IAM / Identity Management")
+    fireEvent.click(screen.getByRole("button", { name: "Save changes" }))
+
+    await act(async () => {
+      await Promise.resolve()
+    })
+
+    expect(storage.saveSnapshot).toHaveBeenCalledTimes(1)
+
+    const savedSnapshot = vi.mocked(storage.saveSnapshot).mock.calls[0]?.[0]
+    const movedNode = savedSnapshot?.nodes.find(
+      (node) => node.id === "n-access-management"
+    )
+    const childNode = savedSnapshot?.nodes.find(
+      (node) => node.id === "n-authentication"
+    )
+
+    expect(movedNode?.parentId).toBe("n-identity-management")
+    expect(childNode?.parentId).toBe("n-access-management")
+    expectSidebarBreadcrumbPath("IAM / Identity Management / Access Management")
+    expect(
+      screen.getByRole("button", { name: "Select Authentication" })
+    ).toBeVisible()
+
+    fireEvent.click(
+      screen.getByRole("button", { name: "Select Authentication" })
+    )
+
+    expectSidebarBreadcrumbPath(
+      "IAM / Identity Management / Access Management / AuthN"
+    )
+  })
+
+  it("prevents invalid edit-node submissions from saving", async () => {
+    const storage = createResolvedTaxonomyStorage()
+
+    render(<TaxonomyPage storage={storage} />)
+    await screen.findByText("IAM")
+
+    openEditNodeSidebarForNode("Select Authentication")
+    fireEvent.change(screen.getByLabelText("Short Label"), {
+      target: { value: "" },
+    })
+    fireEvent.click(screen.getByRole("button", { name: "Save changes" }))
+
+    expect(storage.saveSnapshot).not.toHaveBeenCalled()
+    expect(screen.getByText("Short label is required.")).toBeVisible()
+    expect(
+      screen.getByRole("complementary", { name: "Edit node" })
+    ).toBeVisible()
+  })
+
+  it("preserves taxonomy state and the edit draft when edit-node persistence fails", async () => {
+    const storage = createResolvedTaxonomyStorage()
+
+    vi.mocked(storage.saveSnapshot).mockRejectedValueOnce(
+      new Error("IndexedDB failed.")
+    )
+
+    render(<TaxonomyPage storage={storage} />)
+    await screen.findByText("IAM")
+
+    openEditNodeSidebarForNode("Select Authentication")
+    fireEvent.change(screen.getByLabelText("Short Label"), {
+      target: { value: "AuthN Draft" },
+    })
+    fireEvent.click(screen.getByRole("button", { name: "Save changes" }))
+
+    expect(
+      await screen.findByText("Node modification could not be saved.")
+    ).toBeVisible()
+    expect(screen.getByLabelText("Short Label")).toHaveValue("AuthN Draft")
+    expect(
+      screen.queryByText("Updated node AuthN Draft.")
+    ).not.toBeInTheDocument()
+    expect(
+      screen.getByRole("button", { name: "Select Authentication" })
+    ).toHaveAttribute("aria-pressed", "true")
   })
 
   it("opens create mode from node details and returns to parent details when cancelled", async () => {
@@ -396,7 +814,9 @@ describe("TaxonomyPage", () => {
     expect(
       screen.getByRole("heading", { level: 2, name: "Create Node" })
     ).toBeVisible()
-    expect(screen.getByText("IAM/Access Management/AuthN")).toBeVisible()
+    expect(
+      within(createSidebar).queryByRole("navigation", { name: /breadcrumb/i })
+    ).not.toBeInTheDocument()
     expect(screen.getByLabelText("Parent Node")).toHaveValue("AuthN")
     expectTaxonomySearchFrameState({
       detailsState: "open",
@@ -412,7 +832,7 @@ describe("TaxonomyPage", () => {
     expect(
       screen.queryByRole("complementary", { name: "Create node" })
     ).not.toBeInTheDocument()
-    expect(screen.getByText("IAM/Access Management/AuthN")).toBeVisible()
+    expectSidebarBreadcrumbPath("IAM / Access Management / AuthN")
   })
 
   it("prevents invalid create-node submissions from saving", async () => {
@@ -477,7 +897,9 @@ describe("TaxonomyPage", () => {
       shortLabel: "MFA",
       supportingSources: [],
     })
-    expect(screen.getByText("MFA")).toBeVisible()
+    expect(
+      within(screen.getByTestId("react-flow-node-n-mfa")).getByText("MFA")
+    ).toBeVisible()
     expect(
       screen.getByRole("button", {
         name: "Select Multi-Factor Authentication",
@@ -486,7 +908,7 @@ describe("TaxonomyPage", () => {
     expect(
       screen.getByRole("complementary", { name: "Node details" })
     ).toBeVisible()
-    expect(screen.getByText("IAM/Access Management/AuthN/MFA")).toBeVisible()
+    expectSidebarBreadcrumbPath("IAM / Access Management / AuthN / MFA")
     expect(reactFlowActions.fitView).toHaveBeenCalledWith({
       duration: 180,
       maxZoom: 1,
@@ -750,7 +1172,11 @@ describe("TaxonomyPage", () => {
     })
 
     expect(screen.queryByRole("search")).not.toBeInTheDocument()
-    expect(screen.getByText("AuthN")).toBeVisible()
+    expect(
+      within(screen.getByTestId("react-flow-node-n-authentication")).getByText(
+        "AuthN"
+      )
+    ).toBeVisible()
     expect(
       screen.getByRole("button", { name: "Select Authentication" })
     ).toHaveAttribute("aria-pressed", "true")
@@ -814,12 +1240,12 @@ describe("TaxonomyPage", () => {
 
     expect(authenticationButton).toHaveAttribute("aria-pressed", "false")
     expect(identityManagementButton).toHaveAttribute("aria-pressed", "true")
-    expect(screen.getByText("IAM/Identity Management")).toBeVisible()
+    expectSidebarBreadcrumbPath("IAM / Identity Management")
     expect(
       within(
         screen.getByRole("complementary", { name: "Node details" })
-      ).getByText("Identity Management")
-    ).toBeVisible()
+      ).getAllByText("Identity Management")
+    ).toHaveLength(2)
 
     fireEvent.click(screen.getByRole("button", { name: "Close node details" }))
 

@@ -5,26 +5,35 @@ the taxonomy hierarchy, so the taxonomy can be corrected, refined, and extended 
 
 ## Scope
 
-- [ ] The system shall allow the user to update the editable node information defined in
+- [x] The system shall allow the user to update the editable node information defined in
   [`taxonomy-node-schema.md`](taxonomy-node-schema.md) for an existing node.
-- [ ] The system shall allow the user to move a node to a different valid parent when a structural move is required.
-- [ ] When a node is moved to a different parent, its existing child nodes shall remain attached to that node and be
+- [x] The system shall allow the user to move a node to a different valid parent when a structural move is required.
+- [x] The create and edit forms shall hide header breadcrumb paths while preserving their node context in the form
+  fields.
+- [x] The edit form shall show only the selected parent node name in the closed parent picker and shall show full
+  hierarchy paths in the expanded parent picker options.
+- [x] The edit form shall show `-` as the parent value for the root node, because the root node has no parent.
+- [x] When a node is moved to a different parent, its existing child nodes shall remain attached to that node and be
   moved together with it.
-- [ ] After a valid modification, the system shall update the taxonomy structure so the modified node remains in a
+- [x] After a valid modification, the system shall update the taxonomy structure so the modified node remains in a
   valid hierarchical position.
   The children of each node shall be displayed in ascending alphabetical order by `shortLabel`.
-- [ ] The system shall confirm successful modification through visible system feedback.
+- [x] The system shall confirm successful modification through visible system feedback.
 
 ## Constraints
 
-- [ ] The root node shall not be reassigned to another parent.
-- [ ] The system shall prevent modification when required fields are missing or invalid.
-- [ ] The system shall prevent any structural modification that would create an invalid hierarchy, including moving a
+- [x] The root node shall not be reassigned to another parent.
+- [x] The system shall prevent modification when required fields are missing or invalid.
+- [x] The system shall prevent any structural modification that would create an invalid hierarchy, including moving a
   node under itself or under one of its children.
-- [ ] The system shall not leave a modified node without a valid parent unless a separate root-management feature is
+- [x] The system shall not leave a modified node without a valid parent unless a separate root-management feature is
   introduced.
-- [ ] If node modification fails, the system shall preserve the existing taxonomy state and inform the user that the
+- [x] If node modification fails, the system shall preserve the existing taxonomy state and inform the user that the
   operation was not completed.
+- [x] Custom taxonomy changes modified through this workflow shall be stored in the active local IndexedDB snapshot.
+  The workflow shall not create, update, export, or import custom taxonomy JSON files.
+- [x] A structural move shall update only the moved node's `parentId`.
+  Descendant nodes shall keep their existing `parentId` values so the whole subtree moves together.
 
 ## Quality Alignment
 
@@ -63,6 +72,10 @@ relationships, duplicated visible nodes, or loss of previously stored informatio
 This feature supports interaction capability by making node editing understandable and controllable.
 The user should be able to identify which node is being edited, recognize which fields can be changed, and understand
 whether the modification succeeded.
+The parent picker should keep the closed control compact by showing only the selected parent node name.
+Full hierarchy paths should remain available in the expanded options for disambiguation.
+Expanded parent picker options should provide visible hover and keyboard-highlight states so the available destination
+choices are easy to scan.
 If the node is moved, the updated position in the hierarchy should be visible so the result can be verified immediately.
 
 ### Performance Efficiency

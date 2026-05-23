@@ -2,6 +2,13 @@ import type {
   TaxonomyNode,
   TaxonomySource,
 } from "@/features/taxonomy/model/taxonomy-node"
+import {
+  deriveSortedTaxonomyNodes,
+  deriveTaxonomyNodeBreadcrumbLabels,
+  indexTaxonomyNodesById,
+  isTaxonomyNodeAncestor,
+} from "@/features/taxonomy/model/taxonomy-node-hierarchy"
+import { joinTaxonomyPath } from "@/features/taxonomy/model/taxonomy-path"
 
 export type TaxonomyNodeFormMode = "create" | "edit"
 
@@ -15,7 +22,7 @@ export type TaxonomyNodeFormValue = {
   description: string
   fullLabel: string
   notes: string
-  parentId: string
+  parentId: string | null
   shortLabel: string
   supportingSources: readonly TaxonomySourceDraft[]
 }
@@ -45,6 +52,12 @@ type CreateTaxonomyNodeFromFormOptions = {
   value: TaxonomyNodeFormValue
 }
 
+type UpdateTaxonomyNodeFromFormOptions = {
+  nodeId: string
+  nodes: readonly TaxonomyNode[]
+  value: TaxonomyNodeFormValue
+}
+
 export type CreateTaxonomyNodeFromFormResult =
   | {
       errors: TaxonomyNodeFormErrors
@@ -55,6 +68,23 @@ export type CreateTaxonomyNodeFromFormResult =
       nodes: readonly TaxonomyNode[]
       status: "created"
     }
+
+export type UpdateTaxonomyNodeFromFormResult =
+  | {
+      errors: TaxonomyNodeFormErrors
+      status: "invalid"
+    }
+  | {
+      node: TaxonomyNode
+      nodes: readonly TaxonomyNode[]
+      status: "updated"
+    }
+
+export type TaxonomyNodeParentOption = {
+  breadcrumbLabels: readonly string[]
+  id: string
+  label: string
+}
 
 const defaultMaxNodeIdGenerationAttempts = 100
 
@@ -138,6 +168,26 @@ export function createEmptyTaxonomyNodeFormValue(
         url: "",
       },
     ],
+  }
+}
+
+export function createTaxonomyNodeFormValueFromNode(
+  node: TaxonomyNode
+): TaxonomyNodeFormValue {
+  return {
+    anchorSource: {
+      cite: node.anchorSource.cite,
+      url: node.anchorSource.url,
+    },
+    description: node.description,
+    fullLabel: node.fullLabel,
+    notes: node.notes ?? "",
+    parentId: node.parentId,
+    shortLabel: node.shortLabel,
+    supportingSources: node.supportingSources.map((source) => ({
+      cite: source.cite,
+      url: source.url,
+    })),
   }
 }
 
@@ -309,6 +359,116 @@ export function validateCreateTaxonomyNodeForm({
   }
 }
 
+export function deriveTaxonomyNodeParentOptions({
+  nodeId,
+  nodes,
+}: {
+  nodeId: string
+  nodes: readonly TaxonomyNode[]
+}): readonly TaxonomyNodeParentOption[] {
+  const nodesById = indexTaxonomyNodesById(nodes)
+  const node = nodesById.get(nodeId)
+
+  if (!node || node.parentId === null) {
+    return []
+  }
+
+  return deriveSortedTaxonomyNodes(nodes)
+    .filter((candidateNode) => {
+      if (candidateNode.id === nodeId) {
+        return false
+      }
+
+      return !isTaxonomyNodeAncestor({
+        ancestorNodeId: nodeId,
+        descendantNodeId: candidateNode.id,
+        nodesById,
+      })
+    })
+    .map((candidateNode) => {
+      const breadcrumbLabels = deriveTaxonomyNodeBreadcrumbLabels({
+        nodeId: candidateNode.id,
+        nodesById,
+      })
+      const parentBreadcrumbLabels =
+        breadcrumbLabels.length > 0
+          ? breadcrumbLabels
+          : [candidateNode.shortLabel]
+
+      return {
+        breadcrumbLabels: parentBreadcrumbLabels,
+        id: candidateNode.id,
+        label: joinTaxonomyPath(parentBreadcrumbLabels),
+      }
+    })
+}
+
+export function validateUpdateTaxonomyNodeForm({
+  nodeId,
+  nodes,
+  value,
+}: UpdateTaxonomyNodeFromFormOptions) {
+  const nodesById = indexTaxonomyNodesById(nodes)
+  const node = nodesById.get(nodeId)
+  const validation = validateTaxonomyNodeFormValue(value)
+  const errors: TaxonomyNodeFormErrors = { ...validation.errors }
+  const sanitizedValue = validation.value
+
+  if (!node) {
+    errors.id = "Choose an existing node."
+  }
+
+  if (node?.parentId === null && sanitizedValue.parentId !== null) {
+    errors.parentId = "The root node cannot be reassigned."
+  } else if (node?.parentId !== null) {
+    if (sanitizedValue.parentId === null) {
+      errors.parentId = "Choose an existing parent node."
+    } else if (!nodesById.has(sanitizedValue.parentId)) {
+      errors.parentId = "Choose an existing parent node."
+    } else if (sanitizedValue.parentId === nodeId) {
+      errors.parentId = "A node cannot be moved under itself."
+    } else if (
+      isTaxonomyNodeAncestor({
+        ancestorNodeId: nodeId,
+        descendantNodeId: sanitizedValue.parentId,
+        nodesById,
+      })
+    ) {
+      errors.parentId = "A node cannot be moved under one of its descendants."
+    }
+  }
+
+  if (
+    sanitizedValue.shortLabel &&
+    nodes.some(
+      (currentNode) =>
+        currentNode.id !== nodeId &&
+        normalizeComparableLabel(currentNode.shortLabel) ===
+          normalizeComparableLabel(sanitizedValue.shortLabel)
+    )
+  ) {
+    errors.shortLabel = "Short label must be unique."
+  }
+
+  if (
+    sanitizedValue.fullLabel &&
+    nodes.some(
+      (currentNode) =>
+        currentNode.id !== nodeId &&
+        normalizeComparableLabel(currentNode.fullLabel) ===
+          normalizeComparableLabel(sanitizedValue.fullLabel)
+    )
+  ) {
+    errors.fullLabel = "Full label must be unique."
+  }
+
+  return {
+    errors,
+    isValid: !hasErrors(errors),
+    value: sanitizedValue,
+  }
+}
+
 export function createTaxonomyNodeFromForm({
   generateNodeId = createDefaultTaxonomyNodeId,
   maxNodeIdGenerationAttempts = defaultMaxNodeIdGenerationAttempts,
@@ -360,5 +520,54 @@ export function createTaxonomyNodeFromForm({
     node,
     nodes: [...nodes, node],
     status: "created",
+  }
+}
+
+export function updateTaxonomyNodeFromForm({
+  nodeId,
+  nodes,
+  value,
+}: UpdateTaxonomyNodeFromFormOptions): UpdateTaxonomyNodeFromFormResult {
+  const validation = validateUpdateTaxonomyNodeForm({
+    nodeId,
+    nodes,
+    value,
+  })
+
+  if (!validation.isValid) {
+    return {
+      errors: validation.errors,
+      status: "invalid",
+    }
+  }
+
+  const existingNode = nodes.find((node) => node.id === nodeId)
+
+  if (!existingNode) {
+    return {
+      errors: {
+        id: "Choose an existing node.",
+      },
+      status: "invalid",
+    }
+  }
+
+  const node: TaxonomyNode = {
+    anchorSource: validation.value.anchorSource,
+    description: validation.value.description,
+    fullLabel: validation.value.fullLabel,
+    id: existingNode.id,
+    ...(validation.value.notes ? { notes: validation.value.notes } : {}),
+    parentId: existingNode.parentId === null ? null : validation.value.parentId,
+    shortLabel: validation.value.shortLabel,
+    supportingSources: validation.value.supportingSources,
+  }
+
+  return {
+    node,
+    nodes: nodes.map((currentNode) =>
+      currentNode.id === node.id ? node : currentNode
+    ),
+    status: "updated",
   }
 }

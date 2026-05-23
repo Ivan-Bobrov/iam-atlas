@@ -10,6 +10,14 @@ import { Plus, X } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Field, FieldError, FieldGroup } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
 import { Textarea } from "@/components/ui/textarea"
 import {
   TaxonomySidebarActions,
@@ -22,13 +30,13 @@ import {
   validateTaxonomyNodeFormValue,
   type SanitizedTaxonomyNodeFormValue,
   type TaxonomyNodeFormMode,
+  type TaxonomyNodeParentOption,
   type TaxonomyNodeFormValue,
   type TaxonomySourceDraft,
   type TaxonomySourceFormErrors,
 } from "@/features/taxonomy/model/taxonomy-node-create"
 
 type TaxonomyNodeFormSidebarProps = {
-  breadcrumbLabels: readonly string[]
   className?: string | undefined
   initialValue: TaxonomyNodeFormValue
   isSubmitting: boolean
@@ -37,6 +45,7 @@ type TaxonomyNodeFormSidebarProps = {
   onClose: () => void
   onSubmit: (value: SanitizedTaxonomyNodeFormValue) => void
   parentLabel: string
+  parentOptions?: readonly TaxonomyNodeParentOption[] | undefined
   submitError?: string | undefined
 }
 
@@ -67,8 +76,26 @@ type TaxonomySourceFormItemProps = {
 const taxonomyNodeFormInputClassName =
   "h-[30px] rounded-sm border-border bg-background px-3 py-1 text-sm leading-[22px] text-foreground placeholder:text-text-placeholder"
 
+const taxonomyNodeFormSelectTriggerClassName =
+  "h-[30px] w-full min-w-0 rounded-sm border-border bg-background px-3 py-1 text-sm leading-[22px] text-foreground"
+
+const taxonomyNodeFormSelectContentClassName =
+  "max-w-[min(28rem,calc(100vw-2rem))] rounded-sm"
+
+const taxonomyNodeFormSelectItemClassName =
+  "line-clamp-2 whitespace-normal rounded-sm break-words leading-snug transition-colors hover:bg-primary/10 hover:text-foreground data-[highlighted]:bg-primary/10 data-[highlighted]:text-foreground"
+
 const taxonomyNodeFormTextareaClassName =
   "min-h-20 rounded-sm border-border bg-background px-3 py-2 text-sm leading-[22px] text-foreground placeholder:text-text-placeholder"
+
+function getTaxonomyParentOptionNodeLabel(
+  parentOption: TaxonomyNodeParentOption
+) {
+  return (
+    parentOption.breadcrumbLabels[parentOption.breadcrumbLabels.length - 1] ??
+    parentOption.label
+  )
+}
 
 function TaxonomyNodeFormTextField({
   error,
@@ -240,7 +267,6 @@ function TaxonomySourceFormItem({
 }
 
 export function TaxonomyNodeFormSidebar({
-  breadcrumbLabels,
   className,
   initialValue,
   isSubmitting,
@@ -249,6 +275,7 @@ export function TaxonomyNodeFormSidebar({
   onClose,
   onSubmit,
   parentLabel,
+  parentOptions,
   submitError,
 }: TaxonomyNodeFormSidebarProps) {
   const [value, setValue] = useState(initialValue)
@@ -261,6 +288,19 @@ export function TaxonomyNodeFormSidebar({
   const fullLabelId = useId()
   const descriptionId = useId()
   const notesId = useId()
+  const parentDisplayLabel =
+    value.parentId === null && mode === "edit" ? "-" : parentLabel
+  const selectedParentOption =
+    value.parentId === null
+      ? undefined
+      : parentOptions?.find(
+          (parentOption) => parentOption.id === value.parentId
+        )
+  const selectedParentPathLabel =
+    selectedParentOption?.label ?? parentDisplayLabel
+  const selectedParentNodeLabel = selectedParentOption
+    ? getTaxonomyParentOptionNodeLabel(selectedParentOption)
+    : parentDisplayLabel
   const errors = useMemo(
     () =>
       isValidationActive ? validateTaxonomyNodeFormValue(value).errors : {},
@@ -350,7 +390,6 @@ export function TaxonomyNodeFormSidebar({
       <TaxonomySidebarHeader
         closeLabel={closeLabel}
         onClose={onClose}
-        path={breadcrumbLabels.join("/")}
         title={title}
       />
 
@@ -369,18 +408,65 @@ export function TaxonomyNodeFormSidebar({
           </p>
         ) : null}
 
-        <FieldGroup className="gap-5">
+        <FieldGroup className="gap-5 px-1 pb-1">
           <Field className="gap-1">
             <TaxonomySidebarSectionLabel
               htmlFor={parentFieldId}
               label="Parent Node"
             />
-            <Input
-              className={taxonomyNodeFormInputClassName}
-              id={parentFieldId}
-              readOnly
-              value={parentLabel}
-            />
+            {value.parentId !== null &&
+            parentOptions &&
+            parentOptions.length > 0 ? (
+              <Select
+                disabled={isSubmitting}
+                onValueChange={(parentId) => {
+                  updateValue({ parentId })
+                }}
+                value={value.parentId}
+              >
+                <SelectTrigger
+                  aria-label={`Parent Node: ${selectedParentPathLabel}`}
+                  className={taxonomyNodeFormSelectTriggerClassName}
+                  id={parentFieldId}
+                  size="sm"
+                  title={selectedParentPathLabel}
+                >
+                  <SelectValue
+                    className="min-w-0 flex-1 truncate text-left"
+                    placeholder={parentDisplayLabel}
+                  >
+                    {selectedParentNodeLabel}
+                  </SelectValue>
+                </SelectTrigger>
+                <SelectContent
+                  align="start"
+                  className={taxonomyNodeFormSelectContentClassName}
+                  position="popper"
+                >
+                  <SelectGroup>
+                    {parentOptions.map((parentOption) => (
+                      <SelectItem
+                        className={taxonomyNodeFormSelectItemClassName}
+                        key={parentOption.id}
+                        title={parentOption.label}
+                        value={parentOption.id}
+                      >
+                        <span className="line-clamp-2 break-words whitespace-normal">
+                          {parentOption.label}
+                        </span>
+                      </SelectItem>
+                    ))}
+                  </SelectGroup>
+                </SelectContent>
+              </Select>
+            ) : (
+              <Input
+                className={taxonomyNodeFormInputClassName}
+                id={parentFieldId}
+                readOnly
+                value={parentDisplayLabel}
+              />
+            )}
           </Field>
 
           <TaxonomyNodeFormTextField

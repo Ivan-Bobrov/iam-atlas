@@ -12,13 +12,16 @@ import type {
   TaxonomyNode,
   TaxonomySource,
 } from "@/features/taxonomy/model/taxonomy-node"
+import type { TaxonomyBreadcrumbItem } from "@/features/taxonomy/model/taxonomy-path"
 
 type TaxonomyNodeDetailsSidebarProps = {
-  breadcrumbLabels: readonly string[]
+  breadcrumbItems: readonly TaxonomyBreadcrumbItem[]
   className?: string
   node: TaxonomyNode
   onClose: () => void
   onCreateChildNode: (nodeId: string) => void
+  onEditNode: (nodeId: string) => void
+  onSelectBreadcrumbNode: (nodeId: string) => void
 }
 
 type TaxonomyNodeDetailsFieldProps = {
@@ -80,11 +83,13 @@ function TaxonomySourceItem({ source }: TaxonomySourceItemProps) {
 }
 
 export function TaxonomyNodeDetailsSidebar({
-  breadcrumbLabels,
+  breadcrumbItems,
   className,
   node,
   onClose,
   onCreateChildNode,
+  onEditNode,
+  onSelectBreadcrumbNode,
 }: TaxonomyNodeDetailsSidebarProps) {
   const supportingSourceCount = node.supportingSources.length
   const sortedSupportingSources = [...node.supportingSources].sort(
@@ -98,7 +103,13 @@ export function TaxonomyNodeDetailsSidebar({
       actions={
         <TaxonomySidebarActions>
           <div className="flex flex-col gap-3">
-            <Button className="w-full" disabled type="button">
+            <Button
+              className="w-full"
+              onClick={() => {
+                onEditNode(node.id)
+              }}
+              type="button"
+            >
               Edit node
             </Button>
             <div className="flex gap-3">
@@ -126,9 +137,10 @@ export function TaxonomyNodeDetailsSidebar({
       }
     >
       <TaxonomySidebarHeader
+        breadcrumbItems={breadcrumbItems}
         closeLabel="Close node details"
         onClose={onClose}
-        path={breadcrumbLabels.join("/")}
+        onSelectBreadcrumbNode={onSelectBreadcrumbNode}
         title="Node Details"
       />
 

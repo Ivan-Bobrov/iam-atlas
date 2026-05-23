@@ -4,6 +4,8 @@ import { X } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { FieldLabel } from "@/components/ui/field"
 import { Separator } from "@/components/ui/separator"
+import { TaxonomyPathBreadcrumb } from "@/features/taxonomy/components/TaxonomyPathBreadcrumb"
+import type { TaxonomyBreadcrumbItem } from "@/features/taxonomy/model/taxonomy-path"
 import { cn } from "@/lib/utils"
 
 type TaxonomySidebarPanelProps = {
@@ -14,9 +16,10 @@ type TaxonomySidebarPanelProps = {
 }
 
 type TaxonomySidebarHeaderProps = {
+  breadcrumbItems?: readonly TaxonomyBreadcrumbItem[] | undefined
   closeLabel: string
   onClose: () => void
-  path: string
+  onSelectBreadcrumbNode?: ((nodeId: string) => void) | undefined
   title: string
 }
 
@@ -70,9 +73,10 @@ export function TaxonomySidebarPanel({
 }
 
 export function TaxonomySidebarHeader({
+  breadcrumbItems,
   closeLabel,
   onClose,
-  path,
+  onSelectBreadcrumbNode,
   title,
 }: TaxonomySidebarHeaderProps) {
   return (
@@ -89,7 +93,12 @@ export function TaxonomySidebarHeader({
           <X aria-hidden="true" data-icon="inline-start" />
         </Button>
       </div>
-      <p className="text-base leading-[26px] text-text-muted">{path}</p>
+      {breadcrumbItems && breadcrumbItems.length > 0 ? (
+        <TaxonomyPathBreadcrumb
+          items={breadcrumbItems}
+          onSelectNode={onSelectBreadcrumbNode}
+        />
+      ) : null}
     </header>
   )
 }

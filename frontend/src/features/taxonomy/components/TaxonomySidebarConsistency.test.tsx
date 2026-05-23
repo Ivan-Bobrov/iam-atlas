@@ -1,10 +1,13 @@
-import { render, screen } from "@testing-library/react"
+import { render, screen, within } from "@testing-library/react"
 import { describe, expect, it, vi } from "vitest"
 
 import { TaxonomyNodeDetailsSidebar } from "./TaxonomyNodeDetailsSidebar"
 import { TaxonomyNodeFormSidebar } from "./TaxonomyNodeFormSidebar"
 
-import { createEmptyTaxonomyNodeFormValue } from "@/features/taxonomy/model/taxonomy-node-create"
+import {
+  createEmptyTaxonomyNodeFormValue,
+  createTaxonomyNodeFormValueFromNode,
+} from "@/features/taxonomy/model/taxonomy-node-create"
 import type { TaxonomyNode } from "@/features/taxonomy/model/taxonomy-node"
 
 const authenticationNode = {
@@ -21,11 +24,41 @@ const authenticationNode = {
   supportingSources: [],
 } as const satisfies TaxonomyNode
 
-function expectSharedSidebarStructure(sidebar: HTMLElement) {
+const authenticationBreadcrumbItems = [
+  {
+    id: "n-iam",
+    label: "IAM",
+    pathLabel: "IAM",
+  },
+  {
+    id: "n-access-management",
+    label: "Access Management",
+    pathLabel: "IAM / Access Management",
+  },
+  {
+    id: "n-authentication",
+    label: "AuthN",
+    pathLabel: "IAM / Access Management / AuthN",
+  },
+] as const
+
+function expectSharedSidebarStructure(
+  sidebar: HTMLElement,
+  { hasBreadcrumb }: { hasBreadcrumb: boolean }
+) {
   expect(sidebar).toHaveAttribute("data-taxonomy-sidebar", "panel")
   expect(
     sidebar.querySelector('[data-taxonomy-sidebar="header"]')
   ).toBeInTheDocument()
+  if (hasBreadcrumb) {
+    expect(
+      within(sidebar).getByRole("navigation", { name: /breadcrumb/i })
+    ).toBeVisible()
+  } else {
+    expect(
+      within(sidebar).queryByRole("navigation", { name: /breadcrumb/i })
+    ).not.toBeInTheDocument()
+  }
   expect(
     sidebar.querySelector('[data-taxonomy-sidebar="content"]')
   ).toBeInTheDocument()
@@ -38,23 +71,25 @@ function expectSharedSidebarStructure(sidebar: HTMLElement) {
 }
 
 describe("taxonomy sidebars", () => {
-  it("uses the shared panel, header, source-list, and action structure for details and create modes", () => {
+  it("uses the shared panel, header, source-list, and action structure for details, create, and edit modes", () => {
     const { rerender } = render(
       <TaxonomyNodeDetailsSidebar
-        breadcrumbLabels={["IAM", "Access Management", "AuthN"]}
+        breadcrumbItems={authenticationBreadcrumbItems}
         node={authenticationNode}
         onClose={vi.fn()}
         onCreateChildNode={vi.fn()}
+        onEditNode={vi.fn()}
+        onSelectBreadcrumbNode={vi.fn()}
       />
     )
 
     expectSharedSidebarStructure(
-      screen.getByRole("complementary", { name: "Node details" })
+      screen.getByRole("complementary", { name: "Node details" }),
+      { hasBreadcrumb: true }
     )
 
     rerender(
       <TaxonomyNodeFormSidebar
-        breadcrumbLabels={["IAM", "Access Management", "AuthN"]}
         initialValue={createEmptyTaxonomyNodeFormValue("n-authentication")}
         isSubmitting={false}
         mode="create"
@@ -66,7 +101,36 @@ describe("taxonomy sidebars", () => {
     )
 
     expectSharedSidebarStructure(
-      screen.getByRole("complementary", { name: "Create node" })
+      screen.getByRole("complementary", { name: "Create node" }),
+      { hasBreadcrumb: false }
     )
+
+    rerender(
+      <TaxonomyNodeFormSidebar
+        initialValue={createTaxonomyNodeFormValueFromNode(authenticationNode)}
+        isSubmitting={false}
+        mode="edit"
+        onCancel={vi.fn()}
+        onClose={vi.fn()}
+        onSubmit={vi.fn()}
+        parentLabel="Access Management"
+        parentOptions={[
+          {
+            breadcrumbLabels: ["IAM", "Access Management"],
+            id: "n-access-management",
+            label: "IAM / Access Management",
+          },
+        ]}
+      />
+    )
+
+    expectSharedSidebarStructure(
+      screen.getByRole("complementary", { name: "Edit node" }),
+      { hasBreadcrumb: false }
+    )
+
+    expect(
+      screen.queryByRole("button", { name: "Go to IAM / Access Management" })
+    ).not.toBeInTheDocument()
   })
 })

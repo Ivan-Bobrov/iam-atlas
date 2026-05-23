@@ -29,17 +29,39 @@ const authenticationNode = {
   ],
 } as const satisfies TaxonomyNode
 
+const authenticationBreadcrumbItems = [
+  {
+    id: "n-iam",
+    label: "IAM",
+    pathLabel: "IAM",
+  },
+  {
+    id: "n-access-management",
+    label: "Access Management",
+    pathLabel: "IAM / Access Management",
+  },
+  {
+    id: "n-authentication",
+    label: "AuthN",
+    pathLabel: "IAM / Access Management / AuthN",
+  },
+] as const
+
 describe("TaxonomyNodeDetailsSidebar", () => {
-  it("renders read-only details, source links, and disabled pending workflow actions", () => {
+  it("renders read-only details, source links, and available workflow actions", () => {
     const handleClose = vi.fn()
     const handleCreateChildNode = vi.fn()
+    const handleEditNode = vi.fn()
+    const handleSelectBreadcrumbNode = vi.fn()
 
     render(
       <TaxonomyNodeDetailsSidebar
-        breadcrumbLabels={["IAM", "Access Management", "AuthN"]}
+        breadcrumbItems={authenticationBreadcrumbItems}
         node={authenticationNode}
         onClose={handleClose}
         onCreateChildNode={handleCreateChildNode}
+        onEditNode={handleEditNode}
+        onSelectBreadcrumbNode={handleSelectBreadcrumbNode}
       />
     )
 
@@ -53,7 +75,14 @@ describe("TaxonomyNodeDetailsSidebar", () => {
     expect(
       screen.getByRole("heading", { level: 2, name: "Node Details" })
     ).toBeVisible()
-    expect(screen.getByText("IAM/Access Management/AuthN")).toBeVisible()
+    expect(
+      screen.getByRole("navigation", { name: /breadcrumb/i })
+    ).toHaveAttribute("title", "IAM / Access Management / AuthN")
+    expect(screen.getByRole("button", { name: "Go to IAM" })).toBeVisible()
+    expect(
+      screen.getByRole("button", { name: "Go to IAM / Access Management" })
+    ).toBeVisible()
+    expect(screen.getByText("AuthN")).toHaveAttribute("aria-current", "page")
     expect(screen.getByText("Full Label")).toBeVisible()
     expect(screen.getByText("Authentication")).toBeVisible()
     expect(screen.getByText("Description")).toBeVisible()
@@ -104,16 +133,24 @@ describe("TaxonomyNodeDetailsSidebar", () => {
     expect(
       sidebar.querySelector('[data-taxonomy-sidebar="source-list"]')
     ).toBeInTheDocument()
-    expect(screen.getByRole("button", { name: "Edit node" })).toBeDisabled()
+    expect(screen.getByRole("button", { name: "Edit node" })).toBeEnabled()
     expect(
       screen.getByRole("button", { name: "Create child node" })
     ).toBeEnabled()
     expect(screen.getByRole("button", { name: "Delete node" })).toBeDisabled()
 
     fireEvent.click(screen.getByRole("button", { name: "Close node details" }))
+    fireEvent.click(screen.getByRole("button", { name: "Edit node" }))
     fireEvent.click(screen.getByRole("button", { name: "Create child node" }))
+    fireEvent.click(
+      screen.getByRole("button", { name: "Go to IAM / Access Management" })
+    )
 
     expect(handleClose).toHaveBeenCalledTimes(1)
+    expect(handleEditNode).toHaveBeenCalledWith("n-authentication")
     expect(handleCreateChildNode).toHaveBeenCalledWith("n-authentication")
+    expect(handleSelectBreadcrumbNode).toHaveBeenCalledWith(
+      "n-access-management"
+    )
   })
 })

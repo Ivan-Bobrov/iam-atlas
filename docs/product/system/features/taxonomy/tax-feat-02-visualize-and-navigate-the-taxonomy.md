@@ -42,6 +42,7 @@ selected nodes, and locating relevant parts of the hierarchy through search.
       the search control expands or the node detail panel opens.
 - [x] Overflowing hierarchy paths in sidebars shall collapse ancestors into an accessible menu instead of relying on
       horizontal scrolling.
+- [x] Taxonomy sidebars shall stay viewport-bounded and scroll body content vertically while keeping actions reachable.
 
 ## Constraints
 
@@ -104,6 +105,8 @@ When a path is wider than the available sidebar header space, collapsed breadcru
 keeping the sidebar header compact.
 Fitting paths remain fully visible, while overflowing paths move all ancestors into the ancestor menu and keep the
 selected node visible without horizontal scrolling.
+When details, create, or edit content exceeds viewport height, the sidebar body scrolls inside the panel.
+The action area remains reachable at the bottom without requiring page scrolling.
 Create and edit sidebars keep the same panel and header structure, but omit header breadcrumb paths so form workflows do
 not visually compete with editable fields.
 

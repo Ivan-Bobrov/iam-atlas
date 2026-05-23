@@ -55,14 +55,14 @@ export function TaxonomySidebarPanel({
   return (
     <aside
       className={cn(
-        "flex h-full w-full flex-col overflow-hidden border-l border-border bg-background px-6 pt-4 pb-[calc(var(--floating-control-offset)+var(--taxonomy-control-size)+24px)] text-foreground md:pb-4",
+        "flex h-full min-h-0 w-full flex-col overflow-hidden border-l border-border bg-background px-6 pt-4 pb-[calc(var(--floating-control-offset)+var(--taxonomy-control-size)+24px)] text-foreground md:pb-4",
         className
       )}
       data-taxonomy-sidebar="panel"
       {...props}
     >
       <div
-        className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto"
+        className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto overscroll-contain"
         data-taxonomy-sidebar="content"
       >
         {children}

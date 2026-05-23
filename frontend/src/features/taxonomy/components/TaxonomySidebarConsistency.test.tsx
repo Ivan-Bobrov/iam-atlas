@@ -46,7 +46,15 @@ function expectSharedSidebarStructure(
   sidebar: HTMLElement,
   { hasBreadcrumb }: { hasBreadcrumb: boolean }
 ) {
+  const content = sidebar.querySelector<HTMLElement>(
+    '[data-taxonomy-sidebar="content"]'
+  )
+  const actions = sidebar.querySelector<HTMLElement>(
+    '[data-taxonomy-sidebar="actions"]'
+  )
+
   expect(sidebar).toHaveAttribute("data-taxonomy-sidebar", "panel")
+  expect(sidebar).toHaveClass("h-full", "min-h-0", "overflow-hidden")
   expect(
     sidebar.querySelector('[data-taxonomy-sidebar="header"]')
   ).toBeInTheDocument()
@@ -59,15 +67,19 @@ function expectSharedSidebarStructure(
       within(sidebar).queryByRole("navigation", { name: /breadcrumb/i })
     ).not.toBeInTheDocument()
   }
-  expect(
-    sidebar.querySelector('[data-taxonomy-sidebar="content"]')
-  ).toBeInTheDocument()
+  expect(content).toBeInTheDocument()
+  expect(content).toHaveClass(
+    "min-h-0",
+    "flex-1",
+    "overflow-y-auto",
+    "overscroll-contain"
+  )
   expect(
     sidebar.querySelector('[data-taxonomy-sidebar="source-list"]')
   ).toBeInTheDocument()
-  expect(
-    sidebar.querySelector('[data-taxonomy-sidebar="actions"]')
-  ).toBeInTheDocument()
+  expect(actions).toBeInTheDocument()
+  expect(actions?.parentElement).toBe(sidebar)
+  expect(content).not.toContainElement(actions)
 }
 
 describe("taxonomy sidebars", () => {

@@ -121,7 +121,7 @@ function TaxonomyWorkspaceStatus({
 
 function TaxonomySidebarFrame({ children }: { children: ReactNode }) {
   return (
-    <div className="absolute inset-y-0 right-0 z-30 w-full max-w-taxonomy-sidebar-width bg-background shadow-navigation md:relative md:z-auto md:w-taxonomy-sidebar-width md:max-w-none md:shadow-none">
+    <div className="absolute inset-y-0 right-0 z-30 h-svh max-h-svh min-h-0 w-full max-w-taxonomy-sidebar-width bg-background shadow-navigation md:relative md:z-auto md:w-taxonomy-sidebar-width md:max-w-none md:shadow-none">
       {children}
     </div>
   )

@@ -1182,6 +1182,7 @@ describe("TaxonomyPage", () => {
     ).toHaveAttribute("aria-pressed", "true")
     expect(sidebar).toBeVisible()
     expect(sidebar.parentElement).toHaveClass("right-0")
+    expect(sidebar.parentElement).toHaveClass("h-svh", "max-h-svh", "min-h-0")
     expect(sidebar.parentElement).not.toHaveClass("left-0")
     expect(sidebar).toHaveClass("border-l")
     expect(sidebar).not.toHaveClass("border-r")

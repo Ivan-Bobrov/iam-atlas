@@ -31,7 +31,7 @@ the taxonomy hierarchy, so the taxonomy can be corrected, refined, and extended 
 - [x] If node modification fails, the system shall preserve the existing taxonomy state and inform the user that the
   operation was not completed.
 - [x] Custom taxonomy changes modified through this workflow shall be stored in the active local IndexedDB snapshot.
-  The workflow shall not create, update, export, or import custom taxonomy JSON files.
+  The modify-node workflow shall not write taxonomy JSON files or perform full-taxonomy JSON exchange.
 - [x] A structural move shall update only the moved node's `parentId`.
   Descendant nodes shall keep their existing `parentId` values so the whole subtree moves together.
 

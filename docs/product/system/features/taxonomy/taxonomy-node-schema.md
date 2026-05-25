@@ -12,13 +12,50 @@ part of the canonical node record.
 ## Schema Version
 
 The current taxonomy node schema version is `1`.
-The schema version belongs to taxonomy snapshot metadata, not to each individual node record.
+The schema version belongs to taxonomy bundle or snapshot metadata, not to each individual node record.
 
 A future change must define a migration rule here when it changes required fields, field meanings, validation rules, or
 stored data compatibility.
 Backward-compatible clarification changes do not require a schema version change.
 
-## JSON Schema
+## Canonical Taxonomy JSON Bundle Fields
+
+The public import and export format wraps flat taxonomy node records in a canonical taxonomy JSON bundle.
+The bundle is the exchange format for review and source-managed canonical taxonomy data.
+It is distinct from the internal IndexedDB snapshot shape used by the current local persistence adapter.
+
+- `format`
+  - Required string identifying the bundle format.
+  - The supported value is `iam-atlas-canonical-taxonomy`.
+- `formatVersion`
+  - Required number identifying the version of the bundle envelope.
+  - The supported value is `1`.
+- `taxonomy.schemaVersion`
+  - Required number identifying the taxonomy node schema version used by `taxonomy.nodes`.
+  - The supported value is `1`.
+- `taxonomy.revision`
+  - Required string identifying the canonical taxonomy revision represented by the bundle.
+  - Exported local taxonomy data may use a generated or user-visible revision value until it is promoted to bundled
+    canonical data.
+- `taxonomy.rootNodeId`
+  - Required string identifying the single root node in `taxonomy.nodes`.
+  - This value must match the `id` of the node whose `parentId` is `null`.
+- `taxonomy.updatedAt`
+  - Required string identifying when the taxonomy bundle was last updated.
+  - The value should use an ISO 8601 timestamp.
+- `taxonomy.nodes`
+  - Required array containing the flat canonical taxonomy node records.
+  - Every node in the array must follow the taxonomy node JSON schema and field rules in this document.
+
+Imported and exported taxonomy bundles must preserve the hierarchy rules defined here.
+The taxonomy must contain exactly one root node, every non-root node must reference an existing parent, and the records
+must not contain parent-child cycles, orphan nodes, duplicate node identifiers, or duplicate required labels.
+
+The bundle does not include derived UI state or browser-storage metadata.
+Search state, graph layout positions, visible tree indexes, selected nodes, IndexedDB keys, canonical fingerprints, and
+other adapter-specific fields are outside the public JSON exchange format.
+
+## Taxonomy Node JSON Schema
 
 ```json
 {

@@ -168,8 +168,14 @@ Per-node IndexedDB records are intentionally deferred.
 They should be reconsidered only if IAM Atlas grows enough to need partial loading, larger storage-level indexes,
 persistent history, collaboration, or merge workflows that cannot be served well by complete snapshots.
 
-Keeping this boundary small leaves room for backend synchronization, import/export, and migrations without rewriting
-page or component code.
+Future JSON import and export should integrate through this same boundary.
+The complete-snapshot boundary is the intended integration point because it already separates canonical node records
+from derived UI state and browser-storage details.
+This would allow a future exchange workflow to transform between a public canonical taxonomy JSON bundle and the active
+local snapshot without making UI components depend on IndexedDB.
+
+Keeping this boundary small leaves room for backend synchronization, JSON import and export, and migrations without
+rewriting page or component code.
 
 Effects may synchronize React with browser storage.
 Effects should not derive taxonomy data that can be calculated during render.

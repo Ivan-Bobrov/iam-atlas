@@ -22,7 +22,7 @@ representation stays aligned with the stored data.
 - [x] If node deletion fails, the system shall preserve the existing taxonomy state and inform the user that the
   operation was not completed.
 - [x] Custom taxonomy changes deleted through this workflow shall be stored in the active local IndexedDB snapshot.
-  The workflow shall not create, update, export, or import custom taxonomy JSON files.
+  The delete-node workflow shall not write taxonomy JSON files or perform full-taxonomy JSON exchange.
 
 ## Quality Alignment
 

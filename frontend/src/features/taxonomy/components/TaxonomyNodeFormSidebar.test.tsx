@@ -150,6 +150,24 @@ function expectFormFieldGroupAllowsFocusRingPaint(sidebar: HTMLElement) {
   expect(fieldGroup).toHaveClass("pb-1")
 }
 
+function fillRequiredCreateNodeFields() {
+  fireEvent.change(screen.getByLabelText("Short Label"), {
+    target: { value: " MFA " },
+  })
+  fireEvent.change(screen.getByLabelText("Full Label"), {
+    target: { value: " Multi-Factor Authentication " },
+  })
+  fireEvent.change(screen.getByLabelText("Description"), {
+    target: { value: " Uses more than one authentication factor. " },
+  })
+  fireEvent.change(screen.getByLabelText("Anchor Source Citation"), {
+    target: { value: " Doe et al., 2020 " },
+  })
+  fireEvent.change(screen.getByLabelText("Anchor Source URL"), {
+    target: { value: " https://example.invalid/mfa " },
+  })
+}
+
 describe("TaxonomyNodeFormSidebar", () => {
   it("renders the create-node form with shared sidebar structure and controls", () => {
     const { handleCancel, handleClose } = renderCreateSidebar()
@@ -523,24 +541,67 @@ describe("TaxonomyNodeFormSidebar", () => {
     expect(screen.getByText("Node creation could not be saved.")).toBeVisible()
   })
 
+  it("submits edited supporting sources and notes after adding and removing source rows", () => {
+    const { handleSubmit } = renderCreateSidebar()
+
+    fillRequiredCreateNodeFields()
+    fireEvent.change(screen.getByLabelText("Supporting Source 1 Citation"), {
+      target: { value: " Source to remove " },
+    })
+    fireEvent.change(screen.getByLabelText("Supporting Source 1 URL"), {
+      target: { value: " https://example.invalid/remove-me " },
+    })
+
+    fireEvent.click(screen.getByRole("button", { name: "Add source" }))
+    fireEvent.change(screen.getByLabelText("Supporting Source 2 Citation"), {
+      target: { value: " ISO/IEC 24760, 2019 " },
+    })
+    fireEvent.change(screen.getByLabelText("Supporting Source 2 URL"), {
+      target: { value: " https://example.invalid/identity-reference " },
+    })
+    fireEvent.click(
+      screen.getByRole("button", { name: "Remove supporting source 1" })
+    )
+    fireEvent.change(screen.getByLabelText("Notes"), {
+      target: { value: " Reviewed during taxonomy refinement. " },
+    })
+    fireEvent.click(screen.getByRole("button", { name: "Create node" }))
+
+    expect(
+      screen.queryByLabelText("Supporting Source 2 Citation")
+    ).not.toBeInTheDocument()
+    expect(screen.getByLabelText("Supporting Source 1 Citation")).toHaveValue(
+      " ISO/IEC 24760, 2019 "
+    )
+    expect(screen.getByLabelText("Supporting Source 1 URL")).toHaveValue(
+      " https://example.invalid/identity-reference "
+    )
+    expect(
+      screen.queryByDisplayValue("Source to remove")
+    ).not.toBeInTheDocument()
+    expect(handleSubmit).toHaveBeenCalledWith({
+      anchorSource: {
+        cite: "Doe et al., 2020",
+        url: "https://example.invalid/mfa",
+      },
+      description: "Uses more than one authentication factor.",
+      fullLabel: "Multi-Factor Authentication",
+      notes: "Reviewed during taxonomy refinement.",
+      parentId: "n-authentication",
+      shortLabel: "MFA",
+      supportingSources: [
+        {
+          cite: "ISO/IEC 24760, 2019",
+          url: "https://example.invalid/identity-reference",
+        },
+      ],
+    })
+  })
+
   it("submits sanitized values from an enabled form", () => {
     const { handleSubmit } = renderCreateSidebar()
 
-    fireEvent.change(screen.getByLabelText("Short Label"), {
-      target: { value: " MFA " },
-    })
-    fireEvent.change(screen.getByLabelText("Full Label"), {
-      target: { value: " Multi-Factor Authentication " },
-    })
-    fireEvent.change(screen.getByLabelText("Description"), {
-      target: { value: " Uses more than one authentication factor. " },
-    })
-    fireEvent.change(screen.getByLabelText("Anchor Source Citation"), {
-      target: { value: " Doe et al., 2020 " },
-    })
-    fireEvent.change(screen.getByLabelText("Anchor Source URL"), {
-      target: { value: " https://example.invalid/mfa " },
-    })
+    fillRequiredCreateNodeFields()
     fireEvent.click(screen.getByRole("button", { name: "Create node" }))
 
     expect(handleSubmit).toHaveBeenCalledWith({

@@ -31,8 +31,6 @@ import {
   prepareTaxonomySnapshotForSave,
 } from "../storage/taxonomy-snapshot"
 
-import type { TaxonomyNode } from "../model/taxonomy-node"
-
 describe("taxonomy JSON exchange", () => {
   const canonicalSnapshot = createTaxonomySnapshotFromCanonicalBundle(
     canonicalTaxonomyBundle
@@ -45,7 +43,7 @@ describe("taxonomy JSON exchange", () => {
     schemaVersion = 1,
     updatedAt = "2026-05-25T00:00:00.000Z",
   }: {
-    nodes?: readonly TaxonomyNode[]
+    nodes?: readonly unknown[]
     revision?: string
     rootNodeId?: string
     schemaVersion?: unknown
@@ -78,6 +76,13 @@ describe("taxonomy JSON exchange", () => {
     expect(
       parseCanonicalTaxonomyBundleJson(JSON.stringify(jsonValue))
     ).toMatchObject({
+      status: "invalid",
+    })
+  }
+
+  function expectInvalidJson(json: string, message: string) {
+    expect(parseCanonicalTaxonomyBundleJson(json)).toMatchObject({
+      message,
       status: "invalid",
     })
   }
@@ -161,6 +166,34 @@ describe("taxonomy JSON exchange", () => {
     expect(importedSnapshot.nodesFingerprint).not.toBe("")
   })
 
+  it.each([
+    {
+      json: "{",
+      message: "The selected file is not valid JSON.",
+      name: "malformed JSON text",
+    },
+    {
+      json: "[]",
+      message: "The selected JSON file must contain an object.",
+      name: "top-level arrays",
+    },
+    {
+      json: "null",
+      message: "The selected JSON file must contain an object.",
+      name: "top-level null",
+    },
+  ])("rejects $name", ({ json, message }) => {
+    expectInvalidJson(json, message)
+  })
+
+  it("rejects bundles without taxonomy data", () => {
+    const bundleWithoutTaxonomy = createBundle() as Record<string, unknown>
+
+    delete bundleWithoutTaxonomy.taxonomy
+
+    expectInvalidBundle(bundleWithoutTaxonomy)
+  })
+
   it("rejects unsupported bundle metadata and raw IndexedDB snapshots", () => {
     expectInvalidBundle({ ...createBundle(), format: "other-format" })
     expectInvalidBundle({ ...createBundle(), formatVersion: 2 })
@@ -185,7 +218,7 @@ describe("taxonomy JSON exchange", () => {
           {
             ...canonicalTaxonomyBundle.taxonomy.nodes[0],
             shortLabel: "",
-          } as TaxonomyNode,
+          },
         ],
       })
     )
@@ -198,8 +231,57 @@ describe("taxonomy JSON exchange", () => {
               cite: "Invalid URL source",
               url: "not-a-url",
             },
-          } as TaxonomyNode,
+          },
         ],
+      })
+    )
+  })
+
+  it.each([
+    {
+      name: "anchor sources with unknown fields",
+      node: {
+        ...canonicalTaxonomyBundle.taxonomy.nodes[0],
+        anchorSource: {
+          cite: "IAM Atlas project documentation",
+          format: "web",
+          url: "https://example.invalid/iam-atlas",
+        },
+      },
+    },
+    {
+      name: "supporting sources that are not arrays",
+      node: {
+        ...canonicalTaxonomyBundle.taxonomy.nodes[0],
+        supportingSources: {
+          cite: "IAM Atlas project documentation",
+          url: "https://example.invalid/iam-atlas",
+        },
+      },
+    },
+    {
+      name: "supporting sources with incomplete records",
+      node: {
+        ...canonicalTaxonomyBundle.taxonomy.nodes[0],
+        supportingSources: [
+          {
+            cite: "",
+            url: "https://example.invalid/iam-atlas",
+          },
+        ],
+      },
+    },
+    {
+      name: "non-string notes",
+      node: {
+        ...canonicalTaxonomyBundle.taxonomy.nodes[0],
+        notes: 42,
+      },
+    },
+  ])("rejects $name", ({ node }) => {
+    expectInvalidBundle(
+      createBundle({
+        nodes: [node],
       })
     )
   })
@@ -277,6 +359,42 @@ describe("taxonomy JSON exchange", () => {
     expectInvalidBundle(
       createBundle({
         nodes: [rootNode, firstCycleNode, secondCycleNode],
+        rootNodeId: rootNode.id,
+      })
+    )
+  })
+
+  it("rejects taxonomy bundles with zero or multiple root nodes", () => {
+    const rootNode = createTaxonomyNodeFixture({
+      id: "n-root",
+      parentId: null,
+      shortLabel: "Root",
+    })
+    const parentNode = createTaxonomyNodeFixture({
+      id: "n-parent",
+      parentId: rootNode.id,
+      shortLabel: "Parent",
+    })
+    const secondRootNode = createTaxonomyNodeFixture({
+      id: "n-second-root",
+      parentId: null,
+      shortLabel: "Second Root",
+    })
+    const childNode = createTaxonomyNodeFixture({
+      id: "n-child",
+      parentId: parentNode.id,
+      shortLabel: "Child",
+    })
+
+    expectInvalidBundle(
+      createBundle({
+        nodes: [parentNode, childNode],
+        rootNodeId: rootNode.id,
+      })
+    )
+    expectInvalidBundle(
+      createBundle({
+        nodes: [rootNode, secondRootNode],
         rootNodeId: rootNode.id,
       })
     )

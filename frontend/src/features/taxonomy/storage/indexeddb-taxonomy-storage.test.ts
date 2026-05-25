@@ -203,6 +203,22 @@ describe("indexedDbTaxonomyStorage", () => {
     ).toBe("Reviewed in local IndexedDB storage test.")
   })
 
+  it("rejects invalid stored snapshots instead of normalizing corrupted data", async () => {
+    await putRawSnapshot(indexedDBFactory, {
+      id: ACTIVE_TAXONOMY_SNAPSHOT_ID,
+      nodes: "not-node-records",
+    })
+
+    await expect(createStorage().loadSnapshot()).rejects.toThrow(
+      "The stored taxonomy snapshot is invalid."
+    )
+
+    expect(await readRawSnapshot(indexedDBFactory)).toMatchObject({
+      id: ACTIVE_TAXONOMY_SNAPSHOT_ID,
+      nodes: "not-node-records",
+    })
+  })
+
   it("TAX-FEAT-01-QS-PER-01 persists a created node in a 1,000-node snapshot within 100 ms", async () => {
     const fixture = createWideTaxonomyFixture({
       childCount: 998,

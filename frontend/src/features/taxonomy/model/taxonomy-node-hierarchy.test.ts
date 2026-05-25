@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest"
 
 import {
+  deriveExpandedTaxonomyNodeIdsForReveal,
   deriveSortedTaxonomyNodes,
   deriveTaxonomyNodeBreadcrumbLabels,
   deriveTaxonomyNodePath,
@@ -139,6 +140,33 @@ describe("taxonomy node hierarchy helpers", () => {
         nodesById,
       })
     ).toEqual(["IAM", "Access Management", "AuthN"])
+  })
+
+  it("derives expanded ancestor ids needed to reveal a hidden node", () => {
+    const nodesById = indexTaxonomyNodesById(initialTaxonomyNodes)
+
+    expect(
+      Array.from(
+        deriveExpandedTaxonomyNodeIdsForReveal({
+          currentExpandedNodeIds: new Set(["n-identity-management"]),
+          nodePath: deriveTaxonomyNodePath({
+            nodeId: "n-authentication",
+            nodesById,
+          }),
+        })
+      ).sort()
+    ).toEqual(["n-access-management", "n-iam", "n-identity-management"])
+  })
+
+  it("keeps current expansion unchanged when a node cannot be revealed", () => {
+    const currentExpandedNodeIds = new Set(["n-iam"])
+
+    expect(
+      deriveExpandedTaxonomyNodeIdsForReveal({
+        currentExpandedNodeIds,
+        nodePath: [],
+      })
+    ).toBe(currentExpandedNodeIds)
   })
 
   it("recognizes ancestors without treating a node as its own ancestor", () => {

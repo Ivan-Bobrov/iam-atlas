@@ -2,7 +2,20 @@ import { describe, expect, it } from "vitest"
 
 import { searchTaxonomyNodes } from "./taxonomy-search"
 
+import { deriveTaxonomyGraph } from "@/features/taxonomy/graph/taxonomy-graph"
+import {
+  deriveExpandedTaxonomyNodeIdsForReveal,
+  deriveTaxonomyNodePath,
+  indexTaxonomyNodesById,
+} from "@/features/taxonomy/model/taxonomy-node-hierarchy"
 import type { TaxonomyNode } from "@/features/taxonomy/model/taxonomy-node"
+import { createSearchTaxonomyFixture } from "@/features/taxonomy/test-data/taxonomy-scenario-fixtures"
+import {
+  expectOperationWithinBudget,
+  measureSyncOperationMs,
+} from "@/test/operation-timing"
+
+const visualUpdateBudgetMs = 200
 
 const taxonomyNodes = [
   {
@@ -184,5 +197,68 @@ describe("searchTaxonomyNodes", () => {
     expect(
       searchTaxonomyNodes(taxonomyNodes, "source").map(({ nodeId }) => nodeId)
     ).toEqual(["n-root", "n-access", "n-authorization", "n-identity"])
+  })
+
+  it("TAX-FEAT-02-QS-PER-02 searches, reveals, and derives a 1,000-node matching result within 200 ms", () => {
+    const fixture = createSearchTaxonomyFixture(1_000)
+    const nodesById = indexTaxonomyNodesById(fixture.nodes)
+
+    function searchRevealAndDeriveGraph() {
+      const results = searchTaxonomyNodes(fixture.nodes, "scenario needle")
+      const matchingResult = results[0]
+
+      if (!matchingResult) {
+        throw new Error("Expected a matching taxonomy search result.")
+      }
+
+      const nodePath = deriveTaxonomyNodePath({
+        nodeId: matchingResult.nodeId,
+        nodesById,
+      })
+      const revealedExpandedNodeIds = deriveExpandedTaxonomyNodeIdsForReveal({
+        currentExpandedNodeIds: new Set(),
+        nodePath,
+      })
+      const graph = deriveTaxonomyGraph(fixture.nodes, {
+        expandedNodeIds: revealedExpandedNodeIds,
+        selectedNodeId: matchingResult.nodeId,
+      })
+
+      return {
+        graph,
+        matchingResult,
+        revealedExpandedNodeIds,
+        results,
+      }
+    }
+
+    searchRevealAndDeriveGraph()
+
+    const { durationMs, result } = measureSyncOperationMs(
+      searchRevealAndDeriveGraph
+    )
+
+    expectOperationWithinBudget(durationMs, visualUpdateBudgetMs)
+    expect(result.matchingResult).toMatchObject({
+      hierarchyContext: "Search Root/Search Section/Search Group",
+      nodeId: fixture.matchingNode.id,
+    })
+    expect(result.matchingResult.matches).toEqual(
+      expect.arrayContaining([
+        {
+          type: "Description",
+          value: "Readable scenario needle for taxonomy search navigation.",
+        },
+      ])
+    )
+    expect(
+      fixture.ancestorNodeIds.every((nodeId) =>
+        result.revealedExpandedNodeIds.has(nodeId)
+      )
+    ).toBe(true)
+    expect(
+      result.graph.nodes.some((node) => node.id === fixture.matchingNode.id)
+    ).toBe(true)
+    expect(result.results).toHaveLength(1)
   })
 })

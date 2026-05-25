@@ -104,6 +104,26 @@ export function deriveTaxonomyNodePath({
   return []
 }
 
+export function deriveExpandedTaxonomyNodeIdsForReveal({
+  currentExpandedNodeIds,
+  nodePath,
+}: {
+  currentExpandedNodeIds: ReadonlySet<string>
+  nodePath: readonly TaxonomyNode[]
+}) {
+  if (nodePath.length === 0) {
+    return currentExpandedNodeIds
+  }
+
+  const nextExpandedNodeIds = new Set(currentExpandedNodeIds)
+
+  for (const ancestorNode of nodePath.slice(0, -1)) {
+    nextExpandedNodeIds.add(ancestorNode.id)
+  }
+
+  return nextExpandedNodeIds
+}
+
 export function deriveTaxonomyNodeBreadcrumbLabels({
   nodeId,
   nodesById,

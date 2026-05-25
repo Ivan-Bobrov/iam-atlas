@@ -9,6 +9,30 @@ import {
 } from "./taxonomy-graph"
 
 import { initialTaxonomyNodes } from "@/features/taxonomy/data/initial-taxonomy"
+import {
+  createTaxonomyNodeFormValueFromNode,
+  createTaxonomyNodeFromForm,
+  updateTaxonomyNodeFromForm,
+} from "@/features/taxonomy/model/taxonomy-node-create"
+import { deleteTaxonomyNodeSubtree } from "@/features/taxonomy/model/taxonomy-node-delete"
+import { indexTaxonomyChildNodesByParentId } from "@/features/taxonomy/model/taxonomy-node-hierarchy"
+import {
+  assertCreatedTaxonomyNodeResult,
+  assertDeletedTaxonomyNodeResult,
+  assertUpdatedTaxonomyNodeResult,
+  assertValidTaxonomyTree,
+  createDeletionTaxonomyFixture,
+  createTaxonomyNodeFixture,
+  createValidTaxonomyNodeFormValue,
+  createVisibleTreeTaxonomyFixture,
+  createWideTaxonomyFixture,
+} from "@/features/taxonomy/test-data/taxonomy-scenario-fixtures"
+import {
+  expectOperationWithinBudget,
+  measureSyncOperationMs,
+} from "@/test/operation-timing"
+
+const visualUpdateBudgetMs = 200
 
 describe("deriveTaxonomyGraph", () => {
   function getGraphNode(nodes: readonly TaxonomyGraphNode[], nodeId: string) {
@@ -313,6 +337,194 @@ describe("deriveTaxonomyGraph", () => {
         y: 0,
       },
     })
+  })
+
+  it("TAX-FEAT-01-QS-PER-02 derives first-child placement for a created node under 1,000 siblings within 200 ms", () => {
+    const fixture = createWideTaxonomyFixture({
+      childCount: 1_000,
+      parentId: "n-create-visual-parent",
+      parentLabel: "Create Visual Parent",
+      rootId: "n-create-visual-root",
+      rootLabel: "Create Visual Root",
+    })
+
+    function createAndDeriveGraph() {
+      const creationResult = assertCreatedTaxonomyNodeResult(
+        createTaxonomyNodeFromForm({
+          generateNodeId: () => "created-first-child",
+          nodes: fixture.nodes,
+          parentId: fixture.parentNode.id,
+          value: createValidTaxonomyNodeFormValue({
+            parentId: fixture.parentNode.id,
+            shortLabel: "AAA Created First Child",
+          }),
+        })
+      )
+      const graph = deriveTaxonomyGraph(creationResult.nodes, {
+        expandedNodeIds: deriveExpandableTaxonomyNodeIds(creationResult.nodes),
+      })
+
+      return {
+        creationResult,
+        graph,
+      }
+    }
+
+    createAndDeriveGraph()
+
+    const { durationMs, result } = measureSyncOperationMs(createAndDeriveGraph)
+    const parentGraphNodeIndex = result.graph.nodes.findIndex(
+      (node) => node.id === fixture.parentNode.id
+    )
+    const firstVisibleChildNode = result.graph.nodes[parentGraphNodeIndex + 1]
+    const sortedChildNodeIds = indexTaxonomyChildNodesByParentId(
+      result.creationResult.nodes
+    )
+      .get(fixture.parentNode.id)
+      ?.map((node) => node.id)
+
+    expectOperationWithinBudget(durationMs, visualUpdateBudgetMs)
+    expect(firstVisibleChildNode?.id).toBe("n-created-first-child")
+    expect(sortedChildNodeIds?.slice(0, 3)).toEqual([
+      "n-created-first-child",
+      "n-create-visual-parent-child-0000",
+      "n-create-visual-parent-child-0001",
+    ])
+  })
+
+  it("TAX-FEAT-02-QS-PER-01 derives expanded and collapsed graph states for 1,000 visible nodes within 200 ms each", () => {
+    const fixture = createVisibleTreeTaxonomyFixture(1_000)
+    const expandedNodeIds = deriveExpandableTaxonomyNodeIds(fixture.nodes)
+    const collapsedNodeIds = new Set([fixture.rootNode.id])
+
+    deriveTaxonomyGraph(fixture.nodes, { expandedNodeIds })
+    deriveTaxonomyGraph(fixture.nodes, { expandedNodeIds: collapsedNodeIds })
+
+    const expandedMeasurement = measureSyncOperationMs(() =>
+      deriveTaxonomyGraph(fixture.nodes, { expandedNodeIds })
+    )
+    const collapsedMeasurement = measureSyncOperationMs(() =>
+      deriveTaxonomyGraph(fixture.nodes, { expandedNodeIds: collapsedNodeIds })
+    )
+
+    expectOperationWithinBudget(
+      expandedMeasurement.durationMs,
+      visualUpdateBudgetMs
+    )
+    expectOperationWithinBudget(
+      collapsedMeasurement.durationMs,
+      visualUpdateBudgetMs
+    )
+    expect(expandedMeasurement.result.nodes).toHaveLength(1_000)
+    expect(collapsedMeasurement.result.nodes.map((node) => node.id)).toEqual([
+      fixture.rootNode.id,
+      fixture.parentNode.id,
+    ])
+  })
+
+  it("TAX-FEAT-03-QS-PER-02 derives first-child placement for a moved node under 1,000 siblings within 200 ms", () => {
+    const fixture = createWideTaxonomyFixture({
+      childCount: 1_000,
+      childLabelPrefix: "Existing Child",
+      parentId: "n-move-new-parent",
+      parentLabel: "Move New Parent",
+      rootId: "n-move-root",
+      rootLabel: "Move Root",
+    })
+    const oldParentNode = createTaxonomyNodeFixture({
+      id: "n-move-old-parent",
+      parentId: fixture.rootNode.id,
+      shortLabel: "Move Old Parent",
+    })
+    const movedNode = createTaxonomyNodeFixture({
+      id: "n-moved-node",
+      parentId: oldParentNode.id,
+      shortLabel: "AAA Moved Node",
+    })
+    const movedChildNode = createTaxonomyNodeFixture({
+      id: "n-moved-node-child",
+      parentId: movedNode.id,
+      shortLabel: "Moved Node Child",
+    })
+    const nodes = [...fixture.nodes, oldParentNode, movedNode, movedChildNode]
+
+    function moveAndDeriveGraph() {
+      const updateResult = assertUpdatedTaxonomyNodeResult(
+        updateTaxonomyNodeFromForm({
+          nodeId: movedNode.id,
+          nodes,
+          value: {
+            ...createTaxonomyNodeFormValueFromNode(movedNode),
+            parentId: fixture.parentNode.id,
+          },
+        })
+      )
+      const graph = deriveTaxonomyGraph(updateResult.nodes, {
+        expandedNodeIds: deriveExpandableTaxonomyNodeIds(updateResult.nodes),
+      })
+
+      return {
+        graph,
+        updateResult,
+      }
+    }
+
+    moveAndDeriveGraph()
+
+    const { durationMs, result } = measureSyncOperationMs(moveAndDeriveGraph)
+    const hasMovedNodeEdge = result.graph.edges.some(
+      (edge) =>
+        edge.source === fixture.parentNode.id && edge.target === movedNode.id
+    )
+    const sortedChildNodeIds = indexTaxonomyChildNodesByParentId(
+      result.updateResult.nodes
+    )
+      .get(fixture.parentNode.id)
+      ?.map((node) => node.id)
+
+    expectOperationWithinBudget(durationMs, visualUpdateBudgetMs)
+    expect(hasMovedNodeEdge).toBe(true)
+    expect(sortedChildNodeIds?.slice(0, 3)).toEqual([
+      movedNode.id,
+      "n-move-new-parent-child-0000",
+      "n-move-new-parent-child-0001",
+    ])
+    expect(
+      result.updateResult.nodes.find((node) => node.id === movedChildNode.id)
+        ?.parentId
+    ).toBe(movedNode.id)
+  })
+
+  it("TAX-FEAT-04-QS-PER-02 derives the visible graph after deleting a non-root subtree from 1,000 visible nodes within 200 ms", () => {
+    const fixture = createDeletionTaxonomyFixture(1_000)
+
+    function deleteAndDeriveGraph() {
+      const deletionResult = assertDeletedTaxonomyNodeResult(
+        deleteTaxonomyNodeSubtree({
+          nodeId: fixture.deletedNode.id,
+          nodes: fixture.nodes,
+        })
+      )
+      const graph = deriveTaxonomyGraph(deletionResult.nodes, {
+        expandedNodeIds: deriveExpandableTaxonomyNodeIds(deletionResult.nodes),
+      })
+
+      return {
+        deletionResult,
+        graph,
+      }
+    }
+
+    deleteAndDeriveGraph()
+
+    const { durationMs, result } = measureSyncOperationMs(deleteAndDeriveGraph)
+    const graphNodeIds = result.graph.nodes.map((node) => node.id)
+
+    expectOperationWithinBudget(durationMs, visualUpdateBudgetMs)
+    expect(graphNodeIds).not.toContain(fixture.deletedNode.id)
+    expect(graphNodeIds).not.toContain(fixture.deletedChildNode.id)
+    expect(result.graph.nodes).toHaveLength(998)
+    assertValidTaxonomyTree(result.deletionResult.nodes)
   })
 
   it("returns an empty graph when no root taxonomy node exists", () => {

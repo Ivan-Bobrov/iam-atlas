@@ -19,6 +19,7 @@ import {
   deriveTaxonomyGraph,
 } from "@/features/taxonomy/graph/taxonomy-graph"
 import {
+  deriveExpandedTaxonomyNodeIdsForReveal,
   deriveTaxonomyNodePath,
   indexTaxonomyNodesById,
   isTaxonomyNodeAncestor,
@@ -319,15 +320,12 @@ export function TaxonomyPage({
         return
       }
 
-      setExpandedNodeIds((currentExpandedNodeIds) => {
-        const nextExpandedNodeIds = new Set(currentExpandedNodeIds)
-
-        for (const ancestorNode of nodePath.slice(0, -1)) {
-          nextExpandedNodeIds.add(ancestorNode.id)
-        }
-
-        return nextExpandedNodeIds
-      })
+      setExpandedNodeIds((currentExpandedNodeIds) =>
+        deriveExpandedTaxonomyNodeIdsForReveal({
+          currentExpandedNodeIds,
+          nodePath,
+        })
+      )
       setSelectedNodeId(nodeId)
       setSidebarState({
         mode: "details",

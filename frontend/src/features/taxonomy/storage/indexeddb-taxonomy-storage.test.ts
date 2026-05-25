@@ -5,7 +5,26 @@ import {
   canonicalTaxonomyBundle,
   type CanonicalTaxonomyBundle,
 } from "@/features/taxonomy/data/canonical-taxonomy"
+import {
+  createTaxonomyNodeFormValueFromNode,
+  createTaxonomyNodeFromForm,
+  updateTaxonomyNodeFromForm,
+} from "@/features/taxonomy/model/taxonomy-node-create"
+import { deleteTaxonomyNodeSubtree } from "@/features/taxonomy/model/taxonomy-node-delete"
 import type { TaxonomyNode } from "@/features/taxonomy/model/taxonomy-node"
+import {
+  assertCreatedTaxonomyNodeResult,
+  assertDeletedTaxonomyNodeResult,
+  assertUpdatedTaxonomyNodeResult,
+  assertValidTaxonomyTree,
+  createDeletionTaxonomyFixture,
+  createValidTaxonomyNodeFormValue,
+  createWideTaxonomyFixture,
+} from "@/features/taxonomy/test-data/taxonomy-scenario-fixtures"
+import {
+  expectOperationWithinBudget,
+  measureAsyncOperationMs,
+} from "@/test/operation-timing"
 
 import {
   createIndexedDbTaxonomyStorage,
@@ -21,6 +40,7 @@ import {
 } from "./taxonomy-storage"
 
 const databaseName = "iam-atlas-taxonomy-test"
+const persistenceBudgetMs = 100
 
 function createCanonicalBundle(
   revision: string,
@@ -181,6 +201,130 @@ describe("indexedDbTaxonomyStorage", () => {
       loadedResult.snapshot.nodes.find((node) => node.id === "n-authentication")
         ?.notes
     ).toBe("Reviewed in local IndexedDB storage test.")
+  })
+
+  it("TAX-FEAT-01-QS-PER-01 persists a created node in a 1,000-node snapshot within 100 ms", async () => {
+    const fixture = createWideTaxonomyFixture({
+      childCount: 998,
+      parentId: "n-create-persistence-parent",
+      parentLabel: "Create Persistence Parent",
+      rootId: "n-create-persistence-root",
+      rootLabel: "Create Persistence Root",
+    })
+    const storage = createStorage(
+      createCanonicalBundle("create-persistence-scenario", fixture.nodes)
+    )
+    const initializedResult = await storage.loadSnapshot()
+    const creationResult = assertCreatedTaxonomyNodeResult(
+      createTaxonomyNodeFromForm({
+        generateNodeId: () => "created-persistence-node",
+        nodes: initializedResult.snapshot.nodes,
+        parentId: fixture.parentNode.id,
+        value: createValidTaxonomyNodeFormValue({
+          parentId: fixture.parentNode.id,
+          shortLabel: "Created Persistence Node",
+        }),
+      })
+    )
+
+    const { durationMs, result: savedSnapshot } = await measureAsyncOperationMs(
+      () =>
+        storage.saveSnapshot({
+          ...initializedResult.snapshot,
+          nodes: creationResult.nodes,
+          updatedAt: "2026-05-25T00:01:00.000Z",
+        })
+    )
+
+    expectOperationWithinBudget(durationMs, persistenceBudgetMs)
+    expect(
+      savedSnapshot.nodes.some(
+        (node) => node.id === "n-created-persistence-node"
+      )
+    ).toBe(true)
+    assertValidTaxonomyTree(savedSnapshot.nodes)
+  })
+
+  it("TAX-FEAT-03-QS-PER-01 persists a modified node in a 1,000-node snapshot within 100 ms", async () => {
+    const fixture = createWideTaxonomyFixture({
+      childCount: 998,
+      parentId: "n-modify-persistence-parent",
+      parentLabel: "Modify Persistence Parent",
+      rootId: "n-modify-persistence-root",
+      rootLabel: "Modify Persistence Root",
+    })
+    const storage = createStorage(
+      createCanonicalBundle("modify-persistence-scenario", fixture.nodes)
+    )
+    const initializedResult = await storage.loadSnapshot()
+    const modifiedNode = initializedResult.snapshot.nodes.find(
+      (node) => node.id === fixture.childNodes[500]?.id
+    )
+
+    if (!modifiedNode) {
+      throw new Error("Expected a node to modify in the fixture.")
+    }
+
+    const updateResult = assertUpdatedTaxonomyNodeResult(
+      updateTaxonomyNodeFromForm({
+        nodeId: modifiedNode.id,
+        nodes: initializedResult.snapshot.nodes,
+        value: {
+          ...createTaxonomyNodeFormValueFromNode(modifiedNode),
+          description: "Modified persistence scenario metadata.",
+          fullLabel: "Modified Persistence Node",
+          shortLabel: "Modified Persistence Node",
+        },
+      })
+    )
+
+    const { durationMs, result: savedSnapshot } = await measureAsyncOperationMs(
+      () =>
+        storage.saveSnapshot({
+          ...initializedResult.snapshot,
+          nodes: updateResult.nodes,
+          updatedAt: "2026-05-25T00:01:00.000Z",
+        })
+    )
+
+    expectOperationWithinBudget(durationMs, persistenceBudgetMs)
+    expect(
+      savedSnapshot.nodes.find((node) => node.id === modifiedNode.id)
+    ).toMatchObject({
+      description: "Modified persistence scenario metadata.",
+      fullLabel: "Modified Persistence Node",
+      shortLabel: "Modified Persistence Node",
+    })
+    assertValidTaxonomyTree(savedSnapshot.nodes)
+  })
+
+  it("TAX-FEAT-04-QS-PER-01 persists deletion of a subtree from a 1,000-node snapshot within 100 ms", async () => {
+    const fixture = createDeletionTaxonomyFixture(1_000)
+    const storage = createStorage(
+      createCanonicalBundle("delete-persistence-scenario", fixture.nodes)
+    )
+    const initializedResult = await storage.loadSnapshot()
+    const deletionResult = assertDeletedTaxonomyNodeResult(
+      deleteTaxonomyNodeSubtree({
+        nodeId: fixture.deletedNode.id,
+        nodes: initializedResult.snapshot.nodes,
+      })
+    )
+
+    const { durationMs, result: savedSnapshot } = await measureAsyncOperationMs(
+      () =>
+        storage.saveSnapshot({
+          ...initializedResult.snapshot,
+          nodes: deletionResult.nodes,
+          updatedAt: "2026-05-25T00:01:00.000Z",
+        })
+    )
+    const savedNodeIds = savedSnapshot.nodes.map((node) => node.id)
+
+    expectOperationWithinBudget(durationMs, persistenceBudgetMs)
+    expect(savedNodeIds).not.toContain(fixture.deletedNode.id)
+    expect(savedNodeIds).not.toContain(fixture.deletedChildNode.id)
+    assertValidTaxonomyTree(savedSnapshot.nodes)
   })
 
   it("auto-upgrades an older clean snapshot to the newer canonical revision", async () => {

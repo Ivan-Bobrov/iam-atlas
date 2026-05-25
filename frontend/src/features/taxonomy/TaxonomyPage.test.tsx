@@ -5,6 +5,7 @@ import { TaxonomyPage } from "./TaxonomyPage"
 
 import { canonicalTaxonomyBundle } from "@/features/taxonomy/data/canonical-taxonomy"
 import type { TaxonomyNode } from "@/features/taxonomy/model/taxonomy-node"
+import { createIndexedDbTaxonomyStorage } from "@/features/taxonomy/storage/indexeddb-taxonomy-storage"
 import { resetOutdatedCanonicalSnapshotAlertForTests } from "@/features/taxonomy/storage/outdated-canonical-snapshot-alert"
 import {
   createTaxonomySnapshotFromCanonicalBundle,
@@ -14,6 +15,7 @@ import type {
   TaxonomyLoadSnapshotResult,
   TaxonomyStorage,
 } from "@/features/taxonomy/storage/taxonomy-storage"
+import { assertValidTaxonomyTree } from "@/features/taxonomy/test-data/taxonomy-scenario-fixtures"
 import { queryPrimaryNavigation } from "@/test/app-navigation"
 import { reactFlowActions } from "@/test/react-flow"
 import {
@@ -42,6 +44,23 @@ describe("TaxonomyPage", () => {
       loadSnapshot: vi.fn(() => Promise.resolve(result)),
       saveSnapshot: vi.fn((snapshot) => Promise.resolve(snapshot)),
     }
+  }
+
+  function createScenarioIndexedDbTaxonomyStorage(databaseName: string) {
+    return createIndexedDbTaxonomyStorage({
+      canonicalTaxonomyBundle,
+      databaseName,
+    })
+  }
+
+  function findSnapshotNode(nodes: readonly TaxonomyNode[], nodeId: string) {
+    const node = nodes.find((currentNode) => currentNode.id === nodeId)
+
+    if (!node) {
+      throw new Error(`Expected taxonomy snapshot node ${nodeId} to exist.`)
+    }
+
+    return node
   }
 
   function createDeepTaxonomyStorage() {
@@ -715,6 +734,65 @@ describe("TaxonomyPage", () => {
     })
   })
 
+  it("TAX-FEAT-03-QS-REL-01 persists and restores a modified node with a valid hierarchy", async () => {
+    const storage = createScenarioIndexedDbTaxonomyStorage(
+      "iam-atlas-taxonomy-modify-scenario"
+    )
+    const firstView = render(<TaxonomyPage storage={storage} />)
+
+    await screen.findByText("IAM")
+
+    openEditNodeSidebarForNode("Select Access Management")
+    await chooseParentNodeOption("IAM / Identity Management")
+    fireEvent.change(screen.getByLabelText("Short Label"), {
+      target: { value: "Access Operations" },
+    })
+    fireEvent.change(screen.getByLabelText("Full Label"), {
+      target: { value: "Access Operations Management" },
+    })
+    fireEvent.change(screen.getByLabelText("Description"), {
+      target: { value: "Updated access operations metadata." },
+    })
+    fireEvent.change(screen.getByLabelText("Anchor Source Citation"), {
+      target: { value: "Scenario source, 2026" },
+    })
+    fireEvent.change(screen.getByLabelText("Anchor Source URL"), {
+      target: { value: "https://example.invalid/access-operations" },
+    })
+    fireEvent.click(screen.getByRole("button", { name: "Save changes" }))
+
+    expect(
+      await screen.findByText("Updated node Access Operations.")
+    ).toBeVisible()
+
+    firstView.unmount()
+    render(<TaxonomyPage storage={storage} />)
+
+    expect(await screen.findByText("Access Operations")).toBeVisible()
+
+    const restoredResult = await storage.loadSnapshot()
+    const restoredNodes = restoredResult.snapshot.nodes
+    const movedNodes = restoredNodes.filter(
+      (node) => node.id === "n-access-management"
+    )
+    const movedNode = findSnapshotNode(restoredNodes, "n-access-management")
+    const childNode = findSnapshotNode(restoredNodes, "n-authentication")
+
+    expect(movedNodes).toHaveLength(1)
+    expect(movedNode).toMatchObject({
+      anchorSource: {
+        cite: "Scenario source, 2026",
+        url: "https://example.invalid/access-operations",
+      },
+      description: "Updated access operations metadata.",
+      fullLabel: "Access Operations Management",
+      parentId: "n-identity-management",
+      shortLabel: "Access Operations",
+    })
+    expect(childNode.parentId).toBe("n-access-management")
+    assertValidTaxonomyTree(restoredNodes)
+  })
+
   it("moves a node while keeping its children attached to the moved node", async () => {
     const storage = createResolvedTaxonomyStorage()
 
@@ -917,6 +995,53 @@ describe("TaxonomyPage", () => {
     })
   })
 
+  it("TAX-FEAT-01-QS-REL-01 persists and restores a created node with a valid hierarchy", async () => {
+    const storage = createScenarioIndexedDbTaxonomyStorage(
+      "iam-atlas-taxonomy-create-scenario"
+    )
+    const firstView = render(
+      <TaxonomyPage generateNodeId={() => "mfa"} storage={storage} />
+    )
+
+    await screen.findByText("IAM")
+
+    openCreateNodeSidebarUnderAuthentication()
+    fillValidCreateNodeForm({
+      anchorSourceCitation: "Scenario source, 2026",
+      anchorSourceUrl: "https://example.invalid/scenario-mfa",
+      description: "Scenario MFA node persisted through IndexedDB.",
+      fullLabel: "Scenario Multi-Factor Authentication",
+      shortLabel: "Scenario MFA",
+    })
+    fireEvent.click(screen.getByRole("button", { name: "Create node" }))
+
+    expect(await screen.findByText("Created node Scenario MFA.")).toBeVisible()
+
+    firstView.unmount()
+    render(<TaxonomyPage storage={storage} />)
+
+    expect(await screen.findByText("Scenario MFA")).toBeVisible()
+
+    const restoredResult = await storage.loadSnapshot()
+    const restoredNodes = restoredResult.snapshot.nodes
+    const createdNodes = restoredNodes.filter((node) => node.id === "n-mfa")
+    const createdNode = findSnapshotNode(restoredNodes, "n-mfa")
+
+    expect(createdNodes).toHaveLength(1)
+    expect(createdNode).toMatchObject({
+      anchorSource: {
+        cite: "Scenario source, 2026",
+        url: "https://example.invalid/scenario-mfa",
+      },
+      description: "Scenario MFA node persisted through IndexedDB.",
+      fullLabel: "Scenario Multi-Factor Authentication",
+      parentId: "n-authentication",
+      shortLabel: "Scenario MFA",
+      supportingSources: [],
+    })
+    assertValidTaxonomyTree(restoredNodes)
+  })
+
   it("preserves taxonomy state and the create draft when create-node persistence fails", async () => {
     const storage = createResolvedTaxonomyStorage()
 
@@ -1024,6 +1149,52 @@ describe("TaxonomyPage", () => {
       ).not.toBeInTheDocument()
     } finally {
       vi.useRealTimers()
+      confirm.mockRestore()
+    }
+  })
+
+  it("TAX-FEAT-04-QS-REL-01 persists and restores a deletion with a valid remaining hierarchy", async () => {
+    const storage = createScenarioIndexedDbTaxonomyStorage(
+      "iam-atlas-taxonomy-delete-scenario"
+    )
+    const confirm = vi.spyOn(window, "confirm").mockReturnValue(true)
+    const firstView = render(<TaxonomyPage storage={storage} />)
+
+    await screen.findByText("IAM")
+
+    try {
+      fireEvent.click(
+        screen.getByRole("button", { name: "Select Access Management" })
+      )
+      fireEvent.click(screen.getByRole("button", { name: "Delete node" }))
+
+      expect(
+        await screen.findByText("Deleted node Access Management.")
+      ).toBeVisible()
+
+      firstView.unmount()
+      render(<TaxonomyPage storage={storage} />)
+
+      expect(await screen.findByText("IAM")).toBeVisible()
+      expect(
+        screen.queryByRole("button", { name: "Select Access Management" })
+      ).not.toBeInTheDocument()
+      expect(
+        screen.queryByRole("button", { name: "Select Authentication" })
+      ).not.toBeInTheDocument()
+
+      const restoredResult = await storage.loadSnapshot()
+      const restoredNodes = restoredResult.snapshot.nodes
+      const restoredNodeIds = restoredNodes.map((node) => node.id)
+
+      expect(restoredNodeIds).not.toContain("n-access-management")
+      expect(restoredNodeIds).not.toContain("n-access-control")
+      expect(restoredNodeIds).not.toContain("n-authentication")
+      expect(restoredNodeIds).not.toContain("n-authorization")
+      expect(restoredNodeIds).toContain("n-iam")
+      expect(restoredNodeIds).toContain("n-identity-management")
+      assertValidTaxonomyTree(restoredNodes)
+    } finally {
       confirm.mockRestore()
     }
   })
@@ -1549,6 +1720,34 @@ describe("TaxonomyPage", () => {
     expect(
       screen.getByRole("button", { name: "Expand Access Management" })
     ).toHaveAttribute("aria-expanded", "false")
+  })
+
+  it("TAX-FEAT-02-QS-REL-01 restores collapsed descendants without saving taxonomy data", async () => {
+    const storage = createResolvedTaxonomyStorage()
+
+    render(<TaxonomyPage storage={storage} />)
+    await screen.findByText("IAM")
+
+    fireEvent.click(
+      screen.getByRole("button", { name: "Collapse Access Management" })
+    )
+
+    expect(screen.getByText("IAM")).toBeVisible()
+    expect(screen.getByText("Access Management")).toBeVisible()
+    expect(screen.queryByText("Access Control")).not.toBeInTheDocument()
+    expect(screen.queryByText("AuthN")).not.toBeInTheDocument()
+    expect(screen.queryByText("AuthZ")).not.toBeInTheDocument()
+
+    fireEvent.click(
+      screen.getByRole("button", { name: "Expand Access Management" })
+    )
+
+    expect(screen.getByText("Access Control")).toBeVisible()
+    expect(screen.getByText("AuthN")).toBeVisible()
+    expect(screen.getByText("AuthZ")).toBeVisible()
+    expect(screen.getByText("Identity Management")).toBeVisible()
+    expect(storage.saveSnapshot).not.toHaveBeenCalled()
+    assertValidTaxonomyTree(canonicalSnapshot.nodes)
   })
 
   it("exposes the planned canvas toolbar without owning shell navigation", async () => {

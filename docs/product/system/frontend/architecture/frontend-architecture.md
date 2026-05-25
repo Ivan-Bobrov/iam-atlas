@@ -283,10 +283,41 @@ Expanding a node makes its descendants eligible for the visible tree.
 Collapsing a node removes its descendants from the visible tree while preserving them in storage and in canonical state.
 The root remains visible, and children are traversed in the required sorted order.
 
-Search uses a derived text index over searchable node labels.
-Submitting a query returns matching node IDs and enough ancestor context to distinguish results.
-Selecting a result expands its ancestor path, selects the target node, and asks React Flow to bring the node into view.
-This keeps search, navigation, and rendering coordinated without duplicating taxonomy state across components.
+Search follows the same derived-view model as visibility.
+The workspace derives results from the currently loaded canonical node records, so search reflects the active taxonomy
+without becoming another stored source of truth.
+The workspace does not load, save, or synchronize a persisted search index.
+
+The user-facing search is text-oriented and matches stored human-readable node content, not only labels.
+Searchable content includes `shortLabel`, `fullLabel`, `description`, optional `notes`, `anchorSource.cite`,
+`anchorSource.url`, each `supportingSources[].cite`, and each `supportingSources[].url`.
+Structural identifiers such as `id` and `parentId` are outside the user-facing search surface.
+Derived breadcrumb labels and hierarchy-context text are also excluded from matching, even though they may be shown with
+results to help users distinguish nearby concepts.
+
+Before matching, the query is trimmed.
+An empty or whitespace-only query produces no results.
+A non-empty query uses locale-aware lowercase literal substring matching against each searchable field value.
+Search does not apply fuzzy matching, relevance ranking, tokenization, stemming, or semantic expansion.
+This keeps the behavior predictable and easy to test from canonical node records.
+
+Results are centered on nodes rather than individual field hits.
+A matching node appears once in the result list.
+When several searchable fields match the same query, the result groups those fields as typed match details.
+Those details stay attached to the matching node.
+Each result also carries hierarchy context derived from ancestor `shortLabel` breadcrumb labels.
+The context excludes the matched node's own label, because the result already presents that node as the selectable item.
+
+Search ordering mirrors taxonomy traversal instead of relevance scoring.
+The result list starts at the root, visits descendants in hierarchy order, and orders sibling nodes by ascending
+`shortLabel`.
+This keeps search result order close to the structure users see on the canvas.
+
+Selecting a result reuses the normal navigation pipeline.
+The workspace expands the target node's ancestor path, selects the target node, opens node details, closes the search
+control, clears the query and expanded match-detail state, and asks React Flow to bring the node into view.
+This keeps search, navigation, sidebar state, and rendering coordinated without duplicating taxonomy state across
+components.
 
 ### Canvas Viewport Behavior
 

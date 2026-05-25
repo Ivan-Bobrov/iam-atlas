@@ -168,14 +168,17 @@ Per-node IndexedDB records are intentionally deferred.
 They should be reconsidered only if IAM Atlas grows enough to need partial loading, larger storage-level indexes,
 persistent history, collaboration, or merge workflows that cannot be served well by complete snapshots.
 
-Future JSON import and export should integrate through this same boundary.
-The complete-snapshot boundary is the intended integration point because it already separates canonical node records
-from derived UI state and browser-storage details.
-This would allow a future exchange workflow to transform between a public canonical taxonomy JSON bundle and the active
-local snapshot without making UI components depend on IndexedDB.
+JSON import and export use this same complete-snapshot boundary.
+The exchange workflow transforms between a public canonical taxonomy JSON bundle and the active local snapshot without
+making UI components depend on IndexedDB.
+Imported bundles are validated before they replace the active snapshot, and exported bundles omit browser-storage
+metadata and derived UI state.
+The current UI exposes these actions through the existing `Taxonomy/CanvasToolbar` visual surface.
+This intentionally extends the design-system toolbar from viewport-only controls to taxonomy workspace exchange actions
+while preserving the same floating-control spacing, icon size, radius, and shadow treatment.
 
-Keeping this boundary small leaves room for backend synchronization, JSON import and export, and migrations without
-rewriting page or component code.
+Keeping this boundary small leaves room for backend synchronization and migrations without rewriting page or component
+code.
 
 Effects may synchronize React with browser storage.
 Effects should not derive taxonomy data that can be calculated during render.

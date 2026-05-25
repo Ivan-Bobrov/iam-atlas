@@ -1,4 +1,11 @@
-import { act, fireEvent, render, screen, within } from "@testing-library/react"
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
 import { TaxonomyPage } from "./TaxonomyPage"
@@ -258,6 +265,121 @@ describe("TaxonomyPage", () => {
     expect(
       screen.getByRole("navigation", { name: /breadcrumb/i })
     ).toHaveAttribute("title", path)
+  }
+
+  async function expectWholeTaxonomyFitViewCall() {
+    const fitViewOptions = {
+      duration: 180,
+      maxZoom: 1,
+      padding: 0.45,
+    }
+
+    await waitFor(() => {
+      expect(reactFlowActions.fitView).toHaveBeenCalledWith(fitViewOptions)
+    })
+    expect(reactFlowActions.fitView).not.toHaveBeenCalledWith(
+      expect.objectContaining({
+        nodes: expect.any(Array),
+      })
+    )
+  }
+
+  function createImportedTaxonomyJson({
+    rootFullLabel = "Imported Identity and Access Management",
+    rootShortLabel = "Imported IAM",
+  }: {
+    rootFullLabel?: string
+    rootShortLabel?: string
+  } = {}) {
+    return JSON.stringify({
+      ...canonicalTaxonomyBundle,
+      taxonomy: {
+        ...canonicalTaxonomyBundle.taxonomy,
+        nodes: canonicalTaxonomyBundle.taxonomy.nodes.map((node) =>
+          node.id === "n-iam"
+            ? {
+                ...node,
+                fullLabel: rootFullLabel,
+                shortLabel: rootShortLabel,
+              }
+            : node
+        ),
+        revision: "imported-taxonomy-test",
+        updatedAt: "2026-05-25T00:00:00.000Z",
+      },
+    })
+  }
+
+  async function chooseTaxonomyJsonFile(json: string) {
+    fireEvent.click(
+      screen.getByRole("button", { name: "Import taxonomy JSON" })
+    )
+    fireEvent.change(screen.getByLabelText("Import taxonomy JSON file"), {
+      target: {
+        files: [
+          new File([json], "taxonomy.json", {
+            type: "application/json",
+          }),
+        ],
+      },
+    })
+  }
+
+  function mockTaxonomyJsonDownload() {
+    const createdAnchors: HTMLAnchorElement[] = []
+    const exportedBlobs: Blob[] = []
+    const originalCreateElement = document.createElement.bind(document)
+    const originalCreateObjectUrl = URL.createObjectURL
+    const originalRevokeObjectUrl = URL.revokeObjectURL
+    const createObjectURL = vi.fn((blob: Blob) => {
+      exportedBlobs.push(blob)
+
+      return "blob:taxonomy-json"
+    })
+    const revokeObjectURL = vi.fn()
+    const anchorClick = vi
+      .spyOn(HTMLAnchorElement.prototype, "click")
+      .mockImplementation(() => {})
+    const createElement = vi
+      .spyOn(document, "createElement")
+      .mockImplementation((tagName, options) => {
+        const element = originalCreateElement(tagName, options)
+
+        if (tagName === "a") {
+          createdAnchors.push(element as HTMLAnchorElement)
+        }
+
+        return element
+      })
+
+    Object.defineProperty(URL, "createObjectURL", {
+      configurable: true,
+      value: createObjectURL,
+    })
+    Object.defineProperty(URL, "revokeObjectURL", {
+      configurable: true,
+      value: revokeObjectURL,
+    })
+
+    return {
+      anchorClick,
+      createObjectURL,
+      createdAnchors,
+      exportedBlobs,
+      restore: () => {
+        anchorClick.mockRestore()
+        createElement.mockRestore()
+        Object.defineProperty(URL, "createObjectURL", {
+          configurable: true,
+          value: originalCreateObjectUrl,
+        })
+        Object.defineProperty(URL, "revokeObjectURL", {
+          configurable: true,
+          value: originalRevokeObjectUrl,
+        })
+      },
+      revokeObjectURL,
+    }
   }
 
   beforeEach(() => {
@@ -1750,21 +1872,31 @@ describe("TaxonomyPage", () => {
     assertValidTaxonomyTree(canonicalSnapshot.nodes)
   })
 
-  it("exposes the planned canvas toolbar without owning shell navigation", async () => {
+  it("exposes the taxonomy workspace toolbar without owning shell navigation", async () => {
     await renderLoadedTaxonomyPage()
 
     const toolbar = getTaxonomyCanvasToolbar()
     const toolbarFrame = toolbar.parentElement
     const reactFlowCanvas = screen.getByTestId("react-flow")
     const reactFlowProvider = screen.getByTestId("react-flow-provider")
-    const { fitViewButton, zoomInButton, zoomOutButton } =
-      getTaxonomyCanvasToolbarButtons(toolbar)
+    const {
+      exportJsonButton,
+      fitViewButton,
+      importJsonButton,
+      zoomInButton,
+      zoomOutButton,
+    } = getTaxonomyCanvasToolbarButtons(toolbar)
 
     expect(zoomInButton).toBeVisible()
     expect(zoomOutButton).toBeVisible()
     expect(fitViewButton).toBeVisible()
+    expect(exportJsonButton).toBeVisible()
+    expect(importJsonButton).toBeVisible()
     expect(zoomInButton.querySelector("svg")).toHaveClass("lucide-plus")
     expect(zoomOutButton.querySelector("svg")).toHaveClass("lucide-minus")
+    expect(fitViewButton.querySelector("svg")).toHaveClass("lucide-maximize-2")
+    expect(exportJsonButton.querySelector("svg")).toHaveClass("lucide-download")
+    expect(importJsonButton.querySelector("svg")).toHaveClass("lucide-upload")
     expect(toolbar).toHaveClass("w-taxonomy-toolbar-width")
     expect(toolbarFrame).toHaveClass("bottom-floating-control-offset")
     expect(toolbarFrame).toHaveClass(
@@ -1773,6 +1905,10 @@ describe("TaxonomyPage", () => {
     expect(toolbarFrame).not.toHaveClass("bottom-20")
     expect(reactFlowCanvas).not.toContainElement(toolbar)
     expect(reactFlowProvider).toContainElement(toolbar)
+    expect(screen.getByLabelText("Import taxonomy JSON file")).toHaveAttribute(
+      "accept",
+      "application/json,.json"
+    )
 
     expect(queryPrimaryNavigation()).not.toBeInTheDocument()
   })
@@ -1801,5 +1937,183 @@ describe("TaxonomyPage", () => {
       maxZoom: 1,
       padding: 0.45,
     })
+  })
+
+  it("TAX-FEAT-05-QS-REL-01 exports and reimports canonical JSON with a valid visible hierarchy", async () => {
+    const storage = createResolvedTaxonomyStorage()
+    const download = mockTaxonomyJsonDownload()
+
+    try {
+      render(<TaxonomyPage storage={storage} />)
+      await screen.findByText("IAM")
+
+      fireEvent.click(
+        screen.getByRole("button", { name: "Export taxonomy JSON" })
+      )
+
+      expect(download.anchorClick).toHaveBeenCalledTimes(1)
+      expect(download.createObjectURL).toHaveBeenCalledTimes(1)
+      expect(download.revokeObjectURL).toHaveBeenCalledWith(
+        "blob:taxonomy-json"
+      )
+      expect(download.createdAnchors[0]).toMatchObject({
+        download: expect.stringMatching(/^iam-atlas-taxonomy-.+\.json$/),
+        href: "blob:taxonomy-json",
+      })
+      expect(storage.saveSnapshot).not.toHaveBeenCalled()
+
+      const exportedBlob = download.exportedBlobs[0]
+
+      if (!exportedBlob) {
+        throw new Error("Expected taxonomy JSON export to create a blob.")
+      }
+
+      const exportedJsonText = await exportedBlob.text()
+      const exportedJson = JSON.parse(exportedJsonText)
+      const exportedNodes = exportedJson.taxonomy.nodes as TaxonomyNode[]
+
+      expect(exportedJson).toMatchObject({
+        format: "iam-atlas-canonical-taxonomy",
+        formatVersion: 1,
+        taxonomy: {
+          rootNodeId: "n-iam",
+          schemaVersion: 1,
+        },
+      })
+      expect(JSON.stringify(exportedJson)).not.toContain("nodesFingerprint")
+      assertValidTaxonomyTree(exportedNodes)
+      expect(await screen.findByText("Exported taxonomy JSON.")).toBeVisible()
+
+      reactFlowActions.fitView.mockClear()
+      await chooseTaxonomyJsonFile(exportedJsonText)
+
+      expect(await screen.findByText("Imported taxonomy JSON.")).toBeVisible()
+      await expectWholeTaxonomyFitViewCall()
+      expect(storage.saveSnapshot).toHaveBeenCalledTimes(1)
+
+      const savedSnapshot = vi.mocked(storage.saveSnapshot).mock.calls[0]?.[0]
+
+      if (!savedSnapshot) {
+        throw new Error("Expected taxonomy JSON import to save a snapshot.")
+      }
+
+      expect(savedSnapshot.nodes).toEqual(exportedNodes)
+      assertValidTaxonomyTree(savedSnapshot.nodes)
+      expect(screen.getByText("IAM")).toBeVisible()
+      expect(
+        screen.getByRole("button", {
+          name: "Select Identity and Access Management",
+        })
+      ).toBeVisible()
+    } finally {
+      download.restore()
+    }
+  })
+
+  it("shows failure feedback when the active taxonomy cannot be exported", async () => {
+    const storage = createResolvedTaxonomyStorage({
+      snapshot: prepareTaxonomySnapshotForSave({
+        ...canonicalSnapshot,
+        nodes: canonicalSnapshot.nodes.filter((node) => node.parentId !== null),
+      }),
+      status: "loaded-current",
+    })
+    const download = mockTaxonomyJsonDownload()
+
+    try {
+      render(<TaxonomyPage storage={storage} />)
+      await screen.findByRole("toolbar", {
+        name: "Taxonomy workspace controls",
+      })
+
+      fireEvent.click(
+        screen.getByRole("button", { name: "Export taxonomy JSON" })
+      )
+
+      expect(
+        await screen.findByText("Taxonomy JSON export could not be completed.")
+      ).toBeVisible()
+      expect(download.anchorClick).not.toHaveBeenCalled()
+      expect(download.createObjectURL).not.toHaveBeenCalled()
+      expect(download.exportedBlobs).toHaveLength(0)
+      expect(storage.saveSnapshot).not.toHaveBeenCalled()
+    } finally {
+      download.restore()
+    }
+  })
+
+  it("imports valid canonical taxonomy JSON and refreshes the workspace state", async () => {
+    const storage = createResolvedTaxonomyStorage()
+
+    render(<TaxonomyPage storage={storage} />)
+    await screen.findByText("IAM")
+
+    reactFlowActions.fitView.mockClear()
+    await chooseTaxonomyJsonFile(createImportedTaxonomyJson())
+
+    expect(await screen.findByText("Imported IAM")).toBeVisible()
+    await expectWholeTaxonomyFitViewCall()
+    expect(screen.queryByText("IAM")).not.toBeInTheDocument()
+    expect(storage.saveSnapshot).toHaveBeenCalledTimes(1)
+    expect(vi.mocked(storage.saveSnapshot).mock.calls[0]?.[0]).toMatchObject({
+      baseCanonicalFingerprint: canonicalSnapshot.baseCanonicalFingerprint,
+      baseCanonicalRevision: canonicalSnapshot.baseCanonicalRevision,
+      nodes: expect.arrayContaining([
+        expect.objectContaining({
+          fullLabel: "Imported Identity and Access Management",
+          id: "n-iam",
+          shortLabel: "Imported IAM",
+        }),
+      ]),
+      updatedAt: "2026-05-25T00:00:00.000Z",
+    })
+    expect(
+      screen.getByRole("button", {
+        name: "Select Imported Identity and Access Management",
+      })
+    ).toBeVisible()
+    expect(await screen.findByText("Imported taxonomy JSON.")).toBeVisible()
+  })
+
+  it("TAX-FEAT-05-QS-REL-02 preserves the active taxonomy after a failed import", async () => {
+    const storage = createResolvedTaxonomyStorage()
+
+    render(<TaxonomyPage storage={storage} />)
+    await screen.findByText("IAM")
+
+    reactFlowActions.fitView.mockClear()
+    await chooseTaxonomyJsonFile(JSON.stringify(canonicalSnapshot))
+
+    expect(
+      await screen.findByText(
+        "Taxonomy JSON import could not be completed. Choose a supported IAM Atlas taxonomy JSON file."
+      )
+    ).toBeVisible()
+    expect(screen.getByText("IAM")).toBeVisible()
+    expect(screen.queryByText("Imported IAM")).not.toBeInTheDocument()
+    expect(storage.saveSnapshot).not.toHaveBeenCalled()
+    expect(reactFlowActions.fitView).not.toHaveBeenCalled()
+  })
+
+  it("preserves the active taxonomy when imported JSON cannot be saved", async () => {
+    const storage = createResolvedTaxonomyStorage()
+
+    vi.mocked(storage.saveSnapshot).mockRejectedValueOnce(
+      new Error("IndexedDB write failed.")
+    )
+
+    render(<TaxonomyPage storage={storage} />)
+    await screen.findByText("IAM")
+
+    reactFlowActions.fitView.mockClear()
+    await chooseTaxonomyJsonFile(createImportedTaxonomyJson())
+
+    expect(
+      await screen.findByText("Taxonomy JSON import could not be saved.")
+    ).toBeVisible()
+    expect(screen.getByText("IAM")).toBeVisible()
+    expect(screen.queryByText("Imported IAM")).not.toBeInTheDocument()
+    expect(storage.saveSnapshot).toHaveBeenCalledTimes(1)
+    expect(reactFlowActions.fitView).not.toHaveBeenCalled()
   })
 })

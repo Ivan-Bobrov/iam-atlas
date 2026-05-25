@@ -7,42 +7,42 @@ IndexedDB storage details as the exchange format.
 
 ## Scope
 
-- [ ] The system shall allow the user to export the active local taxonomy as a JSON file.
-- [ ] The exported file shall use the canonical taxonomy JSON bundle fields and taxonomy node JSON schema defined in
+- [x] The system shall allow the user to export the active local taxonomy as a JSON file.
+- [x] The exported file shall use the canonical taxonomy JSON bundle fields and taxonomy node JSON schema defined in
   [`taxonomy-node-schema.md`](taxonomy-node-schema.md).
-- [ ] The exported file shall contain the current active flat taxonomy node records and the metadata required to review
+- [x] The exported file shall contain the current active flat taxonomy node records and the metadata required to review
   or promote the data as canonical taxonomy JSON.
-- [ ] The system shall allow the user to import a supported canonical taxonomy JSON bundle.
-- [ ] When a valid JSON bundle is imported, the system shall replace the active local IndexedDB snapshot with the
+- [x] The system shall allow the user to import a supported canonical taxonomy JSON bundle.
+- [x] When a valid JSON bundle is imported, the system shall replace the active local IndexedDB snapshot with the
   imported taxonomy.
-- [ ] After a valid import, the system shall refresh the taxonomy workspace so the visible hierarchy, search behavior,
-  sidebars, and graph view are derived from the imported taxonomy.
-- [ ] The system shall confirm successful export and import through visible system feedback.
-- [ ] If export or import fails, the system shall inform the user that the operation was not completed.
+- [x] After a valid import, the system shall refresh the taxonomy workspace so the visible hierarchy, search behavior,
+  sidebars, and graph view are derived from the imported taxonomy, and the graph view is fit and centered.
+- [x] The system shall confirm successful export and import through visible system feedback.
+- [x] If export or import fails, the system shall inform the user that the operation was not completed.
 
 ## Constraints
 
-- [ ] Import and export shall support JSON only.
-- [ ] Exported files shall use the canonical taxonomy JSON bundle format, not the raw IndexedDB `TaxonomySnapshot`
+- [x] Import and export shall support JSON only.
+- [x] Exported files shall use the canonical taxonomy JSON bundle format, not the raw IndexedDB `TaxonomySnapshot`
   storage shape.
-- [ ] Exported files shall not include IndexedDB-only fields such as `id: "active-local-taxonomy"`,
+- [x] Exported files shall not include IndexedDB-only fields such as `id: "active-local-taxonomy"`,
   `baseCanonicalFingerprint`, `baseCanonicalRevision`, or `nodesFingerprint`.
-- [ ] Imported files shall be accepted only when they use the supported canonical taxonomy JSON bundle format.
-- [ ] Import shall validate `format`, `formatVersion`, `taxonomy.schemaVersion`, required taxonomy metadata, and all
+- [x] Imported files shall be accepted only when they use the supported canonical taxonomy JSON bundle format.
+- [x] Import shall validate `format`, `formatVersion`, `taxonomy.schemaVersion`, required taxonomy metadata, and all
   node records before replacing the active local snapshot.
-- [ ] Import shall validate that the imported taxonomy contains exactly one root node, that `taxonomy.rootNodeId`
+- [x] Import shall validate that the imported taxonomy contains exactly one root node, that `taxonomy.rootNodeId`
   identifies that root node, that every non-root node references an existing parent, that no parent-child cycles exist,
   and that node identifiers and required labels are unique.
-- [ ] Import shall be a full active-snapshot replacement.
+- [x] Import shall be a full active-snapshot replacement.
   The system shall not merge imported nodes into the current taxonomy or partially import a subset of nodes.
-- [ ] If import validation or persistence fails, the system shall preserve the existing active local snapshot.
-- [ ] Import and export shall not include derived UI state or derived structures such as expanded nodes, selected nodes,
+- [x] If import validation or persistence fails, the system shall preserve the existing active local snapshot.
+- [x] Import and export shall not include derived UI state or derived structures such as expanded nodes, selected nodes,
   search queries, search results, breadcrumb view models, visible tree indexes, graph layout positions, or React Flow
   view models.
-- [ ] Importing or exporting through the application shall not modify the bundled canonical taxonomy JSON file in the
+- [x] Importing or exporting through the application shall not modify the bundled canonical taxonomy JSON file in the
   source tree.
   Promotion of an exported JSON file into bundled canonical data remains a maintainer review decision.
-- [ ] Raw IndexedDB backup and restore, CSV export, merge import, partial-node import, and remote synchronization are
+- [x] Raw IndexedDB backup and restore, CSV export, merge import, partial-node import, and remote synchronization are
   outside the scope of this feature.
 
 ## Quality Alignment
@@ -74,7 +74,8 @@ without losing the previously stored local state.
 - **System response:** The system writes a supported canonical taxonomy JSON bundle, validates that same bundle on
   import, replaces the active local snapshot, and derives the workspace view from the imported taxonomy.
 - **Response measure:** After import, the active taxonomy contains the same node records and valid hierarchy that were
-  exported, and the workspace displays that hierarchy without orphan nodes, cycles, or duplicated node identifiers.
+  exported, the workspace displays that hierarchy without orphan nodes, cycles, or duplicated node identifiers, and the
+  graph view is fit and centered.
 
 ##### TAX-FEAT-05-QS-REL-02: Existing Snapshot Preserved after Failed Import
 

@@ -2,7 +2,9 @@ import {
   useCallback,
   useEffect,
   useMemo,
+  useRef,
   useState,
+  type ChangeEvent,
   type CSSProperties,
   type ReactNode,
 } from "react"
@@ -14,6 +16,13 @@ import { TaxonomyNodeDetailsSidebar } from "@/features/taxonomy/components/Taxon
 import { TaxonomyNodeFormSidebar } from "@/features/taxonomy/components/TaxonomyNodeFormSidebar"
 import { TaxonomySearchControl } from "@/features/taxonomy/components/TaxonomySearchControl"
 import { taxonomyFitViewOptions } from "@/features/taxonomy/components/taxonomy-canvas-viewport"
+import {
+  createCanonicalTaxonomyBundleFromSnapshot,
+  createTaxonomyJsonExportFilename,
+  createTaxonomySnapshotFromImportedBundle,
+  parseCanonicalTaxonomyBundleJson,
+  stringifyCanonicalTaxonomyBundle,
+} from "@/features/taxonomy/data/taxonomy-json-exchange"
 import {
   deriveExpandableTaxonomyNodeIds,
   deriveTaxonomyGraph,
@@ -40,6 +49,7 @@ import { indexedDbTaxonomyStorage } from "@/features/taxonomy/storage/indexeddb-
 import { showOutdatedCanonicalSnapshotAlertOnce } from "@/features/taxonomy/storage/outdated-canonical-snapshot-alert"
 import type {
   TaxonomyLoadSnapshotResult,
+  TaxonomySnapshot,
   TaxonomyStorage,
 } from "@/features/taxonomy/storage/taxonomy-storage"
 import { cn } from "@/lib/utils"
@@ -153,11 +163,54 @@ function TaxonomyFocusedNodeViewport({
   return null
 }
 
+function TaxonomyImportedSnapshotViewportFit({
+  requestId,
+}: {
+  requestId: number
+}) {
+  const { fitView, viewportInitialized } = useReactFlow()
+  const handledRequestIdRef = useRef(0)
+
+  useEffect(() => {
+    if (
+      requestId === 0 ||
+      requestId === handledRequestIdRef.current ||
+      !viewportInitialized
+    ) {
+      return
+    }
+
+    handledRequestIdRef.current = requestId
+    void fitView(taxonomyFitViewOptions)
+  }, [fitView, requestId, viewportInitialized])
+
+  return null
+}
+
 function createTaxonomyNodeDeleteConfirmationMessage(node: TaxonomyNode) {
   return (
     `Delete ${node.fullLabel}?\n\n` +
     "This will also delete all descendant nodes. This action cannot be undone."
   )
+}
+
+function startTaxonomyJsonDownload({
+  filename,
+  json,
+}: {
+  filename: string
+  json: string
+}) {
+  const blob = new Blob([json], { type: "application/json" })
+  const objectUrl = URL.createObjectURL(blob)
+  const anchor = document.createElement("a")
+
+  anchor.href = objectUrl
+  anchor.download = filename
+  document.body.append(anchor)
+  anchor.click()
+  anchor.remove()
+  URL.revokeObjectURL(objectUrl)
 }
 
 export function TaxonomyPage({
@@ -189,7 +242,11 @@ export function TaxonomyPage({
     null | string
   >(null)
   const [isDeletingNode, setIsDeletingNode] = useState(false)
+  const [isImportingTaxonomyJson, setIsImportingTaxonomyJson] = useState(false)
+  const [importedTaxonomyFitRequestId, setImportedTaxonomyFitRequestId] =
+    useState(0)
   const [workflowStatus, setWorkflowStatus] = useState<null | string>(null)
+  const taxonomyJsonFileInputRef = useRef<HTMLInputElement>(null)
   useEffect(() => {
     let isCurrentLoad = true
 
@@ -711,6 +768,95 @@ export function TaxonomyPage({
     },
     [loadState, storage]
   )
+  const handleExportTaxonomyJson = useCallback(() => {
+    if (loadState.status !== "loaded") {
+      return
+    }
+
+    try {
+      const bundle = createCanonicalTaxonomyBundleFromSnapshot(
+        loadState.result.snapshot
+      )
+
+      startTaxonomyJsonDownload({
+        filename: createTaxonomyJsonExportFilename(),
+        json: stringifyCanonicalTaxonomyBundle(bundle),
+      })
+      setWorkflowStatus("Exported taxonomy JSON.")
+    } catch {
+      setWorkflowStatus("Taxonomy JSON export could not be completed.")
+    }
+  }, [loadState])
+  const handleStartTaxonomyJsonImport = useCallback(() => {
+    taxonomyJsonFileInputRef.current?.click()
+  }, [])
+  const handleImportTaxonomyJsonFile = useCallback(
+    async (event: ChangeEvent<HTMLInputElement>) => {
+      const file = event.currentTarget.files?.[0]
+
+      event.currentTarget.value = ""
+
+      if (!file || loadState.status !== "loaded") {
+        return
+      }
+
+      setIsImportingTaxonomyJson(true)
+
+      try {
+        const importResult = parseCanonicalTaxonomyBundleJson(await file.text())
+
+        if (importResult.status === "invalid") {
+          setWorkflowStatus(
+            "Taxonomy JSON import could not be completed. Choose a supported IAM Atlas taxonomy JSON file."
+          )
+
+          return
+        }
+
+        const importedSnapshot = createTaxonomySnapshotFromImportedBundle({
+          bundle: importResult.bundle,
+          currentSnapshot: loadState.result.snapshot,
+        })
+        let savedSnapshot: TaxonomySnapshot
+
+        try {
+          savedSnapshot = await storage.saveSnapshot(importedSnapshot)
+        } catch {
+          setWorkflowStatus("Taxonomy JSON import could not be saved.")
+
+          return
+        }
+
+        setLoadState({
+          result: {
+            snapshot: savedSnapshot,
+            status: "loaded-current",
+          },
+          status: "loaded",
+        })
+        setExpandedNodeIds(deriveExpandableTaxonomyNodeIds(savedSnapshot.nodes))
+        setSelectedNodeId(null)
+        setSidebarState(null)
+        setFocusedNodeId(null)
+        setIsSearchOpen(false)
+        setSearchQuery("")
+        setExpandedSearchResultNodeId(null)
+        setCreateNodeSubmitError(null)
+        setUpdateNodeSubmitError(null)
+        setImportedTaxonomyFitRequestId(
+          (currentRequestId) => currentRequestId + 1
+        )
+        setWorkflowStatus("Imported taxonomy JSON.")
+      } catch {
+        setWorkflowStatus(
+          "Taxonomy JSON import could not be completed. Choose a supported IAM Atlas taxonomy JSON file."
+        )
+      } finally {
+        setIsImportingTaxonomyJson(false)
+      }
+    },
+    [loadState, storage]
+  )
 
   useEffect(() => {
     onDetailsSidebarOpenChange?.(isTaxonomySidebarOpen)
@@ -767,7 +913,20 @@ export function TaxonomyPage({
         <div className="relative min-w-0 flex-1">
           <TaxonomyCanvas graph={taxonomyGraph} />
           <div className="absolute bottom-floating-control-offset left-[var(--taxonomy-floating-inline-offset)] z-10">
-            <TaxonomyCanvasToolbar />
+            <TaxonomyCanvasToolbar
+              isImportExportDisabled={isImportingTaxonomyJson}
+              onExportTaxonomyJson={handleExportTaxonomyJson}
+              onImportTaxonomyJson={handleStartTaxonomyJsonImport}
+            />
+            <input
+              ref={taxonomyJsonFileInputRef}
+              accept="application/json,.json"
+              aria-label="Import taxonomy JSON file"
+              className="sr-only"
+              onChange={handleImportTaxonomyJsonFile}
+              tabIndex={-1}
+              type="file"
+            />
           </div>
           <div
             className={cn(
@@ -857,6 +1016,9 @@ export function TaxonomyPage({
         <TaxonomyFocusedNodeViewport
           nodeId={focusedNodeId}
           onFocusComplete={handleFocusedNodeViewportComplete}
+        />
+        <TaxonomyImportedSnapshotViewportFit
+          requestId={importedTaxonomyFitRequestId}
         />
       </ReactFlowProvider>
     </section>

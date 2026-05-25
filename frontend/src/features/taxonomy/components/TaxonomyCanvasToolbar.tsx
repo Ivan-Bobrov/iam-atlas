@@ -1,5 +1,12 @@
 import { useCallback, type ComponentType } from "react"
-import { Maximize2, Minus, Plus, type LucideProps } from "lucide-react"
+import {
+  Download,
+  Maximize2,
+  Minus,
+  Plus,
+  Upload,
+  type LucideProps,
+} from "lucide-react"
 import { useReactFlow } from "@xyflow/react"
 
 import { cn } from "@/lib/utils"
@@ -51,10 +58,16 @@ function ToolbarButton({ Icon, disabled, label, onClick }: ToolbarButtonProps) {
 
 type TaxonomyCanvasToolbarProps = {
   className?: string
+  isImportExportDisabled?: boolean
+  onExportTaxonomyJson: () => void
+  onImportTaxonomyJson: () => void
 }
 
 export function TaxonomyCanvasToolbar({
   className,
+  isImportExportDisabled = false,
+  onExportTaxonomyJson,
+  onImportTaxonomyJson,
 }: TaxonomyCanvasToolbarProps) {
   const { fitView, getZoom, viewportInitialized, zoomTo } = useReactFlow()
   const controlsDisabled = !viewportInitialized
@@ -87,7 +100,7 @@ export function TaxonomyCanvasToolbar({
 
   return (
     <div
-      aria-label="Taxonomy canvas controls"
+      aria-label="Taxonomy workspace controls"
       className={cn(
         "flex h-taxonomy-control w-taxonomy-toolbar-width items-center justify-center gap-2 rounded-lg bg-background px-2 py-3 text-foreground shadow-floating-control",
         className
@@ -111,6 +124,18 @@ export function TaxonomyCanvasToolbar({
         disabled={controlsDisabled}
         label="Fit taxonomy view"
         onClick={handleFitView}
+      />
+      <ToolbarButton
+        Icon={Download}
+        disabled={isImportExportDisabled}
+        label="Export taxonomy JSON"
+        onClick={onExportTaxonomyJson}
+      />
+      <ToolbarButton
+        Icon={Upload}
+        disabled={isImportExportDisabled}
+        label="Import taxonomy JSON"
+        onClick={onImportTaxonomyJson}
       />
     </div>
   )

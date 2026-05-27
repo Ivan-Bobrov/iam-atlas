@@ -41,4 +41,4 @@ Each detailed finding should include:
 ## Suggested Next Steps
 
 Provide a practical ordered plan.
-Prioritize findings that affect the [quality goals](../../../../product/system/quality-goals.md) before polish.
+Prioritize findings that affect the [quality goals](../../../../docs/product/system/quality-goals.md) before polish.

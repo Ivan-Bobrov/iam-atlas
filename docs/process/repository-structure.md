@@ -85,7 +85,7 @@ docs/
 - `docs/process/ai/`
     - Contains AI-assistance material that is useful across documentation, design, and implementation work.
 - `docs/process/ai/prompts/`
-    - Contains reusable prompts for project-specific audit and review tasks.
+    - Contains reusable prompts that are not packaged as repository-owned skills.
 - `docs/product/`
     - Contains knowledge about IAM Atlas as a product and research artifact.
     - Stays broad because system behavior and user goals both serve the product and research purpose.

@@ -1,12 +1,10 @@
 # Documentation-Implementation Synchronization Audit
 
 > [!NOTE]
-> Use this prompt to audit current synchronization between the IAM Atlas repository documentation and implementation.
+> Use this prompt to audit current synchronization between repository documentation and implementation.
 
-## Context
+## Audit Premise
 
-I am developing IAM Atlas, a research-oriented web application for managing and exploring a hierarchical Identity and
-Access Management taxonomy.
 The repository documentation and implementation should describe and realize the same project structure, behavior,
 commands, constraints, and quality expectations.
 
@@ -16,7 +14,7 @@ Act as an expert documentation-implementation synchronization reviewer.
 
 ## Task Description
 
-Audit whether the IAM Atlas documentation and implementation are synchronized.
+Audit whether the repository documentation and implementation are synchronized.
 Start by discovering the repository structure.
 Inspect relevant
 
@@ -34,9 +32,6 @@ Do not perform a full documentation quality audit.
 Do not perform a full implementation quality audit.
 Judge documentation or code quality only when it creates or reveals a synchronization problem.
 
-Do not modify files unless explicitly asked.
-This task is an audit and improvement proposal.
-
 ### Audit Goals
 
 Evaluate whether documentation and implementation are aligned regarding:
@@ -53,7 +48,3 @@ Evaluate whether documentation and implementation are aligned regarding:
 
 Be evidence-based.
 Refer to concrete documentation files, source files, tests, configuration files, and line numbers where possible.
-
-## Report Format
-
-See [`report-format.md`](report-format.md).

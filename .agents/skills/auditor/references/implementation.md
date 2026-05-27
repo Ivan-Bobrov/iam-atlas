@@ -1,15 +1,13 @@
 # Implementation Audit
 
 > [!NOTE]
-> Use this prompt to audit the current IAM Atlas implementation.
+> Use this prompt to audit the current implementation.
 
-## Context
+## Audit Premise
 
-I am developing IAM Atlas, a research-oriented web application for managing and exploring a hierarchical Identity and
-Access Management taxonomy.
-The implementation must align with the [quality goals](../../../../product/system/quality-goals.md).
+The implementation must align with the [quality goals](../../../../docs/product/system/quality-goals.md).
 
-IAM Atlas is currently organized as a local-first frontend application.
+The project is currently organized as a local-first frontend application.
 Do not assume the presence of a backend, database server, Docker setup, or external service unless the repository shows
 one.
 
@@ -19,7 +17,7 @@ Act as an expert software architect, senior frontend engineer, test engineer, an
 
 ## Task Description
 
-Audit the current IAM Atlas implementation.
+Audit the current implementation.
 Start by discovering the repository structure.
 Do not assume paths are stable.
 
@@ -46,9 +44,6 @@ Exclude
 - build outputs,
 - lockfile internals, and
 - irrelevant third-party files.
-
-Do not rewrite the application unless explicitly asked.
-This task is an audit and improvement proposal.
 
 ### Audit Goals
 
@@ -198,7 +193,7 @@ Check for issues that could lead to wrong future changes:
 
 ### Required Verification Steps
 
-Before writing the final report, run available project checks when the repository supports them.
+Run available project checks when the repository supports them.
 Use package scripts and project setup to determine appropriate commands.
 If dependencies are already installed, avoid unnecessary reinstalling.
 
@@ -206,7 +201,3 @@ If a dedicated test script is unavailable, say so explicitly and do not invent o
 If a command fails, report the relevant output summary and explain whether it appears to indicate a real issue, missing
 setup, or environment limitation.
 Do not hide failing checks.
-
-## Report Format
-
-See [`report-format.md`](report-format.md).

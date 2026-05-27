@@ -1,0 +1,4 @@
+interface:
+  display_name: "Auditor"
+  short_description: "Run bundled audit workflows"
+  default_prompt: "Use $auditor to run a code-docs synchronization audit."

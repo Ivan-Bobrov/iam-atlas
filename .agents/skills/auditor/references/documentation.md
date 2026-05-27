@@ -1,14 +1,7 @@
 # Documentation Audit
 
 > [!NOTE]
-> Use this prompt to audit the IAM Atlas repository documentation.
-
-## Context
-
-I am developing IAM Atlas, a research-oriented web application for managing and exploring a hierarchical Identity and
-Access Management taxonomy.
-The documentation should help human contributors and AI coding agents understand, maintain, evaluate, and extend the
-project reliably.
+> Use this prompt to audit the repository documentation.
 
 ## Role Definition
 
@@ -16,7 +9,7 @@ Act as an expert technical writer, software documentation auditor, and AI-agent-
 
 ## Task Description
 
-Audit the documentation in the IAM Atlas repository.
+Audit the repository documentation.
 Start by discovering the current repository structure.
 Do not assume that all documentation is stored in one folder.
 
@@ -43,9 +36,6 @@ Do not audit
 - test coverage,
 - Figma design quality, or
 - synchronization with code or Figma.
-
-Do not modify files unless explicitly asked.
-This task is an audit and improvement proposal.
 
 ### Audit Goals
 
@@ -98,7 +88,7 @@ Check the documentation system's:
 
 #### 3. Coverage and Gaps
 
-Evaluate whether the documentation answers the most important questions for IAM Atlas.
+Evaluate whether the documentation answers the most important questions for the project.
 Check whether it sufficiently explains
 
 - project purpose,
@@ -140,7 +130,3 @@ Evaluate readability and style factors such as:
 - table readability,
 - precision, and
 - avoidance of unnecessary repetition.
-
-## Report Format
-
-See [`report-format.md`](report-format.md).

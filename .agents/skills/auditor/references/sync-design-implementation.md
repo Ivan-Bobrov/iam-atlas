@@ -1,12 +1,10 @@
 # Design-Implementation Synchronization Audit
 
 > [!NOTE]
-> Use this prompt to audit current synchronization between the IAM Atlas Figma design and implementation.
+> Use this prompt to audit current synchronization between the Figma design and implementation.
 
-## Context
+## Audit Premise
 
-I am developing IAM Atlas, a research-oriented web application for managing and exploring a hierarchical Identity and
-Access Management taxonomy.
 The Figma design and implementation should represent the same UI structure, interaction model, visual system, and
 user-facing behavior.
 
@@ -22,12 +20,12 @@ Act as an expert design-implementation synchronization reviewer.
 
 ## Task Description
 
-Audit whether the IAM Atlas Figma design and implementation are synchronized.
+Audit whether the Figma design and implementation are synchronized.
 
 Inputs:
 
-1. Design system file: [figma-design-system-link]
-2. Mockups file: [figma-mockups-link]
+1. Design system file.
+2. Mockups file.
 3. Relevant implementation files, tests, assets, styles, and configuration.
 
 Focus only on synchronization between Figma and implementation.
@@ -37,9 +35,6 @@ Judge design or implementation quality only when it creates or reveals a synchro
 
 You may consult repository documentation only to locate commands or understand intended design-to-code boundaries.
 Do not audit documentation quality or documentation synchronization.
-
-Do not modify files unless explicitly asked.
-This task is an audit and improvement proposal.
 
 ### Audit Goals
 
@@ -56,7 +51,3 @@ Evaluate whether Figma and implementation are aligned regarding:
 
 Be evidence-based.
 Refer to concrete Figma frames or components and implementation files or line numbers where possible.
-
-## Report Format
-
-See [`report-format.md`](report-format.md).

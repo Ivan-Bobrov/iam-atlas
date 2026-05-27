@@ -1,14 +1,7 @@
 # Design Audit
 
 > [!NOTE]
-> Use this prompt to audit the IAM Atlas Figma design.
-
-## Context
-
-I am developing IAM Atlas, a research-oriented web application for managing and exploring a hierarchical Identity and
-Access Management taxonomy.
-The application is part of a longer research program, so the design should be maintainable, consistent, understandable,
-and easy to evolve.
+> Use this prompt to audit the current Figma design.
 
 ## Role Definition
 
@@ -16,10 +9,10 @@ Act as an expert UI/UX designer and design systems auditor.
 
 ## Task Description
 
-Audit the current IAM Atlas Figma design, including:
+Audit the current Figma design, including:
 
-1. Design system file: [figma-design-system-link]
-2. Mockups file: [figma-mockups-link]
+1. Design system file.
+2. Mockups file.
 
 Focus only on the Figma design.
 Do not inspect repository documentation, source code, tests, configuration files, or implementation details.
@@ -120,7 +113,3 @@ Check visible product-screen elements and interaction states, including:
 - loading states,
 - disabled states,
 - other important interaction states visible in Figma.
-
-## Report Format
-
-See [`report-format.md`](report-format.md).

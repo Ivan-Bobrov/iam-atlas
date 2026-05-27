@@ -32,6 +32,22 @@ and installed third-party skill guidance.
 
 - Multiple skills may be used together when a task spans their scopes.
 
+### Subagents
+
+- Use subagents for bounded parallel work or manager/worker handoffs when the task justifies orchestration.
+- Check the current OpenAI Codex subagents docs before relying on detailed limits or configuration behavior.
+- Nested spawning depends on `agents.max_depth`.
+  The root session is depth `0`, direct children are depth `1`, and grandchildren are depth `2`.
+- `agents.max_threads` caps concurrently open agent threads.
+  Keep fan-out intentional, and choose a value that matches the expected orchestration shape.
+- Use maximum available reasoning effort for subagents by default unless the user explicitly asks for a faster or
+  cheaper run.
+  Prefer inherited settings when the parent session is already configured that way.
+- If a child agent cannot spawn expected workers, ask the user to update `~/.codex/config.toml`, restart the Codex
+  app, and retry a small nested test.
+- For manager/worker flows, let managers define worker scope, prompts, and expected outputs.
+  Keep final synthesis owned by the parent agent.
+
 ### Markdown Formatting
 
 - Each sentence must start on a new line.

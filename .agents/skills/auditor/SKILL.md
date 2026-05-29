@@ -33,8 +33,6 @@ Resolve the user's request to one or more audit references:
   synchronization audit and load `references/sync-design-documentation.md`.
 - `all audits`, `run all audits`: load all six audit references listed above.
 
-Use "Run" phrasing in examples and user-facing skill text.
-
 ## Workflow
 
 1. Resolve the audit mode from the user's wording.
@@ -42,10 +40,15 @@ Use "Run" phrasing in examples and user-facing skill text.
 3. Follow the selected references exactly, including scope boundaries and exclusions.
 4. Resolve required inputs before evidence gathering, especially Figma links for design-dependent audits.
 5. Discover the current repository structure before relying on paths.
-6. Gather concrete evidence from relevant files, tests, configuration, documentation, or design artifacts.
-7. Run verification commands required by the selected audit reference when the repository supports them.
-8. Report command failures and explain whether they indicate a real issue, missing setup, or environment limitation.
-9. Produce the final report using `references/report-format.md`.
+6. Determine orchestration capability before evidence gathering.
+   Use the effective Codex configuration and current tooling state, not local hard-coded values.
+   Treat a direct audit manager as able to spawn worker subagents only when active `agents.max_depth` allows
+   grandchildren from the root session.
+   Treat `agents.max_threads` as the fan-out budget and prefer fewer, higher-signal workers.
+7. Gather or delegate concrete evidence from relevant files, tests, configuration, documentation, or design artifacts.
+8. Run verification commands required by the selected audit reference when the repository supports them.
+9. Report command failures and explain whether they indicate a real issue, missing setup, or environment limitation.
+10. Produce the final report using `references/report-format.md`.
 
 ## Subagents
 
@@ -71,15 +74,39 @@ flowchart TD
     Parent --> Report
 ```
 
-The manager-worker arrows represent explicit handoff loops.
-The parent auditor remains the only owner of final synthesis.
+### Role Boundaries
+
+- Parent auditor: selects audits, resolves inputs, checks orchestration capability, reconciles findings, and writes the
+  final report.
+- Audit managers: plan worker splits, coordinate workers, and adjudicate scoped results.
+  They do not perform primary artifact review when workers are assigned.
+- Evidence workers: inspect assigned artifacts, run scoped checks, and return evidence.
+  They do not make cross-scope decisions.
+
+### Capability Contract
+
+Tell every subagent its capability before asking it to plan or review.
+Include:
+
+- `can_spawn_subagents: yes/no`;
+- `nested_spawning_available: yes/no`;
+- relevant depth context when known;
+- available thread budget when known.
+
+When `can_spawn_subagents: yes`, the subagent may become a manager and spawn bounded read-only evidence workers when
+useful.
+When `can_spawn_subagents: no`, the subagent must not attempt nested spawning and should return a worker split if its
+scope is too broad.
+Evidence workers receive `can_spawn_subagents: no` by default.
+Only assign `can_spawn_subagents: yes` to a worker when intentionally giving it a manager-capable exploratory scope.
 
 ### Delegation Rules
 
 - Assign work by evidence ownership, not by audit-heading count.
 - Use audit areas to tag findings and organize the final report.
-- Let each audit manager choose the efficient split from the selected audit reference.
-- Prefer fewer, higher-signal workers when audit areas overlap.
+- Prefer fewer, higher-signal workers when audit areas overlap or thread budget is limited.
+- Managers may inspect small targeted evidence only to validate a worker claim, resolve a conflict, verify a blocker, or
+  decide whether follow-up is needed.
 - Keep subagents read-only unless the user explicitly asks for implementation changes.
 - Prevent direct worker-to-worker coordination; route handoffs through managers or the parent auditor.
 - Do not concatenate manager or worker outputs into final synthesis.
@@ -94,22 +121,27 @@ When parallel work is allowed, use checkpointed phases:
 
 1. Phase 0: resolve shared inputs, especially Figma links and blockers.
 2. Phase 1: spawn audit managers for implementation, documentation, and design.
-3. Checkpoint 1: review domain evidence, blockers, and gaps before starting synchronization work.
-4. Phase 2: spawn synchronization audit managers for docs-code, design-code, and design-docs.
-5. Checkpoint 2: reconcile contradictions, request targeted follow-up, deduplicate findings, and write the report.
+3. Managers spawn workers when `can_spawn_subagents: yes` or return worker plans for the parent when nested spawning is
+   unavailable.
+4. Checkpoint 1: review domain manager decisions, blockers, and gaps before starting synchronization work.
+5. Phase 2: spawn synchronization audit managers for docs-code, design-code, and design-docs.
+6. Repeat the worker-spawning or parent-spawned worker-plan pattern for synchronization managers.
+7. Checkpoint 2: reconcile manager decisions across audit scopes and write the report.
 
-Use nested managers when subagent depth supports them.
-If nested spawning is unavailable, keep the same contracts and let the parent auditor spawn requested evidence workers.
+Use manager-owned worker spawning when subagent depth supports it.
+If nested spawning is unavailable, managers return worker plans and the parent runs the workers.
+Return parent-run worker results to the manager for adjudication when possible.
+If the manager thread cannot continue, the parent adjudicates directly and records that fallback in final synthesis.
 If design inputs are unavailable, mark design-dependent managers as blocked instead of guessing from documentation.
 
 ### Individual Audits
 
-For one requested audit, the parent auditor loads the selected audit reference and chooses local or delegated execution.
-Use one audit manager when delegation is useful.
-
-The audit manager reads the selected reference, chooses an efficient worker split, coordinates evidence workers when
-nested spawning is available, and returns one normalized `AuditWorkerResult`.
-If nested spawning is unavailable, the manager returns a proposed worker split for parent-orchestrated spawning.
+For one requested audit, the parent auditor may run a small audit locally.
+For larger audits, use one audit manager when delegation is useful.
+The manager spawns workers when `can_spawn_subagents: yes`.
+When nested spawning is unavailable, the manager returns a worker plan for parent-run workers.
+Return parent-run worker results to the manager when possible.
+Otherwise, the parent adjudicates directly and records the fallback.
 
 The parent auditor may request targeted follow-up before synthesis.
 
@@ -120,19 +152,42 @@ Parent-to-manager prompts must include:
 - audit mode;
 - audit reference path;
 - resolved inputs and blockers;
-- whether nested spawning is available;
-- instruction to choose efficient decomposition from the audit reference;
+- capability fields from the capability contract;
+- manager role boundary and fallback behavior;
+- instruction to return only structured Markdown using `AuditManagerResult`.
+
+### Worker Prompt Contract
+
+Manager-to-worker and parent-to-worker prompts must include:
+
+- audit mode;
+- bounded evidence scope;
+- resolved inputs and blockers relevant to that scope;
+- capability fields from the capability contract;
+- worker role boundary;
 - instruction to return only structured Markdown using `AuditWorkerResult`.
+
+### AuditManagerResult
+
+Managers return structured Markdown with these headings:
+
+- `Job`: audit mode, manager role, status, delegated scope, and capability used.
+- `Worker Plan`: worker split, worker scopes, and any scopes not delegated.
+- `Worker Results`: concise summary of worker statuses, blockers, and coverage.
+- `Manager Decisions`: accepted findings, merged or rejected findings, conflicts, and follow-up.
+- `Findings`: normalized scoped findings with severity, effort, and confidence.
+- `Blockers`: unresolved blockers and affected audit scope.
+- `Handoff Notes`: cross-audit dependencies, uncertainty, and parent-level reconciliation needs.
 
 ### AuditWorkerResult
 
-Managers and evidence workers return structured Markdown with these headings:
+Evidence workers return structured Markdown with these headings:
 
-- `Job`: audit mode, worker role, status, and scope summary.
-- `Evidence`: inspected artifacts, relevance, file lines or Figma nodes, and verification outcomes.
-- `Findings`: area, severity, effort, confidence, evidence, impact, recommendation, and concrete action.
-- `Blockers`: missing inputs or inaccessible artifacts and the affected audit scope.
-- `Handoff Notes`: uncertainty, related findings, and suggested parent follow-up.
+- `Job`: audit mode, worker role, status, and bounded scope summary.
+- `Evidence`: inspected artifacts, relevance, lines or Figma nodes, and verification outcomes.
+- `Findings`: scoped findings with severity, effort, confidence, evidence, impact, and recommendation.
+- `Blockers`: missing inputs or inaccessible artifacts and affected audit scope.
+- `Handoff Notes`: uncertainty, related findings, and suggested manager or parent follow-up.
 
 Use `complete`, `partial`, or `blocked` for status.
 Use `critical`, `important`, or `nice-to-have` for severity.

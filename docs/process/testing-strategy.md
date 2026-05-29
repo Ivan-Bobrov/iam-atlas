@@ -16,16 +16,22 @@ Not every change requires all three layers.
 ## Test Locations and Naming
 
 Frontend unit and integration tests live under `frontend/src/` next to the source files they verify.
-Shared Vitest setup and reusable test helpers live under `frontend/src/test/`.
+Shared Vitest setup, DOM shims, mocks, query helpers, and assertion helpers live under
+`frontend/test-support/vitest/`.
+Feature-owned fixtures, builders, and test-only assertions live under the owning feature's `test-support/` directory.
 Browser UI tests live under `frontend/tests/browser-ui/` because they exercise the running application rather than a
 source-local module.
 
 Use `*.test.ts` for tests of TypeScript logic that do not render React components.
 Use `*.test.tsx` for tests that render React components or hooks through React and Testing Library.
+Use `*.spec.ts` for Playwright browser UI tests.
 
 Name each test file after the source module, component, hook, or behavior it verifies.
 For example, a component test should use a name such as `HomePage.test.tsx`, while a pure behavior test should use a
 name such as `homeMotionPreferences.test.ts`.
+
+Tests import shared Vitest support through the `@test/` alias.
+Production source must not import shared or feature-local test-support modules.
 
 ## Coverage Policy
 
@@ -35,12 +41,12 @@ Coverage reports include production TypeScript and TSX source under `frontend/sr
 The coverage report intentionally excludes:
 
 - test files matching `src/**/*.test.{ts,tsx}`;
-- shared test setup and helpers under `src/test/**`;
-- fixture and scenario data under `src/**/test-data/**`;
+- shared test setup and helpers under `test-support/**`;
+- feature-owned fixture and scenario support under `src/**/test-support/**`;
 - the React entry point at [src/main.tsx](../../frontend/src/main.tsx);
 - generated shadcn/ui component source under `src/components/ui/**`.
 
-Test-data fixtures support verification, but they do not represent production behavior.
+Test-support fixtures and helpers support verification, but they do not represent production behavior.
 Excluding them keeps coverage focused on application logic, component behavior, and feature implementation.
 
 ## Unit Tests

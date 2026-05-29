@@ -6,7 +6,7 @@ import { useViewportPresence } from "./useViewportPresence"
 import {
   createTestDomRect,
   installViewportTestEnvironment,
-} from "@/test/browser"
+} from "@test/vitest/dom/browser-api-mocks"
 
 type SectionBounds = {
   bottom: number

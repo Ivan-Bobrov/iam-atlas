@@ -9,11 +9,11 @@ import {
   indexTaxonomyNodesById,
 } from "@/features/taxonomy/model/taxonomy-node-hierarchy"
 import type { TaxonomyNode } from "@/features/taxonomy/model/taxonomy-node"
-import { createSearchTaxonomyFixture } from "@/features/taxonomy/test-data/taxonomy-scenario-fixtures"
+import { createSearchTaxonomyFixture } from "@/features/taxonomy/test-support/taxonomy-scenario-fixtures"
 import {
   expectOperationWithinBudget,
   measureSyncOperationMs,
-} from "@/test/operation-timing"
+} from "@test/vitest/assertions/performance-budget"
 
 const visualUpdateBudgetMs = 200
 

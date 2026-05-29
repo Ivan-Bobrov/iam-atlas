@@ -23,16 +23,17 @@ import type {
   TaxonomySnapshot,
   TaxonomyStorage,
 } from "@/features/taxonomy/storage/taxonomy-storage"
-import { assertValidTaxonomyTree } from "@/features/taxonomy/test-data/taxonomy-scenario-fixtures"
-import { queryPrimaryNavigation } from "@/test/app-navigation"
-import { reactFlowActions } from "@/test/react-flow"
+import { assertValidTaxonomyTree } from "@/features/taxonomy/test-support/taxonomy-scenario-fixtures"
+import { reactFlowActions } from "@test/vitest/mocks/react-flow"
+import { queryPrimaryNavigation } from "@test/vitest/queries/app-navigation"
 import {
   getTaxonomyCanvasToolbar,
   getTaxonomyCanvasToolbarButtons,
-} from "@/test/taxonomy-canvas-toolbar"
+} from "@test/vitest/queries/taxonomy-canvas-toolbar"
 
 vi.mock("@xyflow/react", async () => {
-  const { createReactFlowTestModule } = await import("@/test/react-flow")
+  const { createReactFlowTestModule } =
+    await import("@test/vitest/mocks/react-flow")
 
   return createReactFlowTestModule()
 })

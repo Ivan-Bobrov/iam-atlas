@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest"
 
 import { subscribeToViewportUpdates } from "./viewportUpdateSubscription"
 
-import { installAnimationFrameMock } from "@/test/browser"
+import { installAnimationFrameMock } from "@test/vitest/dom/browser-api-mocks"
 
 describe("subscribeToViewportUpdates", () => {
   it("shares scroll and resize listeners and batches callbacks through animation frames", () => {

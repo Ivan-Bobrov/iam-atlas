@@ -21,11 +21,11 @@ import {
   createTaxonomyNodeFixture,
   createValidTaxonomyNodeFormValue,
   createWideTaxonomyFixture,
-} from "@/features/taxonomy/test-data/taxonomy-scenario-fixtures"
+} from "@/features/taxonomy/test-support/taxonomy-scenario-fixtures"
 import {
   expectOperationWithinBudget,
   measureAsyncOperationMs,
-} from "@/test/operation-timing"
+} from "@test/vitest/assertions/performance-budget"
 
 import {
   createIndexedDbTaxonomyStorage,

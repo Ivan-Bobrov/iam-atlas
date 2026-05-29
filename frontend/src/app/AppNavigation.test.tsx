@@ -7,7 +7,7 @@ import { AppNavigation } from "./AppNavigation"
 import {
   getPrimaryNavigation,
   getPrimaryNavigationLinks,
-} from "@/test/app-navigation"
+} from "@test/vitest/queries/app-navigation"
 
 function renderNavigationAt(path: "/" | "/taxonomy") {
   return render(

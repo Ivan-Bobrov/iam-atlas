@@ -7,7 +7,7 @@ import { useHomeMotionState } from "./useHomeMotionState"
 import {
   createTestDomRect,
   installViewportTestEnvironment,
-} from "@/test/browser"
+} from "@test/vitest/dom/browser-api-mocks"
 
 type HomeMotionState = ReturnType<typeof useHomeMotionState>
 

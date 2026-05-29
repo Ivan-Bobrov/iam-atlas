@@ -11,6 +11,7 @@
   "compilerOptions": {
     "baseUrl": ".",
     "paths": {
+      "@test/*": ["./test-support/*"],
       "@/*": ["./src/*"]
     }
   }

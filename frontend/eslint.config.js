@@ -33,6 +33,33 @@ export default defineConfig([
     },
   },
   {
+    files: ["src/**/*.{ts,tsx}"],
+    ignores: [
+      "src/**/*.test.ts",
+      "src/**/*.test.tsx",
+      "src/**/test-support/**/*.{ts,tsx}",
+    ],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            {
+              group: [
+                "@test/*",
+                "@/features/*/test-support/*",
+                "**/test-support/*",
+                "**/test-support/**",
+              ],
+              message:
+                "Test support modules may only be imported by tests and test-support files.",
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
     files: ["playwright.config.ts", "tests/browser-ui/**/*.ts"],
     languageOptions: {
       globals: {

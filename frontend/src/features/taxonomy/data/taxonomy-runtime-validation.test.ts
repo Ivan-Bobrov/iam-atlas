@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 
-import { createTaxonomyNodeFixture } from "@/features/taxonomy/test-data/taxonomy-scenario-fixtures"
+import { createTaxonomyNodeFixture } from "@/features/taxonomy/test-support/taxonomy-scenario-fixtures"
 
 import { canonicalTaxonomyBundle } from "./canonical-taxonomy"
 import {

@@ -2,7 +2,10 @@ import { describe, expect, it } from "vitest"
 
 import { shouldReduceHomeMotion } from "./homeMotionPreferences"
 
-import { installMatchMediaMock, removeWindowProperty } from "@/test/browser"
+import {
+  installMatchMediaMock,
+  removeWindowProperty,
+} from "@test/vitest/dom/browser-api-mocks"
 
 describe("shouldReduceHomeMotion", () => {
   it("uses the non-reduced motion path when matchMedia is unavailable", () => {

@@ -7,15 +7,16 @@ import { App } from "./App"
 import {
   createTestDomRect,
   installViewportTestEnvironment,
-} from "@/test/browser"
+} from "@test/vitest/dom/browser-api-mocks"
 import {
   getPrimaryNavigation,
   getPrimaryNavigationLinks,
   queryPrimaryNavigation,
-} from "@/test/app-navigation"
+} from "@test/vitest/queries/app-navigation"
 
 vi.mock("@xyflow/react", async () => {
-  const { createReactFlowTestModule } = await import("@/test/react-flow")
+  const { createReactFlowTestModule } =
+    await import("@test/vitest/mocks/react-flow")
 
   return createReactFlowTestModule()
 })

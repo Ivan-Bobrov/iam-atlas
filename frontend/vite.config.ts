@@ -9,6 +9,7 @@ export default defineConfig({
   plugins: [react(), tailwindcss()],
   resolve: {
     alias: {
+      "@test": path.resolve(__dirname, "./test-support"),
       "@": path.resolve(__dirname, "./src"),
     },
   },
@@ -17,8 +18,8 @@ export default defineConfig({
     coverage: {
       exclude: [
         "src/**/*.test.{ts,tsx}",
-        "src/test/**",
-        "src/**/test-data/**",
+        "src/**/test-support/**",
+        "test-support/**",
         "src/main.tsx",
         "src/components/ui/**",
       ],
@@ -31,6 +32,6 @@ export default defineConfig({
     globals: false,
     include: ["src/**/*.test.{ts,tsx}"],
     restoreMocks: true,
-    setupFiles: "./src/test/setup.ts",
+    setupFiles: "./test-support/vitest/setup.ts",
   },
 })

@@ -193,6 +193,7 @@ frontend/
 - `frontend/src/features/`
     - Contains frontend implementation for system features.
     - Groups code by user-visible capability rather than by technical file type.
+    - May contain feature-owned `test-support/` directories for fixtures, builders, and test-only assertions.
 - `frontend/src/lib/`
     - Contains small technical helpers.
     - Stays generic and free from feature-specific behavior.
@@ -200,6 +201,9 @@ frontend/
     - Contains global frontend styles and Tailwind CSS setup.
 - [frontend/src/main.tsx](../../frontend/src/main.tsx)
     - Contains the React application entry point.
+- `frontend/test-support/vitest/`
+    - Contains shared Vitest setup, DOM shims, mocks, query helpers, and assertion helpers.
+    - Stays outside `frontend/src/` because it is reusable test infrastructure, not production application source.
 - `frontend/tests/browser-ui/`
     - Contains Playwright browser UI tests that run against the Vite-served frontend.
     - These tests verify real rendered flows separately from Vitest and jsdom.

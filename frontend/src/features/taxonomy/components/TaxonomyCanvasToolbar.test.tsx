@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest"
 
 import { TaxonomyCanvasToolbar } from "./TaxonomyCanvasToolbar"
 
-import { getTaxonomyCanvasToolbarButtons } from "@/test/taxonomy-canvas-toolbar"
+import { getTaxonomyCanvasToolbarButtons } from "@test/vitest/queries/taxonomy-canvas-toolbar"
 
 const reactFlowState = vi.hoisted(() => ({
   fitView: vi.fn(() => Promise.resolve(true)),

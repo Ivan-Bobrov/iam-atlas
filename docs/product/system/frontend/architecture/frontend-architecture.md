@@ -46,6 +46,7 @@ Child routes render their page surfaces through the shell outlet.
 
 The primary navigation stays mounted across Home and Taxonomy route changes.
 This keeps navigation state stable and lets React Router handle active link semantics.
+The Taxonomy route is loaded lazily so visiting Home does not eagerly load the taxonomy workspace code.
 Route surfaces may still influence shell chrome when that behavior belongs to the page contract.
 The Home route uses this route-to-shell signal to keep the primary navigation hidden, inert, and unavailable to
 assistive technologies while the hero fills the viewport.

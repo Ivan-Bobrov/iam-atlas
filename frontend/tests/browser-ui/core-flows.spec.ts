@@ -65,6 +65,9 @@ test("renders the Home route and navigates to the Taxonomy workspace", async ({
   await expect(
     page.getByRole("region", { name: "Taxonomy workspace" })
   ).toBeVisible()
+  await expect(
+    page.getByRole("region", { name: "Taxonomy canvas" })
+  ).toBeVisible()
 })
 
 test("renders taxonomy search, selection, details, and toolbar affordances", async ({

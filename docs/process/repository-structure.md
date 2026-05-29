@@ -70,7 +70,7 @@ The GitHub automation tree contains repository-owned configuration for GitHub-ho
 - `.github/workflows/`
     - Contains GitHub Actions workflow files.
     - Currently contains the frontend CI workflow that verifies frontend formatting, linting, Vitest tests, production
-      builds, and Playwright WebKit browser UI tests.
+      builds, and Playwright browser UI tests across Chromium, Firefox, and WebKit.
 
 ## Documentation Layout
 
@@ -138,6 +138,7 @@ every source-code folder.
 ```text
 frontend/
 ├── .node-version
+├── .playwright/
 ├── public/
 ├── package.json
 ├── pnpm-lock.yaml
@@ -161,6 +162,9 @@ frontend/
     - Declares frontend scripts, dependencies, pinned pnpm version, and supported Node.js and pnpm ranges.
 - [frontend/.node-version](../../frontend/.node-version)
     - Declares the Node.js major version used by local tooling and GitHub Actions.
+- `frontend/.playwright/`
+    - Contains local Playwright CLI configuration for ad hoc browser inspection.
+    - Does not configure automated browser UI tests.
 - [frontend/pnpm-lock.yaml](../../frontend/pnpm-lock.yaml)
     - Locks frontend dependency resolution.
 - [frontend/pnpm-workspace.yaml](../../frontend/pnpm-workspace.yaml)
@@ -199,4 +203,5 @@ frontend/
     - Contains Playwright browser UI tests that run against the Vite-served frontend.
     - These tests verify real rendered flows separately from Vitest and jsdom.
 - `frontend/playwright.config.ts`
-    - Configures the WebKit browser UI verification layer and the Vite development server used by Playwright.
+    - Configures the Chromium, Firefox, and WebKit browser UI verification layer.
+    - Configures the Vite development server used by automated Playwright tests.

@@ -158,16 +158,19 @@ source.
 pnpm test:browser:install
 ```
 
-Installs the Playwright-managed WebKit browser binary required for local browser UI verification.
+Installs the Playwright-managed browser binaries required for local browser UI verification.
 Repository scripts use the frontend workspace Playwright dependency for reproducible verification.
 A globally installed Playwright CLI can still be used for ad hoc local inspection.
+Optional local Playwright CLI inspection can use `frontend/.playwright/cli.config.json`.
 
 ```sh
 pnpm test:browser
 ```
 
 Runs the Playwright browser UI suite from `frontend/tests/browser-ui/`.
-The suite starts the Vite development server on `127.0.0.1:4173` and verifies core IAM Atlas flows in WebKit.
+The suite starts the Vite development server on `127.0.0.1:4173` and verifies core IAM Atlas flows in Chromium,
+Firefox, and WebKit.
+This command is the repository's automated browser verification path.
 
 ```sh
 pnpm test:browser:report

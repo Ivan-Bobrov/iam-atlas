@@ -18,7 +18,7 @@ These tools support implementation, documentation, design refinement, version co
 | Inline AI assistance    | GitHub Copilot           | Supports short ideation and inline help.                  | [Copilot][copilot]               |
 | Agentic AI assistance   | Codex                    | Supports larger docs and implementation tasks.            | [Codex][codex]                   |
 | Design and prototyping  | Figma                    | Stores design artifacts and interactive prototypes.       | [Figma][figma]                   |
-| Browser UI verification | Playwright               | Runs repeatable WebKit checks for rendered frontend flows. | [Playwright][playwright]         |
+| Browser UI verification | Playwright               | Runs cross-browser checks for rendered frontend flows.     | [Playwright][playwright]         |
 | Version control         | git                      | Tracks local history and scoped changes.                  | [git][git]                       |
 | Repository hosting      | GitHub                   | Hosts the repository and pull-request review.             | [GitHub][github]                 |
 | Continuous integration  | GitHub Actions           | Runs the tracked frontend CI workflow.                    | [GitHub Actions][github-actions] |
@@ -27,6 +27,11 @@ These tools support implementation, documentation, design refinement, version co
 GitHub Dependabot is currently managed through GitHub repository settings rather than a tracked
 `.github/dependabot.yml` file.
 There is intentionally no local Dependabot configuration file at this stage.
+
+The optional [frontend/.playwright/cli.config.json](../../frontend/.playwright/cli.config.json) file supports
+ad hoc browser inspection with `playwright-cli`.
+It is not part of the automated verification path.
+Repository scripts and CI use the frontend workspace Playwright dependency through `pnpm test:browser`.
 
 ## Frontend Package And Runtime
 

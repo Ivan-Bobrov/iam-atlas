@@ -14,7 +14,7 @@
     "preview": "vite preview",
     "test": "vitest run",
     "test:browser": "playwright test",
-    "test:browser:install": "playwright install webkit",
+    "test:browser:install": "playwright install webkit chromium firefox",
     "test:browser:report": "playwright show-report",
     "test:coverage": "vitest run --coverage",
     "test:watch": "vitest",

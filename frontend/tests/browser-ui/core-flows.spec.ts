@@ -1,24 +1,71 @@
-import { expect, type Page, test } from "@playwright/test"
+import { Buffer } from "node:buffer"
+
+import { expect, type Locator, type Page, test } from "@playwright/test"
+
+const taxonomyRegions = {
+  canvas: "Taxonomy canvas",
+  workspace: "Taxonomy workspace",
+} as const
+
+const taxonomyActions = {
+  createChildNode: "Create child node",
+  deleteNode: "Delete node",
+  editNode: "Edit node",
+  exportJson: "Export taxonomy JSON",
+  importJson: "Import taxonomy JSON",
+  openSearch: "Open taxonomy search",
+} as const
+
+const authenticationNode = {
+  fullLabel: "Authentication",
+  searchResultName: "Select AuthN search result",
+  selectButtonName: "Select Authentication",
+  shortLabel: "AuthN",
+} as const
+
+const importedTaxonomyFixture = {
+  authenticationFullLabel: "Imported Authentication",
+  authenticationSelectButtonName: "Select Imported Authentication",
+  rootFullLabel: "Imported Identity and Access Management",
+  rootSelectButtonName: "Select Imported Identity and Access Management",
+  rootShortLabel: "Imported IAM",
+} as const
+
+type RequiredNodeFields = {
+  description: string
+  fullLabel: string
+  shortLabel: string
+}
+
+async function expectTaxonomyCanvas(page: Page) {
+  await expect(
+    page.getByRole("region", { name: taxonomyRegions.canvas })
+  ).toBeVisible()
+}
 
 async function openTaxonomyWorkspace(page: Page) {
   await page.goto("/taxonomy")
   await expect(
-    page.getByRole("region", { name: "Taxonomy workspace" })
+    page.getByRole("region", { name: taxonomyRegions.workspace })
   ).toBeVisible()
-  await expect(
-    page.getByRole("region", { name: "Taxonomy canvas" })
-  ).toBeVisible()
+  await expectTaxonomyCanvas(page)
+}
+
+function getNodeDetailsSidebar(page: Page) {
+  return page.getByRole("complementary", {
+    name: "Node details",
+  })
 }
 
 async function selectAuthenticationNode(page: Page) {
-  await page.getByRole("button", { name: "Select Authentication" }).click()
+  await page
+    .getByRole("button", { name: authenticationNode.selectButtonName })
+    .click()
 
-  const sidebar = page.getByRole("complementary", {
-    name: "Node details",
-  })
+  const sidebar = getNodeDetailsSidebar(page)
 
   await expect(sidebar).toBeVisible()
-  await expect(sidebar).toContainText("Authentication")
+  await expect(sidebar).toContainText(authenticationNode.fullLabel)
 
   return sidebar
 }
@@ -28,11 +75,8 @@ async function fillRequiredNodeFields({
   fullLabel,
   page,
   shortLabel,
-}: {
-  description: string
-  fullLabel: string
+}: RequiredNodeFields & {
   page: Page
-  shortLabel: string
 }) {
   await page.getByLabel("Short Label").fill(shortLabel)
   await page.getByLabel("Full Label").fill(fullLabel)
@@ -41,6 +85,80 @@ async function fillRequiredNodeFields({
   await page
     .getByLabel("Anchor Source URL")
     .fill("https://example.invalid/iam-atlas-browser-ui")
+}
+
+async function createChildNodeFromSidebar({
+  fields,
+  page,
+  sidebar,
+}: {
+  fields: RequiredNodeFields
+  page: Page
+  sidebar: Locator
+}) {
+  await sidebar
+    .getByRole("button", { name: taxonomyActions.createChildNode })
+    .click()
+
+  await expect(
+    page.getByRole("complementary", { name: "Create node" })
+  ).toBeVisible()
+
+  await fillRequiredNodeFields({ ...fields, page })
+  await page.getByRole("button", { exact: true, name: "Create node" }).click()
+}
+
+async function openTaxonomySearch(page: Page) {
+  await page.getByRole("button", { name: taxonomyActions.openSearch }).click()
+
+  return page.getByRole("searchbox", { name: "Search taxonomy" })
+}
+
+async function selectSearchResult(page: Page, name: string) {
+  await page
+    .getByRole("list", { name: "Taxonomy search results" })
+    .getByRole("button", { name })
+    .click()
+}
+
+function createImportedTaxonomyJson() {
+  return JSON.stringify({
+    format: "iam-atlas-canonical-taxonomy",
+    formatVersion: 1,
+    taxonomy: {
+      revision: "browser-ui-import-v1",
+      rootNodeId: "browser-import-root",
+      schemaVersion: 1,
+      updatedAt: "2026-05-29T00:00:00.000Z",
+      nodes: [
+        {
+          anchorSource: {
+            cite: "IAM Atlas browser UI fixture",
+            url: "https://example.invalid/iam-atlas-browser-ui-import",
+          },
+          description: "Imported taxonomy root for browser UI verification.",
+          fullLabel: importedTaxonomyFixture.rootFullLabel,
+          id: "browser-import-root",
+          parentId: null,
+          shortLabel: importedTaxonomyFixture.rootShortLabel,
+          supportingSources: [],
+        },
+        {
+          anchorSource: {
+            cite: "IAM Atlas browser UI fixture",
+            url: "https://example.invalid/iam-atlas-browser-ui-import",
+          },
+          description:
+            "Imported authentication branch for browser UI verification.",
+          fullLabel: importedTaxonomyFixture.authenticationFullLabel,
+          id: "browser-import-authentication",
+          parentId: "browser-import-root",
+          shortLabel: "Imported AuthN",
+          supportingSources: [],
+        },
+      ],
+    },
+  })
 }
 
 test("renders the Home route and navigates to the Taxonomy workspace", async ({
@@ -63,10 +181,27 @@ test("renders the Home route and navigates to the Taxonomy workspace", async ({
 
   await expect(page).toHaveURL(/\/taxonomy$/)
   await expect(
-    page.getByRole("region", { name: "Taxonomy workspace" })
+    page.getByRole("region", { name: taxonomyRegions.workspace })
   ).toBeVisible()
+  await expectTaxonomyCanvas(page)
+})
+
+test("renders Home-to-Taxonomy navigation in a narrow viewport", async ({
+  page,
+}) => {
+  await page.setViewportSize({ height: 844, width: 390 })
+  await page.goto("/")
+
   await expect(
-    page.getByRole("region", { name: "Taxonomy canvas" })
+    page.getByRole("heading", { level: 1, name: "IAM ATLAS" })
+  ).toBeVisible()
+
+  await page.getByRole("link", { name: "Explore IAM Taxonomy" }).click()
+
+  await expect(page).toHaveURL(/\/taxonomy$/)
+  await expectTaxonomyCanvas(page)
+  await expect(
+    page.getByRole("toolbar", { name: "Taxonomy workspace controls" })
   ).toBeVisible()
 })
 
@@ -79,14 +214,18 @@ test("renders taxonomy search, selection, details, and toolbar affordances", asy
     page.getByRole("toolbar", { name: "Taxonomy workspace controls" })
   ).toBeVisible()
   await expect(
-    page.getByRole("button", { name: "Export taxonomy JSON" })
+    page.getByRole("button", { name: taxonomyActions.exportJson })
   ).toBeVisible()
   await expect(
-    page.getByRole("button", { exact: true, name: "Import taxonomy JSON" })
+    page.getByRole("button", {
+      exact: true,
+      name: taxonomyActions.importJson,
+    })
   ).toBeVisible()
 
-  await page.getByRole("button", { name: "Open taxonomy search" }).click()
-  await page.getByRole("searchbox", { name: "Search taxonomy" }).fill("auth")
+  const searchbox = await openTaxonomySearch(page)
+
+  await searchbox.fill("auth")
 
   const searchResults = page.getByRole("list", {
     name: "Taxonomy search results",
@@ -94,24 +233,44 @@ test("renders taxonomy search, selection, details, and toolbar affordances", asy
 
   await expect(searchResults).toBeVisible()
   await expect(
-    searchResults.getByRole("button", { name: "Select AuthN search result" })
+    searchResults.getByRole("button", {
+      name: authenticationNode.searchResultName,
+    })
   ).toBeVisible()
-  await searchResults
-    .getByRole("button", { name: "Select AuthN search result" })
-    .click()
+  await selectSearchResult(page, authenticationNode.searchResultName)
 
-  const sidebar = page.getByRole("complementary", {
-    name: "Node details",
-  })
+  const sidebar = getNodeDetailsSidebar(page)
 
   await expect(sidebar).toBeVisible()
-  await expect(sidebar).toContainText("Authentication")
-  await expect(sidebar.getByRole("button", { name: "Edit node" })).toBeVisible()
+  await expect(sidebar).toContainText(authenticationNode.fullLabel)
   await expect(
-    sidebar.getByRole("button", { name: "Create child node" })
+    sidebar.getByRole("button", { name: taxonomyActions.editNode })
   ).toBeVisible()
   await expect(
-    sidebar.getByRole("button", { name: "Delete node" })
+    sidebar.getByRole("button", { name: taxonomyActions.createChildNode })
+  ).toBeVisible()
+  await expect(
+    sidebar.getByRole("button", { name: taxonomyActions.deleteNode })
+  ).toBeVisible()
+})
+
+test("reports no search results and dismisses search with Escape", async ({
+  page,
+}) => {
+  await openTaxonomyWorkspace(page)
+
+  const searchbox = await openTaxonomySearch(page)
+
+  await searchbox.fill("definitely-not-in-the-taxonomy")
+  await expect(page.getByText("No matching node was found.")).toBeVisible()
+
+  await searchbox.press("Escape")
+
+  await expect(
+    page.getByRole("search", { name: "Taxonomy search" })
+  ).toHaveCount(0)
+  await expect(
+    page.getByRole("button", { name: taxonomyActions.openSearch })
   ).toBeVisible()
 })
 
@@ -122,32 +281,26 @@ test("creates and edits a taxonomy node through the rendered UI", async ({
 
   const detailsSidebar = await selectAuthenticationNode(page)
 
-  await detailsSidebar
-    .getByRole("button", { name: "Create child node" })
-    .click()
-
-  await expect(
-    page.getByRole("complementary", { name: "Create node" })
-  ).toBeVisible()
-
-  await fillRequiredNodeFields({
-    description: "Uses more than one authentication factor.",
-    fullLabel: "Multi-Factor Authentication",
+  await createChildNodeFromSidebar({
+    fields: {
+      description: "Uses more than one authentication factor.",
+      fullLabel: "Multi-Factor Authentication",
+      shortLabel: "MFA",
+    },
     page,
-    shortLabel: "MFA",
+    sidebar: detailsSidebar,
   })
-  await page.getByRole("button", { exact: true, name: "Create node" }).click()
 
-  const createdDetailsSidebar = page.getByRole("complementary", {
-    name: "Node details",
-  })
+  const createdDetailsSidebar = getNodeDetailsSidebar(page)
 
   await expect(page.getByRole("status")).toContainText("Created node MFA.")
   await expect(createdDetailsSidebar).toContainText(
     "Multi-Factor Authentication"
   )
 
-  await createdDetailsSidebar.getByRole("button", { name: "Edit node" }).click()
+  await createdDetailsSidebar
+    .getByRole("button", { name: taxonomyActions.editNode })
+    .click()
   await expect(
     page.getByRole("complementary", { name: "Edit node" })
   ).toBeVisible()
@@ -161,19 +314,77 @@ test("creates and edits a taxonomy node through the rendered UI", async ({
   await expect(page.getByRole("status")).toContainText(
     "Updated node MFA Method."
   )
-  await expect(
-    page.getByRole("complementary", { name: "Node details" })
-  ).toContainText("Multi-Factor Authentication Method")
+  await expect(getNodeDetailsSidebar(page)).toContainText(
+    "Multi-Factor Authentication Method"
+  )
 })
 
-test("exposes taxonomy import and export browser affordances", async ({
+test("persists a created taxonomy node across reloads", async ({ page }) => {
+  await openTaxonomyWorkspace(page)
+
+  const persistedNode = {
+    description: "Persists across reloads as a browser UI verification node.",
+    fullLabel: "Browser Persisted Authentication Method",
+    searchResultName: "Select Browser Persisted AuthN search result",
+    shortLabel: "Browser Persisted AuthN",
+  }
+
+  await createChildNodeFromSidebar({
+    fields: persistedNode,
+    page,
+    sidebar: await selectAuthenticationNode(page),
+  })
+
+  await expect(page.getByRole("status")).toContainText(
+    `Created node ${persistedNode.shortLabel}.`
+  )
+
+  await page.reload()
+  await expectTaxonomyCanvas(page)
+
+  const searchbox = await openTaxonomySearch(page)
+
+  await searchbox.fill(persistedNode.shortLabel)
+  await selectSearchResult(page, persistedNode.searchResultName)
+
+  await expect(getNodeDetailsSidebar(page)).toContainText(
+    persistedNode.fullLabel
+  )
+})
+
+test("deletes a taxonomy node through the rendered UI", async ({ page }) => {
+  await openTaxonomyWorkspace(page)
+
+  const detailsSidebar = await selectAuthenticationNode(page)
+  const dialogMessages: string[] = []
+
+  page.once("dialog", async (dialog) => {
+    dialogMessages.push(dialog.message())
+    await dialog.accept()
+  })
+
+  await detailsSidebar
+    .getByRole("button", { name: taxonomyActions.deleteNode })
+    .click()
+  expect(dialogMessages).toEqual([
+    "Delete Authentication?\n\n" +
+      "This will also delete all descendant nodes. This action cannot be undone.",
+  ])
+  await expect(page.getByRole("status")).toContainText("Deleted node AuthN.")
+  await expect(getNodeDetailsSidebar(page)).toContainText("Access Management")
+  await expect(
+    page.getByRole("button", { name: authenticationNode.selectButtonName })
+  ).toHaveCount(0)
+})
+
+test("exports and imports taxonomy JSON through browser affordances", async ({
   page,
 }) => {
   await openTaxonomyWorkspace(page)
 
   const downloadPromise = page.waitForEvent("download")
 
-  await page.getByRole("button", { name: "Export taxonomy JSON" }).click()
+  await page.getByRole("button", { name: taxonomyActions.exportJson }).click()
 
   const download = await downloadPromise
 
@@ -187,10 +398,40 @@ test("exposes taxonomy import and export browser affordances", async ({
   const fileChooserPromise = page.waitForEvent("filechooser")
 
   await page
-    .getByRole("button", { exact: true, name: "Import taxonomy JSON" })
+    .getByRole("button", {
+      exact: true,
+      name: taxonomyActions.importJson,
+    })
     .click()
 
   const fileChooser = await fileChooserPromise
 
   expect(fileChooser.isMultiple()).toBe(false)
+  await fileChooser.setFiles({
+    buffer: Buffer.from(createImportedTaxonomyJson()),
+    mimeType: "application/json",
+    name: "iam-atlas-imported-taxonomy.json",
+  })
+
+  await expect(page.getByRole("status")).toContainText(
+    "Imported taxonomy JSON."
+  )
+  await expect(
+    page.getByRole("button", {
+      exact: true,
+      name: importedTaxonomyFixture.rootSelectButtonName,
+    })
+  ).toBeVisible()
+  await expect(
+    page.getByRole("button", {
+      exact: true,
+      name: importedTaxonomyFixture.authenticationSelectButtonName,
+    })
+  ).toBeVisible()
+  await expect(
+    page.getByRole("button", {
+      exact: true,
+      name: authenticationNode.selectButtonName,
+    })
+  ).toHaveCount(0)
 })

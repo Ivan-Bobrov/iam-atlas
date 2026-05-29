@@ -3,6 +3,7 @@ dist/
 coverage/
 .pnpm-store/
 .vite/
+.playwright-cli/
 
 blob-report/
 playwright-report/

@@ -27,7 +27,7 @@ developer experience enough to justify the additional dependency.
 | Persistence        | IndexedDB       | Stores local-first taxonomy data.                         | [IndexedDB][indexeddb]             |
 | Test runner        | Vitest          | Supports unit and integration testing.                    | [Vitest][vitest]                   |
 | UI testing         | Testing Library | Verifies user-visible React behavior.                     | [Testing Library][testing-library] |
-| Browser UI testing | Playwright      | Verifies rendered frontend flows in WebKit.               | [Playwright][playwright]           |
+| Browser UI testing | Playwright      | Verifies rendered frontend flows in Chromium, Firefox, and WebKit. | [Playwright][playwright]           |
 
 [node-js]: https://nodejs.org/en
 

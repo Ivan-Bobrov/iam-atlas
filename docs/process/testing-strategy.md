@@ -60,10 +60,10 @@ Integration tests protect feature-level behavior.
 Browser UI tests verify the application in a real browser, catching visual layout, responsiveness, scrolling,
 interaction states, and rendering issues that jsdom cannot represent.
 
-IAM Atlas uses Playwright with WebKit as the first automated browser UI verification target.
+IAM Atlas uses Playwright with Chromium, Firefox, and WebKit as automated browser UI verification targets.
 Run this layer from the frontend workspace with `pnpm test:browser`.
-Install the required WebKit browser binary with `pnpm test:browser:install` when a local environment does not already
-have it.
+Install the required browser binaries with `pnpm test:browser:install` when a local environment does not already have
+them.
 Repository scripts are the repeatable verification path used by IAM Atlas and CI.
 A globally installed Playwright CLI is acceptable for ad hoc local inspection, but it is not required by the repository.
 
@@ -75,6 +75,8 @@ browser-dependent interactions.
 
 Manual rendered checks are still useful for exploratory review, screenshots, and debugging, but they should not replace
 the Playwright flow when a regression-prone browser interaction can be automated.
+When Codex agents need a quick local visual check, they should use the built-in Codex Browser tool when it is available.
+That check is inspection support, not the repository's repeatable browser verification layer.
 
 ## Quality Scenario Mapping
 

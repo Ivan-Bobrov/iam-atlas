@@ -14,6 +14,8 @@ Start with the [project README](../README.md) for repository orientation, setup,
 license information.
 Then read the [repository structure](process/repository-structure.md) to understand where documentation, configuration,
 and frontend source files belong.
+For work by internal maintainers or AI agents, read the [contributor workflow](process/contributor-workflow.md) before
+making repository changes.
 
 Read the [stakeholders](product/stakeholders.md) and [personas](product/personas/) to understand who IAM Atlas is for.
 Then read the [quality goals](product/system/quality-goals.md) to understand the main architectural priorities.
@@ -34,6 +36,7 @@ The main frontend documents are:
 Read the process documentation when working on development workflow, tooling, verification, or AI-assisted work.
 The main process documents are:
 
+- [Contributor Workflow](process/contributor-workflow.md)
 - [Repository Structure](process/repository-structure.md)
 - [Development Tooling](process/development-tooling.md)
 - [Testing Strategy](process/testing-strategy.md)
@@ -43,3 +46,5 @@ The main process documents are:
 AI coding agents should start with [AGENTS.md](../AGENTS.md), this documentation index, and the project README.
 For implementation tasks, agents should then read the relevant feature specification, architecture document, and source
 files before changing code.
+For the AI-supported development workflow, agents should also use the
+[contributor workflow](process/contributor-workflow.md).

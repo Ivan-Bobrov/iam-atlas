@@ -45,6 +45,9 @@ The frontend package declares the exact package-manager expectation through `pac
 It declares supported runtime ranges through `engines`.
 The Node.js version used by local tools and CI is declared in
 [frontend/.node-version](../../frontend/.node-version).
+Frontend workspace package-manager policy lives in [frontend/pnpm-workspace.yaml](../../frontend/pnpm-workspace.yaml).
+It keeps pnpm's local content-addressable store under `frontend/.pnpm-store/` so package-manager cache files stay within
+the frontend-owned workspace area.
 
 The [README](../../README.md) repeats the main Node.js and pnpm requirements for quick setup.
 The frontend package remains the source of truth for package-manager and engine requirements.

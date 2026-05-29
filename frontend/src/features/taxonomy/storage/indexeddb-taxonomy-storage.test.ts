@@ -43,6 +43,7 @@ import {
 
 const databaseName = "iam-atlas-taxonomy-test"
 const persistenceBudgetMs = 100
+const previousCanonicalRevision = "previous-canonical-revision"
 
 function createCanonicalBundle(
   revision: string,
@@ -174,12 +175,14 @@ describe("indexedDbTaxonomyStorage", () => {
 
     expect(result.status).toBe("initialized")
     expect(result.snapshot).toMatchObject({
-      baseCanonicalRevision: "test-data-v1",
+      baseCanonicalRevision: canonicalTaxonomyBundle.taxonomy.revision,
       id: ACTIVE_TAXONOMY_SNAPSHOT_ID,
-      schemaVersion: 1,
-      updatedAt: "2026-05-18T00:00:00.000Z",
+      schemaVersion: canonicalTaxonomyBundle.taxonomy.schemaVersion,
+      updatedAt: canonicalTaxonomyBundle.taxonomy.updatedAt,
     })
-    expect(result.snapshot.nodes).toHaveLength(9)
+    expect(result.snapshot.nodes).toHaveLength(
+      canonicalTaxonomyBundle.taxonomy.nodes.length
+    )
     expect(result.snapshot.nodesFingerprint).toBe(
       result.snapshot.baseCanonicalFingerprint
     )
@@ -489,9 +492,12 @@ describe("indexedDbTaxonomyStorage", () => {
   })
 
   it("auto-upgrades an older clean snapshot to the newer canonical revision", async () => {
-    const oldCanonicalBundle = createCanonicalBundle("test-data-v0")
-    const oldCleanSnapshot =
-      createTaxonomySnapshotFromCanonicalBundle(oldCanonicalBundle)
+    const previousCanonicalBundle = createCanonicalBundle(
+      previousCanonicalRevision
+    )
+    const oldCleanSnapshot = createTaxonomySnapshotFromCanonicalBundle(
+      previousCanonicalBundle
+    )
 
     await putRawSnapshot(
       indexedDBFactory,
@@ -502,14 +508,21 @@ describe("indexedDbTaxonomyStorage", () => {
     const storedSnapshot = await readRawSnapshot(indexedDBFactory)
 
     expect(result.status).toBe("upgraded-clean")
-    expect(result.snapshot.baseCanonicalRevision).toBe("test-data-v1")
-    expect(storedSnapshot?.baseCanonicalRevision).toBe("test-data-v1")
+    expect(result.snapshot.baseCanonicalRevision).toBe(
+      canonicalTaxonomyBundle.taxonomy.revision
+    )
+    expect(storedSnapshot?.baseCanonicalRevision).toBe(
+      canonicalTaxonomyBundle.taxonomy.revision
+    )
   })
 
   it("preserves an older customized snapshot", async () => {
-    const oldCanonicalBundle = createCanonicalBundle("test-data-v0")
-    const oldCleanSnapshot =
-      createTaxonomySnapshotFromCanonicalBundle(oldCanonicalBundle)
+    const previousCanonicalBundle = createCanonicalBundle(
+      previousCanonicalRevision
+    )
+    const oldCleanSnapshot = createTaxonomySnapshotFromCanonicalBundle(
+      previousCanonicalBundle
+    )
     const customizedSnapshot = prepareTaxonomySnapshotForSave({
       ...oldCleanSnapshot,
       nodes: oldCleanSnapshot.nodes.map((node) =>
@@ -533,16 +546,21 @@ describe("indexedDbTaxonomyStorage", () => {
     )) as unknown as TaxonomySnapshot
 
     expect(result.status).toBe("outdated-customized")
-    expect(result.snapshot.baseCanonicalRevision).toBe("test-data-v0")
+    expect(result.snapshot.baseCanonicalRevision).toBe(
+      previousCanonicalRevision
+    )
     expect(result.snapshot.nodes[0]?.shortLabel).toBe("Custom IAM")
-    expect(storedSnapshot.baseCanonicalRevision).toBe("test-data-v0")
+    expect(storedSnapshot.baseCanonicalRevision).toBe(previousCanonicalRevision)
     expect(storedSnapshot.nodes[0]?.shortLabel).toBe("Custom IAM")
   })
 
   it("preserves older snapshots with missing fingerprint metadata", async () => {
-    const oldCanonicalBundle = createCanonicalBundle("test-data-v0")
-    const oldCleanSnapshot =
-      createTaxonomySnapshotFromCanonicalBundle(oldCanonicalBundle)
+    const previousCanonicalBundle = createCanonicalBundle(
+      previousCanonicalRevision
+    )
+    const oldCleanSnapshot = createTaxonomySnapshotFromCanonicalBundle(
+      previousCanonicalBundle
+    )
     const snapshotWithoutFingerprint: Record<string, unknown> = {
       ...oldCleanSnapshot,
     }
@@ -555,7 +573,9 @@ describe("indexedDbTaxonomyStorage", () => {
     const storedSnapshot = await readRawSnapshot(indexedDBFactory)
 
     expect(result.status).toBe("outdated-customized")
-    expect(result.snapshot.baseCanonicalRevision).toBe("test-data-v0")
+    expect(result.snapshot.baseCanonicalRevision).toBe(
+      previousCanonicalRevision
+    )
     expect(result.snapshot.nodes[0]?.shortLabel).toBe("IAM")
     expect(storedSnapshot).not.toHaveProperty("nodesFingerprint")
   })

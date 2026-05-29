@@ -574,6 +574,11 @@ describe("TaxonomyPage", () => {
   })
 
   it("selects a visible node, highlights its branch, and opens read-only details", async () => {
+    const authenticationNode = findSnapshotNode(
+      canonicalSnapshot.nodes,
+      "n-authentication"
+    )
+
     await renderLoadedTaxonomyPage()
 
     fireEvent.click(
@@ -615,15 +620,15 @@ describe("TaxonomyPage", () => {
       )
     ).toBeVisible()
     expect(screen.getByText("Anchor Source")).toBeVisible()
-    expect(screen.getByText("IAM Atlas project documentation")).toBeVisible()
+    expect(screen.getByText(authenticationNode.anchorSource.cite)).toBeVisible()
     expect(screen.getByText("Supporting Sources (0)")).toBeVisible()
     expect(screen.getByText("No supporting sources.")).toBeVisible()
     expect(screen.queryByText("Notes")).not.toBeInTheDocument()
     expect(
       screen.getByRole("link", {
-        name: "View source: IAM Atlas project documentation",
+        name: `View source: ${authenticationNode.anchorSource.cite}`,
       })
-    ).toHaveAttribute("href", "https://example.invalid/iam-atlas")
+    ).toHaveAttribute("href", authenticationNode.anchorSource.url)
     expect(screen.getByRole("button", { name: "Edit node" })).toBeEnabled()
     expect(
       screen.getByRole("button", { name: "Create child node" })

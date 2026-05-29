@@ -168,7 +168,8 @@ frontend/
 - [frontend/pnpm-lock.yaml](../../frontend/pnpm-lock.yaml)
     - Locks frontend dependency resolution.
 - [frontend/pnpm-workspace.yaml](../../frontend/pnpm-workspace.yaml)
-    - Records frontend workspace package-manager policy, including the approved dependency build-script allowlist.
+    - Records frontend workspace package-manager policy, including the approved dependency build-script allowlist and the
+      local pnpm store path.
 - [frontend/index.html](../../frontend/index.html)
     - Contains the Vite HTML entry point.
     - Mounts the React application through [frontend/src/main.tsx](../../frontend/src/main.tsx).

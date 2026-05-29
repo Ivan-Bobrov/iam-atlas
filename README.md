@@ -169,6 +169,29 @@ Runs the same Vitest suite with coverage reporting for frontend source files.
 Coverage intentionally excludes test files, test setup code, the React entry point, and generated shadcn/ui component
 source.
 
+### Browser UI Tests
+
+```sh
+pnpm test:browser:install
+```
+
+Installs the Playwright-managed WebKit browser binary required for local browser UI verification.
+Repository scripts use the frontend workspace Playwright dependency for reproducible verification.
+A globally installed Playwright CLI can still be used for ad hoc local inspection.
+
+```sh
+pnpm test:browser
+```
+
+Runs the Playwright browser UI suite from `frontend/tests/browser-ui/`.
+The suite starts the Vite development server on `127.0.0.1:4173` and verifies core IAM Atlas flows in WebKit.
+
+```sh
+pnpm test:browser:report
+```
+
+Opens the last Playwright HTML report when a local browser UI run produced one.
+
 ### Build
 
 ```sh

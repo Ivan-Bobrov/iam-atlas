@@ -27,5 +27,6 @@ yarn-error.log*
 # Frontend caches and reports
 /frontend/.vite/
 /frontend/.vitest/
+/frontend/blob-report/
 /frontend/playwright-report/
 /frontend/test-results/

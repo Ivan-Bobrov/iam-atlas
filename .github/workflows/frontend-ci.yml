@@ -44,3 +44,9 @@ jobs:
 
       - name: Check frontend
         run: pnpm check
+
+      - name: Install Playwright WebKit
+        run: pnpm exec playwright install --with-deps webkit
+
+      - name: Check browser UI
+        run: pnpm test:browser

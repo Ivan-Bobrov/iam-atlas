@@ -15,8 +15,10 @@ Not every change requires all three layers.
 
 ## Test Locations and Naming
 
-Frontend tests live under `frontend/src/` next to the source files they verify.
-Shared test setup and reusable test helpers live under `frontend/src/test/`.
+Frontend unit and integration tests live under `frontend/src/` next to the source files they verify.
+Shared Vitest setup and reusable test helpers live under `frontend/src/test/`.
+Browser UI tests live under `frontend/tests/browser-ui/` because they exercise the running application rather than a
+source-local module.
 
 Use `*.test.ts` for tests of TypeScript logic that do not render React components.
 Use `*.test.tsx` for tests that render React components or hooks through React and Testing Library.
@@ -42,10 +44,21 @@ Integration tests protect feature-level behavior.
 Browser UI tests verify the application in a real browser, catching visual layout, responsiveness, scrolling,
 interaction states, and rendering issues that jsdom cannot represent.
 
-Browser UI tests are a process-level verification layer performed manually by humans and AI agents.
+IAM Atlas uses Playwright with WebKit as the first automated browser UI verification target.
+Run this layer from the frontend workspace with `pnpm test:browser`.
+Install the required WebKit browser binary with `pnpm test:browser:install` when a local environment does not already
+have it.
+Repository scripts are the repeatable verification path used by IAM Atlas and CI.
+A globally installed Playwright CLI is acceptable for ad hoc local inspection, but it is not required by the repository.
+
+Browser UI tests are a process-level verification layer that can be automated in CI and repeated locally by humans and
+AI agents.
 Use this layer when a change needs real browser confidence.
 Browser UI tests protect the user-facing experience, especially for layout-heavy changes, visual refinements, and
 browser-dependent interactions.
+
+Manual rendered checks are still useful for exploratory review, screenshots, and debugging, but they should not replace
+the Playwright flow when a regression-prone browser interaction can be automated.
 
 ## Quality Scenario Mapping
 

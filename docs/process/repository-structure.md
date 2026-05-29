@@ -49,8 +49,8 @@ The GitHub automation tree contains repository-owned configuration for GitHub-ho
 
 - `.github/workflows/`
     - Contains GitHub Actions workflow files.
-    - Currently contains the frontend CI workflow that verifies frontend formatting, linting, tests, and production
-      builds through `pnpm check`.
+    - Currently contains the frontend CI workflow that verifies frontend formatting, linting, Vitest tests, production
+      builds, and Playwright WebKit browser UI tests.
 
 ## Documentation Layout
 
@@ -127,6 +127,9 @@ frontend/
 │   ├── lib/
 │   ├── index.css
 │   └── main.tsx
+├── tests/
+│   └── browser-ui/
+├── playwright.config.ts
 └── index.html
 ```
 
@@ -160,3 +163,8 @@ frontend/
     - Contains global frontend styles and Tailwind CSS setup.
 - `frontend/src/main.tsx`
     - Contains the React application entry point.
+- `frontend/tests/browser-ui/`
+    - Contains Playwright browser UI tests that run against the Vite-served frontend.
+    - These tests verify real rendered flows separately from Vitest and jsdom.
+- `frontend/playwright.config.ts`
+    - Configures the WebKit browser UI verification layer and the Vite development server used by Playwright.

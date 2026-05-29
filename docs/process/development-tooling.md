@@ -18,6 +18,7 @@ These tools support implementation, documentation, design refinement, version co
 | Inline AI assistance    | GitHub Copilot           | Supports short ideation and inline help.                  | [Copilot][copilot]               |
 | Agentic AI assistance   | Codex                    | Supports larger docs and implementation tasks.            | [Codex][codex]                   |
 | Design and prototyping  | Figma                    | Stores design artifacts and interactive prototypes.       | [Figma][figma]                   |
+| Browser UI verification | Playwright               | Runs repeatable WebKit checks for rendered frontend flows. | [Playwright][playwright]         |
 | Version control         | git                      | Tracks local history and scoped changes.                  | [git][git]                       |
 | Repository hosting      | GitHub                   | Hosts the repository and pull-request review.             | [GitHub][github]                 |
 | Continuous integration  | GitHub Actions           | Runs the tracked frontend CI workflow.                    | [GitHub Actions][github-actions] |
@@ -40,6 +41,8 @@ There is intentionally no local Dependabot configuration file at this stage.
 [codex]: https://openai.com/codex/
 
 [figma]: https://www.figma.com
+
+[playwright]: https://playwright.dev
 
 [git]: https://git-scm.com
 

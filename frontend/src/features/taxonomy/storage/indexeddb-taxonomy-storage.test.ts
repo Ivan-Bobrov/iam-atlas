@@ -18,6 +18,7 @@ import {
   assertUpdatedTaxonomyNodeResult,
   assertValidTaxonomyTree,
   createDeletionTaxonomyFixture,
+  createTaxonomyNodeFixture,
   createValidTaxonomyNodeFormValue,
   createWideTaxonomyFixture,
 } from "@/features/taxonomy/test-data/taxonomy-scenario-fixtures"
@@ -149,6 +150,24 @@ describe("indexedDbTaxonomyStorage", () => {
     })
   }
 
+  async function expectStoredSnapshotRejectedWithoutRewrite({
+    expectedStoredSnapshot,
+    snapshot,
+  }: {
+    expectedStoredSnapshot: Record<string, unknown>
+    snapshot: Record<string, unknown>
+  }) {
+    await putRawSnapshot(indexedDBFactory, snapshot)
+
+    await expect(createStorage().loadSnapshot()).rejects.toThrow(
+      "The stored taxonomy snapshot is invalid."
+    )
+
+    expect(await readRawSnapshot(indexedDBFactory)).toMatchObject(
+      expectedStoredSnapshot
+    )
+  }
+
   it("initializes an empty database from canonical JSON", async () => {
     const result = await createStorage().loadSnapshot()
 
@@ -204,18 +223,68 @@ describe("indexedDbTaxonomyStorage", () => {
   })
 
   it("rejects invalid stored snapshots instead of normalizing corrupted data", async () => {
-    await putRawSnapshot(indexedDBFactory, {
-      id: ACTIVE_TAXONOMY_SNAPSHOT_ID,
-      nodes: "not-node-records",
+    await expectStoredSnapshotRejectedWithoutRewrite({
+      expectedStoredSnapshot: {
+        id: ACTIVE_TAXONOMY_SNAPSHOT_ID,
+        nodes: "not-node-records",
+      },
+      snapshot: {
+        id: ACTIVE_TAXONOMY_SNAPSHOT_ID,
+        nodes: "not-node-records",
+      },
+    })
+  })
+
+  it("rejects array-shaped stored snapshots with invalid node records", async () => {
+    const invalidSnapshot = {
+      ...createTaxonomySnapshotFromCanonicalBundle(canonicalTaxonomyBundle),
+      nodes: [
+        {
+          ...canonicalTaxonomyBundle.taxonomy.nodes[0],
+          supportingSources: "not-source-records",
+        },
+      ],
+    }
+
+    await expectStoredSnapshotRejectedWithoutRewrite({
+      expectedStoredSnapshot: {
+        nodes: [
+          expect.objectContaining({
+            supportingSources: "not-source-records",
+          }),
+        ],
+      },
+      snapshot: invalidSnapshot as unknown as Record<string, unknown>,
+    })
+  })
+
+  it("rejects array-shaped stored snapshots with invalid hierarchy records", async () => {
+    const rootNode = createTaxonomyNodeFixture({
+      id: "n-invalid-snapshot-root",
+      parentId: null,
+      shortLabel: "Invalid Snapshot Root",
+    })
+    const orphanNode = createTaxonomyNodeFixture({
+      id: "n-invalid-snapshot-orphan",
+      parentId: "n-missing-parent",
+      shortLabel: "Invalid Snapshot Orphan",
     })
 
-    await expect(createStorage().loadSnapshot()).rejects.toThrow(
-      "The stored taxonomy snapshot is invalid."
-    )
-
-    expect(await readRawSnapshot(indexedDBFactory)).toMatchObject({
-      id: ACTIVE_TAXONOMY_SNAPSHOT_ID,
-      nodes: "not-node-records",
+    await expectStoredSnapshotRejectedWithoutRewrite({
+      expectedStoredSnapshot: {
+        nodes: [
+          expect.objectContaining({
+            id: rootNode.id,
+          }),
+          expect.objectContaining({
+            parentId: "n-missing-parent",
+          }),
+        ],
+      },
+      snapshot: {
+        ...createTaxonomySnapshotFromCanonicalBundle(canonicalTaxonomyBundle),
+        nodes: [rootNode, orphanNode],
+      } as unknown as Record<string, unknown>,
     })
   })
 

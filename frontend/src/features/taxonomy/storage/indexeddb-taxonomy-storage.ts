@@ -2,6 +2,7 @@ import {
   canonicalTaxonomyBundle,
   type CanonicalTaxonomyBundle,
 } from "@/features/taxonomy/data/canonical-taxonomy"
+import { validateTaxonomyNodes } from "@/features/taxonomy/data/taxonomy-runtime-validation"
 
 import {
   createTaxonomyNodesFingerprint,
@@ -130,15 +131,21 @@ async function writeActiveSnapshot(
 }
 
 function isObject(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null
+  return typeof value === "object" && value !== null && !Array.isArray(value)
 }
 
 function normalizeStoredSnapshot(value: unknown): TaxonomySnapshot {
-  if (!isObject(value) || !Array.isArray(value.nodes)) {
+  if (!isObject(value)) {
     throw new Error("The stored taxonomy snapshot is invalid.")
   }
 
-  const nodes = value.nodes as TaxonomySnapshot["nodes"]
+  const nodesResult = validateTaxonomyNodes(value.nodes)
+
+  if (nodesResult.status === "invalid") {
+    throw new Error("The stored taxonomy snapshot is invalid.")
+  }
+
+  const nodes = nodesResult.nodes
 
   return {
     baseCanonicalFingerprint:

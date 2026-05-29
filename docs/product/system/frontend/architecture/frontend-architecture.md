@@ -149,6 +149,10 @@ The active snapshot contains canonical flat node records and storage metadata su
 revision, update timestamp, and deterministic fingerprints.
 It must not persist derived indexes, visible graph layout, search results, selected node details, or React Flow view
 models.
+The taxonomy data boundary must validate complete taxonomy node records and hierarchy when it accepts data from bundled
+canonical JSON, imported canonical bundles, or persisted IndexedDB snapshots.
+This keeps canonical data, JSON exchange, and local persistence aligned to the same runtime schema instead of relying on
+casts or shallow adapter checks.
 
 The storage boundary exposes load and save operations for complete taxonomy snapshots.
 Snapshot storage is the preferred first implementation because IAM Atlas currently works with modest taxonomy sizes and

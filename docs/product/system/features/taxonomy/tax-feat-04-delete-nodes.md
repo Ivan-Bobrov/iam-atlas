@@ -1,44 +1,42 @@
 # TAX-FEAT-04: Delete Nodes
 
-This feature enables users to remove nodes from the taxonomy when parts of the structure are no longer needed, have been
-created in error, or must be replaced by a different structure.
-It supports controlled reduction of the taxonomy while preserving a valid hierarchy and ensuring that the visible
-representation stays aligned with the stored data.
+This feature lets users remove taxonomy nodes when part of the structure is no longer needed, was created in error, or
+must be replaced.
+It supports controlled reduction while preserving a valid hierarchy and keeping the visible representation aligned with
+stored data.
 
 ## Scope
 
-- [x] The system shall allow the user to see which node is selected for deletion before the operation is confirmed.
-- [x] The system shall ask the user to confirm the deletion before the operation is performed and notify the user that
+- The system shall allow the user to see which node is selected for deletion before the operation is confirmed.
+- The system shall ask the user to confirm the deletion before the operation is performed and notify the user that
   deleting a node also deletes all of its descendant nodes.
-- [x] When a node is deleted, the system shall remove that node together with all of its descendant nodes from the
+- When a node is deleted, the system shall remove that node together with all of its descendant nodes from the
   taxonomy.
-- [x] After a valid deletion, the system shall update the taxonomy structure so that the remaining hierarchy stays
+- After a valid deletion, the system shall update the taxonomy structure so that the remaining hierarchy stays
   valid and all affected visible node positions are updated accordingly.
-- [x] The system shall confirm successful deletion through visible system feedback.
+- The system shall confirm successful deletion through visible system feedback.
 
 ## Constraints
 
-- [x] The root node shall not be deletable.
-- [x] If node deletion fails, the system shall preserve the existing taxonomy state and inform the user that the
+- The root node shall not be deletable.
+- If node deletion fails, the system shall preserve the existing taxonomy state and inform the user that the
   operation was not completed.
-- [x] Custom taxonomy changes deleted through this workflow shall be stored in the active local IndexedDB snapshot.
+- Custom taxonomy changes deleted through this workflow shall be stored in the active local IndexedDB snapshot.
   The delete-node workflow shall not write taxonomy JSON files or perform full-taxonomy JSON exchange.
 
 ## Quality Alignment
 
 ### Maintainability
 
-This feature supports maintainability when node deletion is implemented as a clear workflow that separates selection,
-confirmation, hierarchy update, visualization update, and persistence while still keeping them coordinated.
-That structure reduces the risk that later changes in one part of the deletion process will unintentionally affect
-unrelated behavior.
-It also makes future refinement easier, for example if deletion rules, confirmation behavior, or persistence details
-need to be adjusted later.
+This feature supports maintainability when node deletion separates selection, confirmation, hierarchy updates,
+visualization updates, and persistence while keeping them coordinated.
+That structure reduces the risk that later deletion changes will affect unrelated behavior.
+It also keeps deletion rules, confirmation behavior, and persistence details easier to refine.
 
 ### Reliability
 
-This feature supports reliability by ensuring that node deletion removes only the intended part of the taxonomy and
-leaves the remaining structure valid and restorable.
+This feature supports reliability by removing only the intended part of the taxonomy and leaving the remaining structure
+valid and restorable.
 Users must be able to delete nodes without causing broken parent-child relationships, duplicated visible nodes, orphaned
 descendants, or inconsistent stored state.
 
@@ -59,17 +57,16 @@ descendants, or inconsistent stored state.
 ### Interaction Capability
 
 This feature supports interaction capability by making deletion understandable and deliberate.
-The user should be able to identify which node is being deleted, understand the structural consequence of the operation,
-and recognize whether the deletion succeeded.
-Once the deletion is completed, the updated hierarchy should be visible immediately so the result can be verified
-without ambiguity.
+Users should be able to identify the node being deleted, understand the structural consequence, and tell whether the
+deletion succeeded.
+After deletion, the updated hierarchy should be visible immediately so users can verify the result without ambiguity.
 
 ### Performance Efficiency
 
 This feature supports performance efficiency by keeping node deletion responsive during local use.
-Removing a node, updating the remaining hierarchy, and refreshing the visible taxonomy should complete quickly enough
-that deletion feels direct and does not interrupt the user's workflow.
-The key concern is responsive behavior under realistic local workload rather than high-volume throughput.
+Removing a node, updating the remaining hierarchy, and refreshing the visible taxonomy should feel direct and should not
+interrupt the user's workflow.
+The main concern is responsive behavior under realistic local workload, not high-volume throughput.
 
 #### Quality Scenarios
 
@@ -96,8 +93,8 @@ The key concern is responsive behavior under realistic local workload rather tha
 
 ### Flexibility
 
-This feature contributes to flexibility because node deletion works within the local setup of IAM Atlas and does not
-depend on external services or cloud infrastructure.
-That keeps the feature easy to run, test, and demonstrate in the project environment.
-At the same time, it leaves room to refine deletion rules, confirmation behavior, or persistence details later without
-changing the feature's core purpose.
+This feature contributes to flexibility because node deletion works in the local IAM Atlas setup without external
+services or cloud infrastructure.
+That keeps the feature easy to run, test, and demonstrate.
+It also leaves room to refine deletion rules, confirmation behavior, or persistence later without changing the feature's
+core purpose.

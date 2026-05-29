@@ -1,18 +1,22 @@
 import canonicalTaxonomyBundleJson from "./canonical-taxonomy.json"
 
-import type { TaxonomyNode } from "@/features/taxonomy/model/taxonomy-node"
+import {
+  validateCanonicalTaxonomyBundle,
+  type CanonicalTaxonomyBundle,
+} from "./taxonomy-runtime-validation"
 
-export type CanonicalTaxonomyBundle = {
-  format: "iam-atlas-canonical-taxonomy"
-  formatVersion: 1
-  taxonomy: {
-    nodes: readonly TaxonomyNode[]
-    revision: string
-    rootNodeId: string
-    schemaVersion: 1
-    updatedAt: string
+export type { CanonicalTaxonomyBundle } from "./taxonomy-runtime-validation"
+
+function loadCanonicalTaxonomyBundle(): CanonicalTaxonomyBundle {
+  const result = validateCanonicalTaxonomyBundle(canonicalTaxonomyBundleJson)
+
+  if (result.status === "invalid") {
+    throw new Error(
+      `Bundled canonical taxonomy data is invalid: ${result.message}`
+    )
   }
+
+  return result.bundle
 }
 
-export const canonicalTaxonomyBundle =
-  canonicalTaxonomyBundleJson as CanonicalTaxonomyBundle
+export const canonicalTaxonomyBundle = loadCanonicalTaxonomyBundle()

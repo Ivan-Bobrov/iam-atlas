@@ -1,0 +1,4 @@
+interface:
+  display_name: "AI-Supported DDD"
+  short_description: "Keep IAM Atlas docs, tests, and code aligned"
+  default_prompt: "Use $ai-supported-ddd to implement a behavior-changing IAM Atlas change with documentation, tests, and code kept in sync."

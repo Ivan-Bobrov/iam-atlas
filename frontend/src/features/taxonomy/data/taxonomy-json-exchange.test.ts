@@ -27,6 +27,7 @@ import {
 } from "./taxonomy-json-exchange"
 
 import {
+  createTaxonomyNodesFingerprint,
   createTaxonomySnapshotFromCanonicalBundle,
   prepareTaxonomySnapshotForSave,
 } from "../storage/taxonomy-snapshot"
@@ -149,21 +150,58 @@ describe("taxonomy JSON exchange", () => {
     ).toBe("iam-atlas-taxonomy-2026-05-25T10-15-30-456Z.json")
   })
 
-  it("parses a valid canonical taxonomy bundle and creates an imported active snapshot", () => {
-    const importedBundle = expectValidBundle(createBundle())
+  it("replaces taxonomy records from an imported bundle while preserving local base metadata", () => {
+    const currentSnapshot = prepareTaxonomySnapshotForSave({
+      ...canonicalSnapshot,
+      nodes: canonicalSnapshot.nodes.map((node) =>
+        node.id === "n-authentication"
+          ? {
+              ...node,
+              fullLabel: "Current Authentication",
+              shortLabel: "Current Auth",
+            }
+          : node
+      ),
+      updatedAt: "2026-05-24T00:00:00.000Z",
+    })
+    const importedNodes = canonicalTaxonomyBundle.taxonomy.nodes.map((node) =>
+      node.id === "n-authentication"
+        ? {
+            ...node,
+            fullLabel: "Imported Authentication",
+            shortLabel: "Imported Auth",
+          }
+        : node
+    )
+    const importedBundle = expectValidBundle(
+      createBundle({
+        nodes: importedNodes,
+        revision: "imported-review-revision",
+        updatedAt: "2026-05-25T00:00:00.000Z",
+      })
+    )
     const importedSnapshot = createTaxonomySnapshotFromImportedBundle({
       bundle: importedBundle,
-      currentSnapshot: canonicalSnapshot,
+      currentSnapshot,
     })
 
     expect(importedSnapshot).toMatchObject({
-      baseCanonicalFingerprint: canonicalSnapshot.baseCanonicalFingerprint,
-      baseCanonicalRevision: canonicalSnapshot.baseCanonicalRevision,
-      schemaVersion: 1,
+      baseCanonicalFingerprint: currentSnapshot.baseCanonicalFingerprint,
+      baseCanonicalRevision: currentSnapshot.baseCanonicalRevision,
+      schemaVersion: importedBundle.taxonomy.schemaVersion,
       updatedAt: "2026-05-25T00:00:00.000Z",
     })
     expect(importedSnapshot.nodes).toEqual(importedBundle.taxonomy.nodes)
-    expect(importedSnapshot.nodesFingerprint).not.toBe("")
+    expect(importedSnapshot.nodes).not.toEqual(currentSnapshot.nodes)
+    expect(importedSnapshot.baseCanonicalRevision).not.toBe(
+      importedBundle.taxonomy.revision
+    )
+    expect(importedSnapshot.nodesFingerprint).toBe(
+      createTaxonomyNodesFingerprint(importedBundle.taxonomy.nodes)
+    )
+    expect(importedSnapshot.nodesFingerprint).not.toBe(
+      currentSnapshot.nodesFingerprint
+    )
   })
 
   it.each([

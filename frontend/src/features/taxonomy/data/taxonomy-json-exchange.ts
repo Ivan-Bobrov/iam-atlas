@@ -378,6 +378,7 @@ export function createTaxonomySnapshotFromImportedBundle({
   bundle,
   currentSnapshot,
 }: CreateTaxonomySnapshotFromImportedBundleOptions): TaxonomySnapshot {
+  // Imported bundles replace taxonomy content, not the local canonical baseline used for upgrade decisions.
   return prepareTaxonomySnapshotForSave({
     ...currentSnapshot,
     nodes: bundle.taxonomy.nodes,

@@ -171,8 +171,10 @@ persistent history, collaboration, or merge workflows that cannot be served well
 JSON import and export use this same complete-snapshot boundary.
 The exchange workflow transforms between a public canonical taxonomy JSON bundle and the active local snapshot without
 making UI components depend on IndexedDB.
-Imported bundles are validated before they replace the active snapshot, and exported bundles omit browser-storage
-metadata and derived UI state.
+Imported bundles are validated before they replace the active taxonomy content in the snapshot.
+Import preserves IndexedDB-only base canonical metadata, so public bundle revisions remain review metadata unless a
+maintainer promotes the exported JSON into bundled canonical data.
+Exported bundles omit browser-storage metadata and derived UI state.
 The current UI exposes these actions through the existing `Taxonomy/CanvasToolbar` visual surface.
 This intentionally extends the design-system toolbar from viewport-only controls to taxonomy workspace exchange actions
 while preserving the same floating-control spacing, icon size, radius, and shadow treatment.

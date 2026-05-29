@@ -12,7 +12,9 @@ import {
 import {
   ACTIVE_TAXONOMY_SNAPSHOT_ID,
   type TaxonomyLoadSnapshotResult,
+  type TaxonomySaveSnapshotOptions,
   type TaxonomySnapshot,
+  TaxonomySnapshotWriteConflictError,
   type TaxonomyStorage,
 } from "./taxonomy-storage"
 
@@ -128,6 +130,91 @@ async function writeActiveSnapshot(
 
   transaction.objectStore(TAXONOMY_SNAPSHOT_STORE_NAME).put(snapshot)
   await completion
+}
+
+async function writeActiveSnapshotIfCurrent({
+  database,
+  expectedNodesFingerprint,
+  snapshot,
+}: {
+  database: IDBDatabase
+  expectedNodesFingerprint: string
+  snapshot: TaxonomySnapshot
+}) {
+  const transaction = database.transaction(
+    TAXONOMY_SNAPSHOT_STORE_NAME,
+    "readwrite"
+  )
+  const completion = waitForTransaction(transaction)
+  const objectStore = transaction.objectStore(TAXONOMY_SNAPSHOT_STORE_NAME)
+  let guardedWriteError: unknown
+  const guardedWriteRequest = new Promise<void>((resolve, reject) => {
+    const rejectGuardedWrite = (error: unknown) => {
+      guardedWriteError = error
+
+      try {
+        transaction.abort()
+      } catch {
+        // The transaction may already be completing after a request failure.
+      }
+
+      reject(error)
+    }
+    const readRequest = objectStore.get(ACTIVE_TAXONOMY_SNAPSHOT_ID)
+
+    readRequest.onerror = () => {
+      rejectGuardedWrite(
+        readRequest.error ?? new Error("Taxonomy storage request failed.")
+      )
+    }
+    readRequest.onsuccess = () => {
+      if (!readRequest.result) {
+        rejectGuardedWrite(new TaxonomySnapshotWriteConflictError())
+
+        return
+      }
+
+      let activeSnapshot: TaxonomySnapshot
+
+      try {
+        activeSnapshot = normalizeStoredSnapshot(readRequest.result)
+      } catch (error) {
+        rejectGuardedWrite(error)
+
+        return
+      }
+
+      if (activeSnapshot.nodesFingerprint !== expectedNodesFingerprint) {
+        rejectGuardedWrite(new TaxonomySnapshotWriteConflictError())
+
+        return
+      }
+
+      try {
+        const writeRequest = objectStore.put(snapshot)
+
+        writeRequest.onerror = () => {
+          rejectGuardedWrite(
+            writeRequest.error ?? new Error("Taxonomy storage request failed.")
+          )
+        }
+        writeRequest.onsuccess = () => {
+          resolve()
+        }
+      } catch (error) {
+        rejectGuardedWrite(error)
+      }
+    }
+  })
+
+  try {
+    await guardedWriteRequest
+    await completion
+  } catch (error) {
+    await completion.catch(() => {})
+
+    throw guardedWriteError ?? error
+  }
 }
 
 function isObject(value: unknown): value is Record<string, unknown> {
@@ -251,12 +338,19 @@ export function createIndexedDbTaxonomyStorage({
       }
     },
 
-    async saveSnapshot(snapshot: TaxonomySnapshot) {
+    async saveSnapshot(
+      snapshot: TaxonomySnapshot,
+      { expectedNodesFingerprint }: TaxonomySaveSnapshotOptions
+    ) {
       const preparedSnapshot = prepareTaxonomySnapshotForSave(snapshot)
       const database = await openDatabase()
 
       try {
-        await writeActiveSnapshot(database, preparedSnapshot)
+        await writeActiveSnapshotIfCurrent({
+          database,
+          expectedNodesFingerprint,
+          snapshot: preparedSnapshot,
+        })
       } finally {
         database.close()
       }

@@ -23,7 +23,21 @@ export type TaxonomyLoadSnapshotResult = {
   status: TaxonomyLoadSnapshotStatus
 }
 
+export type TaxonomySaveSnapshotOptions = {
+  expectedNodesFingerprint: string
+}
+
+export class TaxonomySnapshotWriteConflictError extends Error {
+  constructor() {
+    super("The active taxonomy snapshot changed before it could be saved.")
+    this.name = "TaxonomySnapshotWriteConflictError"
+  }
+}
+
 export type TaxonomyStorage = {
   loadSnapshot: () => Promise<TaxonomyLoadSnapshotResult>
-  saveSnapshot: (snapshot: TaxonomySnapshot) => Promise<TaxonomySnapshot>
+  saveSnapshot: (
+    snapshot: TaxonomySnapshot,
+    options: TaxonomySaveSnapshotOptions
+  ) => Promise<TaxonomySnapshot>
 }

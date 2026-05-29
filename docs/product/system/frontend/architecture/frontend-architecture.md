@@ -154,11 +154,16 @@ canonical JSON, imported canonical bundles, or persisted IndexedDB snapshots.
 This keeps canonical data, JSON exchange, and local persistence aligned to the same runtime schema instead of relying on
 casts or shallow adapter checks.
 
-The storage boundary exposes load and save operations for complete taxonomy snapshots.
+The storage boundary exposes load and guarded save operations for complete taxonomy snapshots.
 Snapshot storage is the preferred first implementation because IAM Atlas currently works with modest taxonomy sizes and
 because taxonomy validity is a whole-structure concern.
 Exactly one root, no orphan nodes, no cycles, and unique identifiers are easier to preserve when the workspace saves a
 validated complete snapshot.
+Taxonomy-changing workspace commands must be serialized through one workspace mutation path.
+Each user-initiated save must be written against the latest committed active snapshot fingerprint, so an older pending
+operation cannot overwrite a newer active taxonomy snapshot.
+If another tab or delayed writer changes the active snapshot first, the guarded save must fail instead of replacing that
+newer taxonomy state.
 
 When the app ships a newer bundled canonical taxonomy, the adapter compares the existing local snapshot with the
 canonical revision it was based on.

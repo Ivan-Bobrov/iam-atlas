@@ -47,10 +47,12 @@ import { createTaxonomyBreadcrumbItems } from "@/features/taxonomy/model/taxonom
 import { searchTaxonomyNodes } from "@/features/taxonomy/search/taxonomy-search"
 import { indexedDbTaxonomyStorage } from "@/features/taxonomy/storage/indexeddb-taxonomy-storage"
 import { showOutdatedCanonicalSnapshotAlertOnce } from "@/features/taxonomy/storage/outdated-canonical-snapshot-alert"
-import type {
-  TaxonomyLoadSnapshotResult,
-  TaxonomySnapshot,
-  TaxonomyStorage,
+import {
+  TaxonomySnapshotWriteConflictError,
+  type TaxonomyLoadSnapshotResult,
+  type TaxonomyLoadSnapshotStatus,
+  type TaxonomySnapshot,
+  type TaxonomyStorage,
 } from "@/features/taxonomy/storage/taxonomy-storage"
 import { cn } from "@/lib/utils"
 
@@ -88,8 +90,19 @@ type TaxonomySidebarState =
     }
   | null
 
+type TaxonomyMutationKind = "create" | "delete" | "import" | "update"
+
+type TaxonomyMutationCommand = (
+  snapshot: TaxonomySnapshot
+) => Promise<void> | void
+
 const emptyTaxonomyNodes: readonly TaxonomyNode[] = []
 const taxonomyWorkflowStatusTimeoutMs = 4_000
+const taxonomyInvalidImportMessage =
+  "Taxonomy JSON import could not be completed. Choose a supported IAM Atlas taxonomy JSON file."
+const taxonomyMutationFailureMessage = "Taxonomy update could not be completed."
+const taxonomyStaleWriteMessage =
+  "Taxonomy changed before this update could be saved. Review the latest taxonomy and try again."
 
 function getTaxonomySearchControlStyle({
   isTaxonomySidebarOpen,
@@ -213,6 +226,24 @@ function startTaxonomyJsonDownload({
   URL.revokeObjectURL(objectUrl)
 }
 
+function isTaxonomySnapshotWriteConflict(error: unknown) {
+  return error instanceof TaxonomySnapshotWriteConflictError
+}
+
+function saveTaxonomyMutationSnapshot({
+  currentSnapshot,
+  nextSnapshot,
+  storage,
+}: {
+  currentSnapshot: TaxonomySnapshot
+  nextSnapshot: TaxonomySnapshot
+  storage: TaxonomyStorage
+}) {
+  return storage.saveSnapshot(nextSnapshot, {
+    expectedNodesFingerprint: currentSnapshot.nodesFingerprint,
+  })
+}
+
 export function TaxonomyPage({
   generateNodeId,
   onDetailsSidebarOpenChange,
@@ -233,22 +264,24 @@ export function TaxonomyPage({
     null | string
   >(null)
   const [focusedNodeId, setFocusedNodeId] = useState<null | string>(null)
-  const [isCreatingNode, setIsCreatingNode] = useState(false)
   const [createNodeSubmitError, setCreateNodeSubmitError] = useState<
     null | string
   >(null)
-  const [isUpdatingNode, setIsUpdatingNode] = useState(false)
   const [updateNodeSubmitError, setUpdateNodeSubmitError] = useState<
     null | string
   >(null)
-  const [isDeletingNode, setIsDeletingNode] = useState(false)
-  const [isImportingTaxonomyJson, setIsImportingTaxonomyJson] = useState(false)
+  const [activeTaxonomyMutation, setActiveTaxonomyMutation] =
+    useState<null | TaxonomyMutationKind>(null)
   const [importedTaxonomyFitRequestId, setImportedTaxonomyFitRequestId] =
     useState(0)
   const [workflowStatus, setWorkflowStatus] = useState<null | string>(null)
   const taxonomyJsonFileInputRef = useRef<HTMLInputElement>(null)
+  const latestSnapshotRef = useRef<null | TaxonomySnapshot>(null)
+  const taxonomyMutationQueueRef = useRef<Promise<void>>(Promise.resolve())
   useEffect(() => {
     let isCurrentLoad = true
+
+    latestSnapshotRef.current = null
 
     storage
       .loadSnapshot()
@@ -257,6 +290,7 @@ export function TaxonomyPage({
           return
         }
 
+        latestSnapshotRef.current = result.snapshot
         setExpandedNodeIds(
           deriveExpandableTaxonomyNodeIds(result.snapshot.nodes)
         )
@@ -271,6 +305,7 @@ export function TaxonomyPage({
           return
         }
 
+        latestSnapshotRef.current = null
         setLoadState({ status: "error" })
       })
 
@@ -529,6 +564,59 @@ export function TaxonomyPage({
     selectedNodeDetails !== null ||
     createNodeDetails !== null ||
     editNodeDetails !== null
+  const isTaxonomyMutationPending = activeTaxonomyMutation !== null
+  const commitTaxonomySnapshot = useCallback(
+    ({
+      snapshot,
+      status,
+    }: {
+      snapshot: TaxonomySnapshot
+      status?: TaxonomyLoadSnapshotStatus
+    }) => {
+      latestSnapshotRef.current = snapshot
+      setLoadState((currentLoadState) =>
+        currentLoadState.status === "loaded"
+          ? {
+              result: {
+                ...currentLoadState.result,
+                ...(status === undefined ? {} : { status }),
+                snapshot,
+              },
+              status: "loaded",
+            }
+          : currentLoadState
+      )
+    },
+    []
+  )
+  const enqueueTaxonomyMutation = useCallback(
+    (kind: TaxonomyMutationKind, command: TaxonomyMutationCommand) => {
+      const queuedMutation = taxonomyMutationQueueRef.current
+        .catch(() => {})
+        .then(async () => {
+          const currentSnapshot = latestSnapshotRef.current
+
+          if (!currentSnapshot) {
+            return
+          }
+
+          setActiveTaxonomyMutation(kind)
+
+          try {
+            await command(currentSnapshot)
+          } catch {
+            setWorkflowStatus(taxonomyMutationFailureMessage)
+          } finally {
+            setActiveTaxonomyMutation(null)
+          }
+        })
+
+      taxonomyMutationQueueRef.current = queuedMutation.catch(() => {})
+
+      return queuedMutation
+    },
+    []
+  )
 
   const handleSubmitCreateNode = useCallback(
     async (value: SanitizedTaxonomyNodeFormValue) => {
@@ -536,64 +624,69 @@ export function TaxonomyPage({
         return
       }
 
-      setIsCreatingNode(true)
       setCreateNodeSubmitError(null)
 
-      const creationResult = createTaxonomyNodeFromForm({
-        ...(generateNodeId ? { generateNodeId } : {}),
-        nodes: loadState.result.snapshot.nodes,
-        parentId: sidebarState.parentNodeId,
-        value,
-      })
-
-      if (creationResult.status === "invalid") {
-        setCreateNodeSubmitError("Node creation could not be completed.")
-        setIsCreatingNode(false)
-
-        return
-      }
-
-      try {
-        const savedSnapshot = await storage.saveSnapshot({
-          ...loadState.result.snapshot,
-          nodes: creationResult.nodes,
-          updatedAt: new Date().toISOString(),
+      void enqueueTaxonomyMutation("create", async (currentSnapshot) => {
+        const creationResult = createTaxonomyNodeFromForm({
+          ...(generateNodeId ? { generateNodeId } : {}),
+          nodes: currentSnapshot.nodes,
+          parentId: sidebarState.parentNodeId,
+          value,
         })
 
-        setLoadState((currentLoadState) =>
-          currentLoadState.status === "loaded"
-            ? {
-                result: {
-                  ...currentLoadState.result,
-                  snapshot: savedSnapshot,
-                },
-                status: "loaded",
-              }
-            : currentLoadState
-        )
-        setExpandedNodeIds((currentExpandedNodeIds) => {
-          const nextExpandedNodeIds = new Set(currentExpandedNodeIds)
+        if (creationResult.status === "invalid") {
+          setCreateNodeSubmitError("Node creation could not be completed.")
 
-          if (creationResult.node.parentId) {
-            nextExpandedNodeIds.add(creationResult.node.parentId)
+          return
+        }
+
+        try {
+          const savedSnapshot = await saveTaxonomyMutationSnapshot({
+            currentSnapshot,
+            nextSnapshot: {
+              ...currentSnapshot,
+              nodes: creationResult.nodes,
+              updatedAt: new Date().toISOString(),
+            },
+            storage,
+          })
+
+          commitTaxonomySnapshot({ snapshot: savedSnapshot })
+          setExpandedNodeIds((currentExpandedNodeIds) => {
+            const nextExpandedNodeIds = new Set(currentExpandedNodeIds)
+
+            if (creationResult.node.parentId) {
+              nextExpandedNodeIds.add(creationResult.node.parentId)
+            }
+
+            return nextExpandedNodeIds
+          })
+          setSelectedNodeId(creationResult.node.id)
+          setSidebarState({
+            mode: "details",
+            nodeId: creationResult.node.id,
+          })
+          setFocusedNodeId(creationResult.node.id)
+          setWorkflowStatus(`Created node ${creationResult.node.shortLabel}.`)
+        } catch (error) {
+          if (isTaxonomySnapshotWriteConflict(error)) {
+            setWorkflowStatus(taxonomyStaleWriteMessage)
+
+            return
           }
 
-          return nextExpandedNodeIds
-        })
-        setSelectedNodeId(creationResult.node.id)
-        setSidebarState({
-          mode: "details",
-          nodeId: creationResult.node.id,
-        })
-        setFocusedNodeId(creationResult.node.id)
-        setWorkflowStatus(`Created node ${creationResult.node.shortLabel}.`)
-      } catch {
-        setCreateNodeSubmitError("Node creation could not be saved.")
-      } finally {
-        setIsCreatingNode(false)
-      }
+          setCreateNodeSubmitError("Node creation could not be saved.")
+        }
+      })
     },
-    [generateNodeId, loadState, sidebarState, storage]
+    [
+      commitTaxonomySnapshot,
+      enqueueTaxonomyMutation,
+      generateNodeId,
+      loadState.status,
+      sidebarState,
+      storage,
+    ]
   )
   const handleSubmitUpdateNode = useCallback(
     async (value: SanitizedTaxonomyNodeFormValue) => {
@@ -601,68 +694,72 @@ export function TaxonomyPage({
         return
       }
 
-      setIsUpdatingNode(true)
       setUpdateNodeSubmitError(null)
 
-      const updateResult = updateTaxonomyNodeFromForm({
-        nodeId: sidebarState.nodeId,
-        nodes: loadState.result.snapshot.nodes,
-        value,
-      })
-
-      if (updateResult.status === "invalid") {
-        setUpdateNodeSubmitError("Node modification could not be completed.")
-        setIsUpdatingNode(false)
-
-        return
-      }
-
-      try {
-        const savedSnapshot = await storage.saveSnapshot({
-          ...loadState.result.snapshot,
-          nodes: updateResult.nodes,
-          updatedAt: new Date().toISOString(),
-        })
-        const updatedNodesById = indexTaxonomyNodesById(updateResult.nodes)
-        const updatedNodePath = deriveTaxonomyNodePath({
-          nodeId: updateResult.node.id,
-          nodesById: updatedNodesById,
+      void enqueueTaxonomyMutation("update", async (currentSnapshot) => {
+        const updateResult = updateTaxonomyNodeFromForm({
+          nodeId: sidebarState.nodeId,
+          nodes: currentSnapshot.nodes,
+          value,
         })
 
-        setLoadState((currentLoadState) =>
-          currentLoadState.status === "loaded"
-            ? {
-                result: {
-                  ...currentLoadState.result,
-                  snapshot: savedSnapshot,
-                },
-                status: "loaded",
-              }
-            : currentLoadState
-        )
-        setExpandedNodeIds((currentExpandedNodeIds) => {
-          const nextExpandedNodeIds = new Set(currentExpandedNodeIds)
+        if (updateResult.status === "invalid") {
+          setUpdateNodeSubmitError("Node modification could not be completed.")
 
-          for (const pathNode of updatedNodePath) {
-            nextExpandedNodeIds.add(pathNode.id)
+          return
+        }
+
+        try {
+          const savedSnapshot = await saveTaxonomyMutationSnapshot({
+            currentSnapshot,
+            nextSnapshot: {
+              ...currentSnapshot,
+              nodes: updateResult.nodes,
+              updatedAt: new Date().toISOString(),
+            },
+            storage,
+          })
+          const savedNodesById = indexTaxonomyNodesById(savedSnapshot.nodes)
+          const updatedNodePath = deriveTaxonomyNodePath({
+            nodeId: updateResult.node.id,
+            nodesById: savedNodesById,
+          })
+
+          commitTaxonomySnapshot({ snapshot: savedSnapshot })
+          setExpandedNodeIds((currentExpandedNodeIds) => {
+            const nextExpandedNodeIds = new Set(currentExpandedNodeIds)
+
+            for (const pathNode of updatedNodePath) {
+              nextExpandedNodeIds.add(pathNode.id)
+            }
+
+            return nextExpandedNodeIds
+          })
+          setSelectedNodeId(updateResult.node.id)
+          setSidebarState({
+            mode: "details",
+            nodeId: updateResult.node.id,
+          })
+          setFocusedNodeId(updateResult.node.id)
+          setWorkflowStatus(`Updated node ${updateResult.node.shortLabel}.`)
+        } catch (error) {
+          if (isTaxonomySnapshotWriteConflict(error)) {
+            setWorkflowStatus(taxonomyStaleWriteMessage)
+
+            return
           }
 
-          return nextExpandedNodeIds
-        })
-        setSelectedNodeId(updateResult.node.id)
-        setSidebarState({
-          mode: "details",
-          nodeId: updateResult.node.id,
-        })
-        setFocusedNodeId(updateResult.node.id)
-        setWorkflowStatus(`Updated node ${updateResult.node.shortLabel}.`)
-      } catch {
-        setUpdateNodeSubmitError("Node modification could not be saved.")
-      } finally {
-        setIsUpdatingNode(false)
-      }
+          setUpdateNodeSubmitError("Node modification could not be saved.")
+        }
+      })
     },
-    [loadState, sidebarState, storage]
+    [
+      commitTaxonomySnapshot,
+      enqueueTaxonomyMutation,
+      loadState.status,
+      sidebarState,
+      storage,
+    ]
   )
   const handleDeleteNode = useCallback(
     async (nodeId: string) => {
@@ -690,86 +787,82 @@ export function TaxonomyPage({
         return
       }
 
-      const deletionResult = deleteTaxonomyNodeSubtree({
-        nodeId,
-        nodes: loadState.result.snapshot.nodes,
-      })
-
-      if (deletionResult.status === "invalid") {
-        setWorkflowStatus(
-          deletionResult.reason === "root-node"
-            ? "The root node cannot be deleted."
-            : "Node deletion could not be completed."
-        )
-
-        return
-      }
-
-      setIsDeletingNode(true)
-
-      try {
-        const savedSnapshot = await storage.saveSnapshot({
-          ...loadState.result.snapshot,
-          nodes: deletionResult.nodes,
-          updatedAt: new Date().toISOString(),
-        })
-        const savedNodesById = indexTaxonomyNodesById(savedSnapshot.nodes)
-        const parentNode = savedNodesById.get(deletionResult.parentNodeId)
-
-        setLoadState((currentLoadState) =>
-          currentLoadState.status === "loaded"
-            ? {
-                result: {
-                  ...currentLoadState.result,
-                  snapshot: savedSnapshot,
-                },
-                status: "loaded",
-              }
-            : currentLoadState
-        )
-        setExpandedNodeIds((currentExpandedNodeIds) => {
-          const nextExpandedNodeIds = new Set(currentExpandedNodeIds)
-
-          for (const deletedNodeId of deletionResult.deletedNodeIds) {
-            nextExpandedNodeIds.delete(deletedNodeId)
-          }
-
-          if (parentNode) {
-            nextExpandedNodeIds.add(parentNode.id)
-          }
-
-          return nextExpandedNodeIds
+      void enqueueTaxonomyMutation("delete", async (currentSnapshot) => {
+        const deletionResult = deleteTaxonomyNodeSubtree({
+          nodeId,
+          nodes: currentSnapshot.nodes,
         })
 
-        if (parentNode) {
-          setSelectedNodeId(parentNode.id)
-          setSidebarState({
-            mode: "details",
-            nodeId: parentNode.id,
-          })
-          setFocusedNodeId(parentNode.id)
-        } else {
-          setSelectedNodeId(null)
-          setSidebarState(null)
-          setFocusedNodeId(null)
+        if (deletionResult.status === "invalid") {
+          setWorkflowStatus(
+            deletionResult.reason === "root-node"
+              ? "The root node cannot be deleted."
+              : "Node deletion could not be completed."
+          )
+
+          return
         }
 
-        setIsSearchOpen(false)
-        setSearchQuery("")
-        setExpandedSearchResultNodeId(null)
-        setCreateNodeSubmitError(null)
-        setUpdateNodeSubmitError(null)
-        setWorkflowStatus(`Deleted node ${deletionResult.node.shortLabel}.`)
-      } catch {
-        setWorkflowStatus("Node deletion could not be saved.")
-      } finally {
-        setIsDeletingNode(false)
-      }
+        try {
+          const savedSnapshot = await saveTaxonomyMutationSnapshot({
+            currentSnapshot,
+            nextSnapshot: {
+              ...currentSnapshot,
+              nodes: deletionResult.nodes,
+              updatedAt: new Date().toISOString(),
+            },
+            storage,
+          })
+          const savedNodesById = indexTaxonomyNodesById(savedSnapshot.nodes)
+          const parentNode = savedNodesById.get(deletionResult.parentNodeId)
+
+          commitTaxonomySnapshot({ snapshot: savedSnapshot })
+          setExpandedNodeIds((currentExpandedNodeIds) => {
+            const nextExpandedNodeIds = new Set(currentExpandedNodeIds)
+
+            for (const deletedNodeId of deletionResult.deletedNodeIds) {
+              nextExpandedNodeIds.delete(deletedNodeId)
+            }
+
+            if (parentNode) {
+              nextExpandedNodeIds.add(parentNode.id)
+            }
+
+            return nextExpandedNodeIds
+          })
+
+          if (parentNode) {
+            setSelectedNodeId(parentNode.id)
+            setSidebarState({
+              mode: "details",
+              nodeId: parentNode.id,
+            })
+            setFocusedNodeId(parentNode.id)
+          } else {
+            setSelectedNodeId(null)
+            setSidebarState(null)
+            setFocusedNodeId(null)
+          }
+
+          setIsSearchOpen(false)
+          setSearchQuery("")
+          setExpandedSearchResultNodeId(null)
+          setCreateNodeSubmitError(null)
+          setUpdateNodeSubmitError(null)
+          setWorkflowStatus(`Deleted node ${deletionResult.node.shortLabel}.`)
+        } catch (error) {
+          setWorkflowStatus(
+            isTaxonomySnapshotWriteConflict(error)
+              ? taxonomyStaleWriteMessage
+              : "Node deletion could not be saved."
+          )
+        }
+      })
     },
-    [loadState, storage]
+    [commitTaxonomySnapshot, enqueueTaxonomyMutation, loadState, storage]
   )
   const handleExportTaxonomyJson = useCallback(() => {
-    if (loadState.status !== "loaded") {
+    if (loadState.status !== "loaded" || isTaxonomyMutationPending) {
       return
     }
 
@@ -786,76 +879,90 @@ export function TaxonomyPage({
     } catch {
       setWorkflowStatus("Taxonomy JSON export could not be completed.")
     }
-  }, [loadState])
+  }, [isTaxonomyMutationPending, loadState])
   const handleStartTaxonomyJsonImport = useCallback(() => {
+    if (isTaxonomyMutationPending) {
+      return
+    }
+
     taxonomyJsonFileInputRef.current?.click()
-  }, [])
+  }, [isTaxonomyMutationPending])
   const handleImportTaxonomyJsonFile = useCallback(
     async (event: ChangeEvent<HTMLInputElement>) => {
       const file = event.currentTarget.files?.[0]
 
       event.currentTarget.value = ""
 
-      if (!file || loadState.status !== "loaded") {
+      if (!file || loadState.status !== "loaded" || isTaxonomyMutationPending) {
         return
       }
 
-      setIsImportingTaxonomyJson(true)
+      void enqueueTaxonomyMutation("import", async (currentSnapshot) => {
+        let importResult: ReturnType<typeof parseCanonicalTaxonomyBundleJson>
 
-      try {
-        const importResult = parseCanonicalTaxonomyBundleJson(await file.text())
+        try {
+          importResult = parseCanonicalTaxonomyBundleJson(await file.text())
+        } catch {
+          setWorkflowStatus(taxonomyInvalidImportMessage)
+
+          return
+        }
 
         if (importResult.status === "invalid") {
-          setWorkflowStatus(
-            "Taxonomy JSON import could not be completed. Choose a supported IAM Atlas taxonomy JSON file."
-          )
+          setWorkflowStatus(taxonomyInvalidImportMessage)
 
           return
         }
 
         const importedSnapshot = createTaxonomySnapshotFromImportedBundle({
           bundle: importResult.bundle,
-          currentSnapshot: loadState.result.snapshot,
+          currentSnapshot,
         })
-        let savedSnapshot: TaxonomySnapshot
 
         try {
-          savedSnapshot = await storage.saveSnapshot(importedSnapshot)
-        } catch {
-          setWorkflowStatus("Taxonomy JSON import could not be saved.")
+          const savedSnapshot = await saveTaxonomyMutationSnapshot({
+            currentSnapshot,
+            nextSnapshot: importedSnapshot,
+            storage,
+          })
+
+          commitTaxonomySnapshot({
+            snapshot: savedSnapshot,
+            status: "loaded-current",
+          })
+          setExpandedNodeIds(
+            deriveExpandableTaxonomyNodeIds(savedSnapshot.nodes)
+          )
+          setSelectedNodeId(null)
+          setSidebarState(null)
+          setFocusedNodeId(null)
+          setIsSearchOpen(false)
+          setSearchQuery("")
+          setExpandedSearchResultNodeId(null)
+          setCreateNodeSubmitError(null)
+          setUpdateNodeSubmitError(null)
+          setImportedTaxonomyFitRequestId(
+            (currentRequestId) => currentRequestId + 1
+          )
+          setWorkflowStatus("Imported taxonomy JSON.")
+        } catch (error) {
+          setWorkflowStatus(
+            isTaxonomySnapshotWriteConflict(error)
+              ? taxonomyStaleWriteMessage
+              : "Taxonomy JSON import could not be saved."
+          )
 
           return
         }
-
-        setLoadState({
-          result: {
-            snapshot: savedSnapshot,
-            status: "loaded-current",
-          },
-          status: "loaded",
-        })
-        setExpandedNodeIds(deriveExpandableTaxonomyNodeIds(savedSnapshot.nodes))
-        setSelectedNodeId(null)
-        setSidebarState(null)
-        setFocusedNodeId(null)
-        setIsSearchOpen(false)
-        setSearchQuery("")
-        setExpandedSearchResultNodeId(null)
-        setCreateNodeSubmitError(null)
-        setUpdateNodeSubmitError(null)
-        setImportedTaxonomyFitRequestId(
-          (currentRequestId) => currentRequestId + 1
-        )
-        setWorkflowStatus("Imported taxonomy JSON.")
-      } catch {
-        setWorkflowStatus(
-          "Taxonomy JSON import could not be completed. Choose a supported IAM Atlas taxonomy JSON file."
-        )
-      } finally {
-        setIsImportingTaxonomyJson(false)
-      }
+      })
     },
-    [loadState, storage]
+    [
+      commitTaxonomySnapshot,
+      enqueueTaxonomyMutation,
+      isTaxonomyMutationPending,
+      loadState.status,
+      storage,
+    ]
   )
 
   useEffect(() => {
@@ -914,7 +1021,7 @@ export function TaxonomyPage({
           <TaxonomyCanvas graph={taxonomyGraph} />
           <div className="absolute bottom-floating-control-offset left-[var(--taxonomy-floating-inline-offset)] z-10">
             <TaxonomyCanvasToolbar
-              isImportExportDisabled={isImportingTaxonomyJson}
+              isImportExportDisabled={isTaxonomyMutationPending}
               onExportTaxonomyJson={handleExportTaxonomyJson}
               onImportTaxonomyJson={handleStartTaxonomyJsonImport}
             />
@@ -959,7 +1066,8 @@ export function TaxonomyPage({
             <TaxonomyNodeDetailsSidebar
               breadcrumbItems={selectedNodeDetails.breadcrumbItems}
               canDeleteNode={
-                selectedNodeDetails.node.parentId !== null && !isDeletingNode
+                selectedNodeDetails.node.parentId !== null &&
+                !isTaxonomyMutationPending
               }
               node={selectedNodeDetails.node}
               onClose={handleCloseTaxonomySidebar}
@@ -975,7 +1083,7 @@ export function TaxonomyPage({
           <TaxonomySidebarFrame>
             <TaxonomyNodeFormSidebar
               initialValue={createNodeDetails.initialValue}
-              isSubmitting={isCreatingNode}
+              isSubmitting={isTaxonomyMutationPending}
               key={createNodeDetails.parentNode.id}
               mode="create"
               onCancel={handleCancelCreateNode}
@@ -991,7 +1099,7 @@ export function TaxonomyPage({
           <TaxonomySidebarFrame>
             <TaxonomyNodeFormSidebar
               initialValue={editNodeDetails.initialValue}
-              isSubmitting={isUpdatingNode}
+              isSubmitting={isTaxonomyMutationPending}
               key={editNodeDetails.node.id}
               mode="edit"
               onCancel={handleCancelEditNode}

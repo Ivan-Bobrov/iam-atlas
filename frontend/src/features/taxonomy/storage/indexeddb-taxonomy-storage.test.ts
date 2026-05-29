@@ -37,6 +37,7 @@ import {
 } from "./taxonomy-snapshot"
 import {
   ACTIVE_TAXONOMY_SNAPSHOT_ID,
+  TaxonomySnapshotWriteConflictError,
   type TaxonomySnapshot,
 } from "./taxonomy-storage"
 
@@ -204,11 +205,16 @@ describe("indexedDbTaxonomyStorage", () => {
           }
         : node
     )
-    const savedSnapshot = await storage.saveSnapshot({
-      ...initializedResult.snapshot,
-      nodes: changedNodes,
-      updatedAt: "2026-05-18T01:00:00.000Z",
-    })
+    const savedSnapshot = await storage.saveSnapshot(
+      {
+        ...initializedResult.snapshot,
+        nodes: changedNodes,
+        updatedAt: "2026-05-18T01:00:00.000Z",
+      },
+      {
+        expectedNodesFingerprint: initializedResult.snapshot.nodesFingerprint,
+      }
+    )
     const loadedResult = await storage.loadSnapshot()
 
     expect(savedSnapshot.nodesFingerprint).not.toBe(
@@ -220,6 +226,58 @@ describe("indexedDbTaxonomyStorage", () => {
       loadedResult.snapshot.nodes.find((node) => node.id === "n-authentication")
         ?.notes
     ).toBe("Reviewed in local IndexedDB storage test.")
+  })
+
+  it("rejects stale full-snapshot saves without overwriting the active snapshot", async () => {
+    const storage = createStorage()
+    const initializedResult = await storage.loadSnapshot()
+    const firstChangedNodes = initializedResult.snapshot.nodes.map((node) =>
+      node.id === "n-authentication"
+        ? {
+            ...node,
+            notes: "First guarded write.",
+          }
+        : node
+    )
+    const secondChangedNodes = initializedResult.snapshot.nodes.map((node) =>
+      node.id === "n-authentication"
+        ? {
+            ...node,
+            notes: "Stale guarded write.",
+          }
+        : node
+    )
+    const savedSnapshot = await storage.saveSnapshot(
+      {
+        ...initializedResult.snapshot,
+        nodes: firstChangedNodes,
+        updatedAt: "2026-05-18T01:00:00.000Z",
+      },
+      {
+        expectedNodesFingerprint: initializedResult.snapshot.nodesFingerprint,
+      }
+    )
+
+    await expect(
+      storage.saveSnapshot(
+        {
+          ...initializedResult.snapshot,
+          nodes: secondChangedNodes,
+          updatedAt: "2026-05-18T02:00:00.000Z",
+        },
+        {
+          expectedNodesFingerprint: initializedResult.snapshot.nodesFingerprint,
+        }
+      )
+    ).rejects.toBeInstanceOf(TaxonomySnapshotWriteConflictError)
+
+    const loadedResult = await storage.loadSnapshot()
+
+    expect(loadedResult.snapshot).toEqual(savedSnapshot)
+    expect(
+      loadedResult.snapshot.nodes.find((node) => node.id === "n-authentication")
+        ?.notes
+    ).toBe("First guarded write.")
   })
 
   it("rejects invalid stored snapshots instead of normalizing corrupted data", async () => {
@@ -314,11 +372,17 @@ describe("indexedDbTaxonomyStorage", () => {
 
     const { durationMs, result: savedSnapshot } = await measureAsyncOperationMs(
       () =>
-        storage.saveSnapshot({
-          ...initializedResult.snapshot,
-          nodes: creationResult.nodes,
-          updatedAt: "2026-05-25T00:01:00.000Z",
-        })
+        storage.saveSnapshot(
+          {
+            ...initializedResult.snapshot,
+            nodes: creationResult.nodes,
+            updatedAt: "2026-05-25T00:01:00.000Z",
+          },
+          {
+            expectedNodesFingerprint:
+              initializedResult.snapshot.nodesFingerprint,
+          }
+        )
     )
 
     expectOperationWithinBudget(durationMs, persistenceBudgetMs)
@@ -365,11 +429,17 @@ describe("indexedDbTaxonomyStorage", () => {
 
     const { durationMs, result: savedSnapshot } = await measureAsyncOperationMs(
       () =>
-        storage.saveSnapshot({
-          ...initializedResult.snapshot,
-          nodes: updateResult.nodes,
-          updatedAt: "2026-05-25T00:01:00.000Z",
-        })
+        storage.saveSnapshot(
+          {
+            ...initializedResult.snapshot,
+            nodes: updateResult.nodes,
+            updatedAt: "2026-05-25T00:01:00.000Z",
+          },
+          {
+            expectedNodesFingerprint:
+              initializedResult.snapshot.nodesFingerprint,
+          }
+        )
     )
 
     expectOperationWithinBudget(durationMs, persistenceBudgetMs)
@@ -398,11 +468,17 @@ describe("indexedDbTaxonomyStorage", () => {
 
     const { durationMs, result: savedSnapshot } = await measureAsyncOperationMs(
       () =>
-        storage.saveSnapshot({
-          ...initializedResult.snapshot,
-          nodes: deletionResult.nodes,
-          updatedAt: "2026-05-25T00:01:00.000Z",
-        })
+        storage.saveSnapshot(
+          {
+            ...initializedResult.snapshot,
+            nodes: deletionResult.nodes,
+            updatedAt: "2026-05-25T00:01:00.000Z",
+          },
+          {
+            expectedNodesFingerprint:
+              initializedResult.snapshot.nodesFingerprint,
+          }
+        )
     )
     const savedNodeIds = savedSnapshot.nodes.map((node) => node.id)
 

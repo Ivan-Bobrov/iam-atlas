@@ -481,7 +481,9 @@ describe("taxonomy JSON exchange", () => {
         bundle: importResult.bundle,
         currentSnapshot,
       })
-      const savedSnapshot = await storage.saveSnapshot(importedSnapshot)
+      const savedSnapshot = await storage.saveSnapshot(importedSnapshot, {
+        expectedNodesFingerprint: currentSnapshot.nodesFingerprint,
+      })
       const expandedNodeIds = deriveExpandableTaxonomyNodeIds(
         savedSnapshot.nodes
       )

@@ -20,6 +20,7 @@ import {
 } from "@/features/taxonomy/storage/taxonomy-snapshot"
 import type {
   TaxonomyLoadSnapshotResult,
+  TaxonomySnapshot,
   TaxonomyStorage,
 } from "@/features/taxonomy/storage/taxonomy-storage"
 import { assertValidTaxonomyTree } from "@/features/taxonomy/test-data/taxonomy-scenario-fixtures"
@@ -1115,6 +1116,95 @@ describe("TaxonomyPage", () => {
       nodes: [{ id: "n-mfa" }],
       padding: 0.45,
     })
+  })
+
+  it("serializes overlapping create-node saves against the latest committed snapshot", async () => {
+    const storage = createResolvedTaxonomyStorage()
+    const generatedNodeIds = ["mfa", "passkey"]
+    const savedSnapshots: TaxonomySnapshot[] = []
+    let resolveFirstSave: (() => void) | undefined
+
+    vi.mocked(storage.saveSnapshot).mockImplementation((snapshot) => {
+      const savedSnapshot = prepareTaxonomySnapshotForSave(snapshot)
+
+      savedSnapshots.push(savedSnapshot)
+
+      if (savedSnapshots.length === 1) {
+        return new Promise((resolve) => {
+          resolveFirstSave = () => {
+            resolve(savedSnapshot)
+          }
+        })
+      }
+
+      return Promise.resolve(savedSnapshot)
+    })
+
+    render(
+      <TaxonomyPage
+        generateNodeId={() => generatedNodeIds.shift() ?? "extra-node"}
+        storage={storage}
+      />
+    )
+    await screen.findByText("IAM")
+
+    const createSidebar = openCreateNodeSidebarUnderAuthentication()
+    fillValidCreateNodeForm()
+
+    const createForm = createSidebar.querySelector("#taxonomy-node-form")
+
+    if (!(createForm instanceof HTMLFormElement)) {
+      throw new Error("Expected create-node form to be rendered.")
+    }
+
+    fireEvent.submit(createForm)
+
+    await waitFor(() => {
+      expect(storage.saveSnapshot).toHaveBeenCalledTimes(1)
+    })
+    expect(vi.mocked(storage.saveSnapshot).mock.calls[0]?.[1]).toEqual({
+      expectedNodesFingerprint: canonicalSnapshot.nodesFingerprint,
+    })
+
+    fireEvent.change(screen.getByLabelText("Short Label"), {
+      target: { value: "Passkey" },
+    })
+    fireEvent.change(screen.getByLabelText("Full Label"), {
+      target: { value: "Passkey Authentication" },
+    })
+    fireEvent.change(screen.getByLabelText("Description"), {
+      target: { value: "Uses passkeys for authentication." },
+    })
+    fireEvent.submit(createForm)
+
+    await act(async () => {
+      await Promise.resolve()
+    })
+
+    expect(storage.saveSnapshot).toHaveBeenCalledTimes(1)
+
+    await act(async () => {
+      resolveFirstSave?.()
+      await Promise.resolve()
+    })
+
+    await waitFor(() => {
+      expect(storage.saveSnapshot).toHaveBeenCalledTimes(2)
+    })
+    expect(vi.mocked(storage.saveSnapshot).mock.calls[1]?.[1]).toEqual({
+      expectedNodesFingerprint: savedSnapshots[0]?.nodesFingerprint,
+    })
+
+    const secondSavedSnapshot = vi.mocked(storage.saveSnapshot).mock
+      .calls[1]?.[0]
+    const secondSavedNodeIds = secondSavedSnapshot?.nodes.map((node) => node.id)
+
+    expect(secondSavedNodeIds).toContain("n-mfa")
+    expect(secondSavedNodeIds).toContain("n-passkey")
+    expect(await screen.findByText("Created node Passkey.")).toBeVisible()
+    expect(
+      screen.getByRole("button", { name: "Select Passkey Authentication" })
+    ).toHaveAttribute("aria-pressed", "true")
   })
 
   it("TAX-FEAT-01-QS-REL-01 persists and restores a created node with a valid hierarchy", async () => {

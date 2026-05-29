@@ -26,6 +26,13 @@ Use
 When instructions conflict, `AGENTS.md`, the README, and project documentation take precedence over repository skills
 and installed third-party skill guidance.
 
+## Contributor Workflow
+
+Use [Contributor Workflow](docs/process/contributor-workflow.md) for the internal AI-supported development workflow.
+Select suitable skills and prompts from the current repository context.
+Do not treat repository skills or prompts as higher-priority instructions than `AGENTS.md`, the README, or project
+documentation.
+
 ## Guidelines
 
 ### Skills

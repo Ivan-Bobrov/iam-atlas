@@ -11,6 +11,7 @@ can evolve without crowding each other.
 ```text
 iam-atlas/
 ├── .agents/
+├── .codex/
 ├── .github/
 ├── docs/
 ├── frontend/
@@ -22,6 +23,8 @@ iam-atlas/
 
 - `.agents/`
     - Contains repository-owned AI-agent skills and supporting instructions.
+- `.codex/`
+    - Contains tracked Codex app environment metadata.
 - `.github/`
     - Contains repository-owned GitHub automation.
     - Currently contains workflow configuration for repository checks.
@@ -29,14 +32,31 @@ iam-atlas/
     - Contains product, system, process, architecture, feature, and design documentation.
 - `frontend/`
     - Contains the React frontend application.
-- `AGENTS.md`
+- [AGENTS.md](../../AGENTS.md)
     - Provides repository context and formatting rules for AI agents.
-- `README.md`
+- [README.md](../../README.md)
     - Serves as the project entry point for humans and agents.
-- `skills-lock.json`
+- [skills-lock.json](../../skills-lock.json)
     - Records externally installed AI-agent skills used by the repository.
 
 Ignored local files, dependency directories, and build outputs are intentionally omitted from this overview.
+
+## Codex Environment Layout
+
+The Codex environment tree contains metadata for the Codex app environment.
+
+```text
+.codex/
+└── environments/
+```
+
+- `.codex/environments/`
+    - Contains tracked Codex app environment files.
+    - Currently contains [environment.toml](../../.codex/environments/environment.toml), which defines a run action for
+      the frontend dev server.
+
+Codex environment files are not product runtime configuration.
+Treat product runtime requirements as coming from the frontend package and project documentation.
 
 ## GitHub Automation Layout
 
@@ -76,7 +96,7 @@ docs/
             └── ui-ux-design/
 ```
 
-- `docs/README.md`
+- [docs/README.md](../README.md)
     - Provides a reading path through the documentation.
     - Helps humans and AI agents identify which documents to read before changing the system.
 - `docs/process/`
@@ -117,7 +137,11 @@ every source-code folder.
 
 ```text
 frontend/
+├── .node-version
 ├── public/
+├── package.json
+├── pnpm-lock.yaml
+├── pnpm-workspace.yaml
 ├── src/
 │   ├── app/
 │   ├── assets/
@@ -130,9 +154,17 @@ frontend/
 └── index.html
 ```
 
-- `frontend/index.html`
+- [frontend/package.json](../../frontend/package.json)
+    - Declares frontend scripts, dependencies, pinned pnpm version, and supported Node.js and pnpm ranges.
+- [frontend/.node-version](../../frontend/.node-version)
+    - Declares the Node.js major version used by local tooling and GitHub Actions.
+- [frontend/pnpm-lock.yaml](../../frontend/pnpm-lock.yaml)
+    - Locks frontend dependency resolution.
+- [frontend/pnpm-workspace.yaml](../../frontend/pnpm-workspace.yaml)
+    - Records frontend workspace package-manager policy, including the approved dependency build-script allowlist.
+- [frontend/index.html](../../frontend/index.html)
     - Contains the Vite HTML entry point.
-    - Mounts the React application through `frontend/src/main.tsx`.
+    - Mounts the React application through [frontend/src/main.tsx](../../frontend/src/main.tsx).
 - `frontend/public/`
     - Contains static frontend assets that should be served as-is by Vite.
     - Excludes assets that must be imported, transformed, or bundled through source code.
@@ -156,7 +188,7 @@ frontend/
 - `frontend/src/lib/`
     - Contains small technical helpers.
     - Stays generic and free from feature-specific behavior.
-- `frontend/src/index.css`
+- [frontend/src/index.css](../../frontend/src/index.css)
     - Contains global frontend styles and Tailwind CSS setup.
-- `frontend/src/main.tsx`
+- [frontend/src/main.tsx](../../frontend/src/main.tsx)
     - Contains the React application entry point.

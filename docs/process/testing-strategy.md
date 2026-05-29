@@ -25,6 +25,22 @@ Name each test file after the source module, component, hook, or behavior it ver
 For example, a component test should use a name such as `HomePage.test.tsx`, while a pure behavior test should use a
 name such as `homeMotionPreferences.test.ts`.
 
+## Coverage Policy
+
+Frontend coverage is configured in [frontend/vite.config.ts](../../frontend/vite.config.ts).
+Coverage reports include production TypeScript and TSX source under `frontend/src/`.
+
+The coverage report intentionally excludes:
+
+- test files matching `src/**/*.test.{ts,tsx}`;
+- shared test setup and helpers under `src/test/**`;
+- fixture and scenario data under `src/**/test-data/**`;
+- the React entry point at [src/main.tsx](../../frontend/src/main.tsx);
+- generated shadcn/ui component source under `src/components/ui/**`.
+
+Test-data fixtures support verification, but they do not represent production behavior.
+Excluding them keeps coverage focused on application logic, component behavior, and feature implementation.
+
 ## Unit Tests
 
 Unit tests verify isolated logic with minimal scope.

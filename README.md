@@ -10,35 +10,18 @@ evolve without crowding the project entry point.
 
 ## Project Structure
 
-The repository has a small top-level structure:
-
-```text
-iam-atlas/
-├── .agents/
-├── .github/
-├── docs/
-├── frontend/
-├── .gitignore
-├── AGENTS.md
-├── README.md
-└── skills-lock.json
-```
-
-- `.agents/` contains repository-owned AI-agent skills and supporting instructions for assisted development.
-- `.github/` contains repository-owned GitHub automation, currently including workflow configuration.
-- `docs/` contains product, system, feature, frontend, process, design, and AI-assistance documentation.
-- `frontend/` contains the React application, including its package configuration, source code, styling, and build
-  setup.
-- `.gitignore` excludes generated files, dependency directories, local IDE files, and other non-source artifacts.
-- `AGENTS.md` provides repository context for AI agents working on IAM Atlas.
-- `README.md` is the project entry point.
-- `skills-lock.json` records externally installed AI-agent skills used by the repository.
+The repository keeps project knowledge, frontend implementation, and repository-owned automation separate.
+The main working areas are [docs/](docs/), [frontend/](frontend/), and repository metadata for automation and
+AI-assisted development.
 
 > [!TIP]
+> For the canonical repository layout, see
+> [`repository-structure.md`](docs/process/repository-structure.md).
 > For a documentation reading path, see [`docs/README.md`](docs/README.md).
-> For more details about the repository layout and frontend architecture, see
-> [`repository-structure.md`](docs/process/repository-structure.md) and
+> For frontend architecture, see
 > [`frontend-architecture.md`](docs/product/system/frontend/architecture/frontend-architecture.md).
+> For internal change workflow guidance, see
+> [`contributor-workflow.md`](docs/process/contributor-workflow.md).
 
 ## Requirements
 
@@ -240,6 +223,8 @@ This command is used by `pnpm check` and does not write changes.
 ## Contributing
 
 For now, IAM Atlas does not support external contributions unless explicit permission is granted by the project owner.
+Internal maintainers and AI agents should follow the
+[`Contributor Workflow`](docs/process/contributor-workflow.md) for scoped repository changes.
 
 ## License
 

@@ -1,54 +1,55 @@
 # TAX-FEAT-03: Modify Nodes
 
-This feature enables users to update existing taxonomy nodes by changing their stored information and their position in
-the taxonomy hierarchy, so the taxonomy can be corrected, refined, and extended while preserving its overall continuity.
+This feature lets users update existing taxonomy nodes by changing their stored information or their position in the
+hierarchy.
+It supports correction, refinement, and extension while preserving the taxonomy's continuity.
 
 ## Scope
 
-- [x] The system shall allow the user to update the editable node information defined in
+- The system shall allow the user to update the editable node information defined in
   [`taxonomy-node-schema.md`](taxonomy-node-schema.md) for an existing node.
-- [x] The system shall allow the user to move a node to a different valid parent when a structural move is required.
-- [x] The create and edit forms shall hide header breadcrumb paths while preserving their node context in the form
+- The system shall allow the user to move a node to a different valid parent when a structural move is required.
+- The create and edit forms shall hide header breadcrumb paths while preserving their node context in the form
   fields.
-- [x] The edit form shall show only the selected parent node name in the closed parent picker and shall show full
+- The edit form shall show only the selected parent node name in the closed parent picker and shall show full
   hierarchy paths in the expanded parent picker options.
-- [x] The edit form shall show `-` as the parent value for the root node, because the root node has no parent.
-- [x] When a node is moved to a different parent, its existing child nodes shall remain attached to that node and be
+- The edit form shall show `-` as the parent value for the root node, because the root node has no parent.
+- When a node is moved to a different parent, its existing child nodes shall remain attached to that node and be
   moved together with it.
-- [x] After a valid modification, the system shall update the taxonomy structure so the modified node remains in a
+- After a valid modification, the system shall update the taxonomy structure so the modified node remains in a
   valid hierarchical position.
   The children of each node shall be displayed in ascending alphabetical order by `shortLabel`.
-- [x] The system shall confirm successful modification through visible system feedback.
+- The system shall confirm successful modification through visible system feedback.
 
 ## Constraints
 
-- [x] The root node shall not be reassigned to another parent.
-- [x] The system shall prevent modification when required fields are missing or invalid.
-- [x] The system shall prevent any structural modification that would create an invalid hierarchy, including moving a
+- The root node shall not be reassigned to another parent.
+- The system shall prevent modification when required fields are missing or invalid.
+- The system shall prevent any structural modification that would create an invalid hierarchy, including moving a
   node under itself or under one of its children.
-- [x] The system shall not leave a modified node without a valid parent unless a separate root-management feature is
+- The system shall not leave a modified node without a valid parent unless a separate root-management feature is
   introduced.
-- [x] If node modification fails, the system shall preserve the existing taxonomy state and inform the user that the
+- If node modification fails, the system shall preserve the existing taxonomy state and inform the user that the
   operation was not completed.
-- [x] Custom taxonomy changes modified through this workflow shall be stored in the active local IndexedDB snapshot.
+- Custom taxonomy changes modified through this workflow shall be stored in the active local IndexedDB snapshot.
   The modify-node workflow shall not write taxonomy JSON files or perform full-taxonomy JSON exchange.
-- [x] A structural move shall update only the moved node's `parentId`.
+- A structural move shall update only the moved node's `parentId`.
   Descendant nodes shall keep their existing `parentId` values so the whole subtree moves together.
 
 ## Quality Alignment
 
 ### Maintainability
 
-This feature supports maintainability when node editing is implemented as a clear workflow that separates validation,
-form state, hierarchy update, and persistence while still keeping them coordinated.
-That makes later changes easier to introduce.
-A new editable field, an adjusted validation rule, or a refined move operation can then be added without forcing broad
-changes across unrelated parts of the system.
+This feature supports maintainability when node editing separates validation, form state, hierarchy updates, and
+persistence while keeping them coordinated.
+That structure makes later changes easier to introduce.
+New editable fields, validation rules, or move operations can then be added without forcing broad changes across
+unrelated parts of the system.
 
 ### Reliability
 
-This feature supports reliability by ensuring that valid node modifications are stored consistently and that invalid
-modifications do not damage the taxonomy.
+This feature supports reliability by storing valid node modifications consistently and rejecting invalid changes without
+damaging the taxonomy.
 Users must be able to revise metadata or move nodes within the hierarchy without causing cycles, broken parent-child
 relationships, duplicated visible nodes, or loss of previously stored information.
 
@@ -70,20 +71,19 @@ relationships, duplicated visible nodes, or loss of previously stored informatio
 ### Interaction Capability
 
 This feature supports interaction capability by making node editing understandable and controllable.
-The user should be able to identify which node is being edited, recognize which fields can be changed, and understand
-whether the modification succeeded.
+Users should be able to identify the edited node, recognize editable fields, and tell whether the modification
+succeeded.
 The parent picker should keep the closed control compact by showing only the selected parent node name.
-Full hierarchy paths should remain available in the expanded options for disambiguation.
-Expanded parent picker options should provide visible hover and keyboard-highlight states so the available destination
-choices are easy to scan.
-If the node is moved, the updated position in the hierarchy should be visible so the result can be verified immediately.
+Expanded options should still show full hierarchy paths for disambiguation.
+Expanded parent picker options should provide visible hover and keyboard-highlight states so destination choices are
+easy to scan.
+If the node is moved, its updated hierarchy position should be visible so users can verify the result immediately.
 
 ### Performance Efficiency
 
 This feature supports performance efficiency by keeping common editing operations responsive during local use.
-Saving metadata updates and applying structural moves should complete quickly enough that editing feels direct and does
-not interrupt the user's workflow.
-The main concern is smooth response under realistic local workload rather than high-volume throughput.
+Saving metadata updates and applying structural moves should feel direct and should not interrupt the user's workflow.
+The main concern is smooth response under realistic local workload, not high-volume throughput.
 
 #### Quality Scenarios
 
@@ -111,8 +111,8 @@ The main concern is smooth response under realistic local workload rather than h
 
 ### Flexibility
 
-This feature contributes to flexibility because node modification works within the local setup of IAM Atlas and does not
-depend on external services or cloud infrastructure.
-That keeps the feature easy to run, test, and demonstrate in the project environment.
-At the same time, it leaves room to refine the editable metadata set, validation rules, or persistence mechanism later
-without changing the feature's core purpose.
+This feature contributes to flexibility because node modification works in the local IAM Atlas setup without external
+services or cloud infrastructure.
+That keeps the feature easy to run, test, and demonstrate.
+It also leaves room to refine editable metadata, validation rules, or persistence later without changing the feature's
+core purpose.

@@ -65,6 +65,10 @@ describe("HomePage", () => {
     expect(screen.getByText("Create Nodes:")).toBeInTheDocument()
     expect(screen.getByText("Modify Nodes:")).toBeInTheDocument()
     expect(screen.getByText("Delete Nodes:")).toBeInTheDocument()
+    expect(screen.getByText("Import and Export JSON:")).toBeInTheDocument()
+    expect(
+      screen.getByText(/Exchange the active taxonomy as JSON/)
+    ).toBeInTheDocument()
 
     expect(
       screen.getByRole("heading", { level: 2, name: "MAINTAINERS" })

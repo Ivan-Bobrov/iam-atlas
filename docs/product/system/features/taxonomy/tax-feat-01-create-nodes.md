@@ -1,47 +1,46 @@
 # TAX-FEAT-01: Create Nodes
 
-This feature enables users to extend the taxonomy by adding new nodes together with the structural and descriptive
-information required to place them correctly in the hierarchy.
-It is the entry point for taxonomy growth and, in practice, supports all later work on editing, navigation, and
-refinement.
+This feature lets users extend the taxonomy by adding nodes with the structural and descriptive information needed for
+valid hierarchy placement.
+It is the entry point for taxonomy growth and supports later editing, navigation, and refinement work.
 
 ## Scope
 
-- [x] The system shall allow the user to create a new taxonomy node under an existing parent node.
-- [x] The system shall require the user to provide the minimum required node information defined in
+- The system shall allow the user to create a new taxonomy node under an existing parent node.
+- The system shall require the user to provide the minimum required node information defined in
   [`taxonomy-node-schema.md`](taxonomy-node-schema.md) to create the node in a valid and meaningful way.
-- [x] After the parent has been assigned, the system shall update the taxonomy structure so the new node appears under
+- After the parent has been assigned, the system shall update the taxonomy structure so the new node appears under
   that parent in a valid hierarchical position.
   The children of each node shall be displayed in ascending alphabetical order by `shortLabel`.
-- [x] The system shall confirm successful creation through visible system feedback.
+- The system shall confirm successful creation through visible system feedback.
 
 ## Constraints
 
-- [x] The root node shall be created automatically.
-- [x] The system shall associate each new node with exactly one parent at creation time.
-- [x] The system shall prevent creation when required fields are missing or invalid.
-- [x] The system shall prevent creation of nodes with the same ID.
-- [x] The system shall not create orphan nodes. Every created node must belong to a valid parent unless a separate
+- The root node shall be created automatically.
+- The system shall associate each new node with exactly one parent at creation time.
+- The system shall prevent creation when required fields are missing or invalid.
+- The system shall prevent creation of nodes with the same ID.
+- The system shall not create orphan nodes. Every created node must belong to a valid parent unless a separate
   root-management feature is introduced.
-- [x] If node creation fails, the system shall preserve the existing taxonomy state and inform the user that the
+- If node creation fails, the system shall preserve the existing taxonomy state and inform the user that the
   operation was not completed.
-- [x] Custom taxonomy changes created through this workflow shall be stored in the active local IndexedDB snapshot.
+- Custom taxonomy changes created through this workflow shall be stored in the active local IndexedDB snapshot.
   The create-node workflow shall not write taxonomy JSON files or perform full-taxonomy JSON exchange.
 
 ## Quality Alignment
 
 ### Maintainability
 
-This feature supports maintainability when node creation is implemented as one clear workflow that covers validation,
-parent assignment, hierarchy update, and persistence.
-Keeping this logic together, while separating it from visualization and deletion, reduces the cost of change.
-A new node field, an adjusted validation rule, or a modified creation step can then be introduced without forcing
-changes across unrelated parts of the system.
+This feature supports maintainability when node creation remains one clear workflow for validation, parent assignment,
+hierarchy updates, and persistence.
+Keeping that workflow separate from visualization and deletion reduces the cost of change.
+New fields, validation rules, or creation steps can then be introduced without forcing changes across unrelated parts of
+the system.
 
 ### Reliability
 
-This feature supports reliability by ensuring that successful create-node operations remain intact after application
-reinitialization and that failed operations do not damage the stored taxonomy state.
+This feature supports reliability by preserving successful create-node operations after application reinitialization and
+protecting the stored taxonomy when creation fails.
 
 #### Quality Scenarios
 
@@ -59,16 +58,16 @@ reinitialization and that failed operations do not damage the stored taxonomy st
 
 ### Interaction Capability
 
-This feature supports interaction capability by making node creation clear from start to finish.
-The user should be able to identify the selected parent, recognize which fields are required, and understand whether the
-operation succeeded.
-Once the node has been created, it should appear in the expected position so the result can be verified immediately.
+This feature supports interaction capability by making node creation understandable from start to finish.
+Users should be able to identify the selected parent, recognize required fields, and tell whether the operation
+succeeded.
+After creation, the node should appear in the expected position so users can verify the result immediately.
 
 ### Performance Efficiency
 
-This feature supports performance efficiency by keeping node creation fast enough for interactive local use.
-The key concern is not maximum throughput, but whether persistence and visible hierarchy updates complete within defined
-response-time thresholds.
+This feature supports performance efficiency by keeping node creation responsive during local use.
+The main concern is whether persistence and visible hierarchy updates meet the defined response-time thresholds, not
+maximum throughput.
 
 #### Quality Scenarios
 
@@ -97,8 +96,7 @@ response-time thresholds.
 
 ### Flexibility
 
-This feature contributes to flexibility because node creation works within the local setup of IAM Atlas and does not
-depend on external services or cloud infrastructure.
-That keeps the feature easy to run, test, and demonstrate in the project environment.
-At the same time, it leaves room to replace or extend the local persistence mechanism later without changing the purpose
-of the feature itself.
+This feature contributes to flexibility because node creation works in the local IAM Atlas setup without external
+services or cloud infrastructure.
+That keeps the feature easy to run, test, and demonstrate.
+It also leaves room to replace or extend local persistence later without changing the feature's purpose.

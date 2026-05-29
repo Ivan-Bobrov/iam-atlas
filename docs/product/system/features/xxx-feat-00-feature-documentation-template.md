@@ -5,17 +5,21 @@ system.
 
 ## Scope
 
-Describe each intended behavior of this feature in a separate bullet point.
+Describe each intended feature behavior in a separate bullet point.
 Focus on observable system behavior, user-relevant behavior, or core application logic.
-Write each bullet as a concrete statement of what the capability should support.
+Write each bullet as a concrete capability statement.
+Use plain bullets for requirements.
+Do not use task-list checkboxes, because these bullets define behavior rather than implementation status.
 
 ## Constraints
 
 Describe each edge case, restriction, or limitation in a separate bullet point.
-Clarify how invalid cases are handled and which behaviors are explicitly unsupported, restricted, or must be prevented.
+Clarify how invalid cases are handled and which behavior is unsupported, restricted, or prevented.
+Use plain bullets for constraints.
+Do not use task-list checkboxes, because these bullets define product boundaries rather than completion status.
 
 ## Quality Alignment
 
-For each relevant quality goal defined in `quality-goals.md`, add an `H3` subsection describing how this feature
-contributes to that goal.
+For each relevant quality goal in `quality-goals.md`, add an `H3` subsection explaining how the feature contributes to
+that goal.
 Where appropriate, include one or more quality scenarios to make this contribution explicit.

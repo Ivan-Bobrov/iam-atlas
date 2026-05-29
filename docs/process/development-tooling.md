@@ -28,6 +28,44 @@ GitHub Dependabot is currently managed through GitHub repository settings rather
 `.github/dependabot.yml` file.
 There is intentionally no local Dependabot configuration file at this stage.
 
+## Frontend Package And Runtime
+
+IAM Atlas currently uses a frontend-owned package setup.
+Package files live under [frontend/](../../frontend/).
+There is no root-level `package.json` or root-level `pnpm-workspace.yaml` in the current repository layout.
+
+Run package-manager commands from `frontend/`.
+The frontend package declares the exact package-manager expectation through `packageManager` in
+[frontend/package.json](../../frontend/package.json).
+It declares supported runtime ranges through `engines`.
+The Node.js version used by local tools and CI is declared in
+[frontend/.node-version](../../frontend/.node-version).
+
+The [README](../../README.md) repeats the main Node.js and pnpm requirements for quick setup.
+The frontend package remains the source of truth for package-manager and engine requirements.
+
+## Codex App Environment
+
+The tracked [.codex/environments/environment.toml](../../.codex/environments/environment.toml) file supports the Codex
+app environment.
+It defines a repository-local run action that starts the Vite development server from `frontend/`.
+
+The file is environment metadata, not product configuration.
+Maintainers should not treat it as the source of runtime requirements, application behavior, package-manager versions,
+or CI behavior.
+If the Codex app regenerates the file, review the diff for repository relevance before committing it.
+
+## Approved Dependency Build Scripts
+
+The frontend workspace records the approved dependency build-script allowlist in
+[frontend/pnpm-workspace.yaml](../../frontend/pnpm-workspace.yaml).
+The current allowlist permits install or build scripts for `esbuild` and `msw`.
+
+Treat this allowlist as a dependency-safety decision.
+Add an allowlist entry only after reviewing why the dependency needs an install or build script and why that script is
+acceptable for IAM Atlas development.
+Do not add entries only to silence package-manager warnings.
+
 [gfm]: https://github.github.com/gfm/
 
 [intellij]: https://www.jetbrains.com/idea/

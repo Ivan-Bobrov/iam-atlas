@@ -68,6 +68,12 @@ export function HomePage({
               outdated or unnecessary nodes while keeping the taxonomy
               consistent and aligned with its intended structure.
             </li>
+            <li>
+              <strong className="font-medium">Import and Export JSON:</strong>{" "}
+              Exchange the active taxonomy as JSON so taxonomy content can be
+              reviewed outside local browser state, shared with collaborators,
+              or promoted into canonical data after maintainer review.
+            </li>
           </ul>
         </HomeTextSection>
 

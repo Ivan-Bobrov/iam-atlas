@@ -1,64 +1,50 @@
 # Frontend Tech Stack
 
 > [!NOTE]
-> This document defines the technology choices that belong to the IAM Atlas React frontend.
+> This reference owns stable frontend technology choices and their sources of truth.
+> Keep exact dependency versions in package and configuration files, not in prose.
 
 The frontend stack is intentionally small.
-Frontend technologies should be added only when they clarify implementation, reduce meaningful risk, or improve the
-developer experience enough to justify the additional dependency.
+Add technologies only when they clarify implementation, reduce meaningful risk, or improve maintainability enough to
+justify another dependency.
 
-## Frontend Stack
+## Stack Reference
 
-| Category           | Choice          | Role in IAM Atlas                                         | Reference                          |
-|--------------------|-----------------|-----------------------------------------------------------|------------------------------------|
-| Runtime            | Node.js         | Runs frontend tooling and build commands.                 | [Node.js][node-js]                 |
-| Package management | pnpm            | Installs and runs workspace dependencies.                 | [package.json][pnpm]               |
-| Build tool         | Vite            | Provides the dev server and production build.             | [Vite][vite]                       |
-| Static analysis    | ESLint          | Checks frontend source correctness.                       | [ESLint][eslint]                   |
-| Formatting         | Prettier        | Formats source and orders Tailwind classes.               | [Prettier][prettier]               |
-| Language           | TypeScript      | Types taxonomy data and frontend workflows.               | [TypeScript][typescript]           |
-| UI library         | React           | Implements taxonomy views and workflows.                  | [React][react]                     |
-| Client routing     | React Router    | Provides route matching and app-shell navigation.          | [React Router][react-router]       |
-| Styling            | Tailwind CSS    | Implements layout and design tokens.                      | [Tailwind CSS][tailwind]           |
-| UI composition     | shadcn/ui + CLI | Guides composition and adds local component source files. | [shadcn/ui][shadcn]                |
-| Icons              | Lucide React    | Provides a consistent icon family.                        | [Lucide][lucide]                   |
-| Graph UI           | React Flow      | Renders node-based taxonomy maps and relationship graphs. | [React Flow][react-flow]           |
-| Graph layout       | D3 hierarchy    | Computes deterministic taxonomy tree positions.           | [D3 hierarchy][d3-hierarchy]       |
-| Persistence        | IndexedDB       | Stores local-first taxonomy data.                         | [IndexedDB][indexeddb]             |
-| Test runner        | Vitest          | Supports unit and integration testing.                    | [Vitest][vitest]                   |
-| UI testing         | Testing Library | Verifies user-visible React behavior.                     | [Testing Library][testing-library] |
-| Browser UI testing | Playwright      | Verifies rendered frontend flows in Chromium, Firefox, and WebKit. | [Playwright][playwright]           |
+| Category           | Choice          | Role in IAM Atlas                                             | Source of truth                                      |
+|--------------------|-----------------|---------------------------------------------------------------|------------------------------------------------------|
+| Runtime            | Node.js         | Runs frontend tooling, development, tests, and builds.        | [`.node-version`](../../../../frontend/.node-version) |
+| Package manager    | pnpm            | Installs dependencies and runs frontend scripts.              | [`package.json`](../../../../frontend/package.json)  |
+| Build tool         | Vite            | Provides development server behavior and production builds.   | [`vite.config.ts`](../../../../frontend/vite.config.ts) |
+| Static analysis    | ESLint          | Checks TypeScript and React source correctness.               | [`eslint.config.js`](../../../../frontend/eslint.config.js) |
+| Formatting         | Prettier        | Formats source and orders Tailwind classes.                   | [`package.json`](../../../../frontend/package.json)  |
+| Language           | TypeScript      | Types taxonomy data, feature workflows, and components.       | [`tsconfig.app.json`](../../../../frontend/tsconfig.app.json) |
+| UI library         | React           | Implements route surfaces, components, and workspace state.   | [`src/`](../../../../frontend/src)                   |
+| Routing            | React Router    | Provides route matching and shell navigation.                 | [`src/app/App.tsx`](../../../../frontend/src/app/App.tsx) |
+| Styling            | Tailwind CSS    | Applies layout, utilities, and design-token mappings.         | [`src/index.css`](../../../../frontend/src/index.css) |
+| UI primitives      | shadcn/ui       | Provides local component patterns and CLI-added source files. | [`components.json`](../../../../frontend/components.json) |
+| Icons              | Lucide React    | Provides the icon family for navigation and controls.         | [`package.json`](../../../../frontend/package.json)  |
+| Graph rendering    | React Flow      | Renders taxonomy graph nodes, edges, pan, zoom, and fit view. | [`package.json`](../../../../frontend/package.json)  |
+| Graph layout       | D3 hierarchy    | Computes deterministic tree positions for taxonomy nodes.     | [Layout decision](architecture/layout-algorithm-decision.md) |
+| Persistence        | IndexedDB       | Stores the local active taxonomy snapshot.                    | [Frontend architecture](architecture/frontend-architecture.md) |
+| Unit tests         | Vitest          | Runs fast TypeScript and React tests.                         | [`vite.config.ts`](../../../../frontend/vite.config.ts) |
+| Component tests    | Testing Library | Verifies user-visible React behavior.                         | [`package.json`](../../../../frontend/package.json)  |
+| Browser tests      | Playwright      | Verifies rendered flows across supported browser projects.     | [`playwright.config.ts`](../../../../frontend/playwright.config.ts) |
 
-[node-js]: https://nodejs.org/en
+## Version Ownership
 
-[pnpm]: https://pnpm.io
+Do not copy dependency versions into documentation.
+The Node.js version belongs to [`frontend/.node-version`](../../../../frontend/.node-version).
+Dependency and script declarations belong to [`frontend/package.json`](../../../../frontend/package.json).
 
-[eslint]: https://eslint.org
+Documentation may summarize version-sensitive expectations, such as using the pinned Node runtime through `fnm`, but it
+should link to source files when exact values matter.
 
-[prettier]: https://prettier.io
+## Adding or Removing Tools
 
-[typescript]: https://www.typescriptlang.org
+Tooling changes should be justified by a repository need.
+Before adding a dependency, check whether the current stack already solves the problem through React, TypeScript, Vite,
+Vitest, Playwright, Tailwind CSS, shadcn/ui, React Flow, D3, or browser APIs.
 
-[react]: https://react.dev
-
-[react-router]: https://reactrouter.com
-
-[react-flow]: https://reactflow.dev
-
-[d3-hierarchy]: https://d3js.org/d3-hierarchy
-
-[vite]: https://vite.dev
-
-[tailwind]: https://tailwindcss.com
-
-[shadcn]: https://ui.shadcn.com
-
-[lucide]: https://lucide.dev
-
-[indexeddb]: https://developer.mozilla.org/en-US/docs/Web/API/IndexedDB_API
-
-[vitest]: https://vitest.dev
-
-[testing-library]: https://testing-library.com/docs/react-testing-library/intro/
-
-[playwright]: https://playwright.dev
+When a tool changes, update the source configuration first.
+Then update this reference, [Local Development](../../../process/local-development.md), and any affected workflow or
+testing documentation.

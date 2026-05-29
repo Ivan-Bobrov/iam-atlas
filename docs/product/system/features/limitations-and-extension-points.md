@@ -1,102 +1,95 @@
-# Limitations And Extension Points
+# Limitations and Extension Points
 
 > [!NOTE]
-> This document summarizes product-facing limitations and future extension points.
-> Feature and architecture documents remain the source for detailed behavior.
+> This reference owns product-facing boundaries that span multiple IAM Atlas features.
+> Update it when a deliberate limitation moves, an extension area becomes active work, or a cross-feature boundary
+> changes.
 
 IAM Atlas is intentionally scoped as a local, research-oriented taxonomy application.
-The boundaries below make that scope explicit so future changes can extend the system deliberately.
+These boundaries make that scope explicit and give future work clear extension points.
 
-## Home Read-Only Boundary
+## Home Is Read-Only
 
-The [Home overview feature](home/home-feat-01-present-iam-atlas-overview.md) is an orientation route.
-It introduces IAM Atlas, presents static overview content, and links users to the Taxonomy route.
+The [Home overview feature](home/home-feat-01-present-iam-atlas-overview.md) introduces IAM Atlas and links users to the
+Taxonomy route.
+It must not create, modify, delete, persist, or otherwise mutate taxonomy data.
 
-The Home page must not create, modify, delete, persist, or otherwise mutate taxonomy data.
-Its taxonomy preview is not the canonical taxonomy visualization.
-The taxonomy feature specifications own detailed taxonomy behavior.
+The Home taxonomy preview is not the canonical taxonomy visualization.
+Detailed taxonomy behavior belongs in the taxonomy feature specifications.
 
-## Taxonomy Root Management
+## Root Management Is Not a Separate Feature
 
 The taxonomy has exactly one root node.
 The root is created automatically, cannot be deleted, and cannot be reassigned to another parent unless a separate
 root-management feature is introduced.
 
-Root behavior is owned by the [taxonomy node schema](taxonomy/taxonomy-node-schema.md),
-[create-node feature](taxonomy/tax-feat-01-create-nodes.md),
-[modify-node feature](taxonomy/tax-feat-03-modify-nodes.md), and
-[delete-node feature](taxonomy/tax-feat-04-delete-nodes.md).
+Root rules are owned by the [taxonomy node schema](taxonomy/taxonomy-node-schema.md) and the create, modify, and delete
+feature specifications.
 
-## Node Editing Boundaries
+## Editing Uses the Active Local Snapshot
 
-Create, modify, and delete workflows work on the active local taxonomy snapshot.
-They do not write taxonomy JSON files and do not perform full-taxonomy JSON exchange.
+Create, modify, and delete workflows operate on the active local taxonomy snapshot.
+They do not write taxonomy JSON files and do not perform full-taxonomy exchange.
 
-Creation requires a valid parent unless a separate root-management feature is introduced.
-Modification may update editable node information and move a node to a valid parent, but it must not create cycles,
-orphan nodes, or invalid hierarchy state.
-Deletion removes the selected non-root node together with its descendants.
+Creation requires a valid parent.
+Modification may update editable node information and move a node to a valid parent.
+Deletion removes the selected non-root node and its descendants.
 
-Detailed editing behavior is owned by the [create-node](taxonomy/tax-feat-01-create-nodes.md),
-[modify-node](taxonomy/tax-feat-03-modify-nodes.md), and [delete-node](taxonomy/tax-feat-04-delete-nodes.md) feature
-specifications.
+Editing workflows must not create cycles, orphan nodes, duplicate identifiers, or invalid hierarchy state.
 
-## JSON Exchange Boundaries
+## JSON Exchange Is Full-Bundle Only
 
 Import and export support JSON only.
 The public exchange format is the canonical taxonomy JSON bundle defined by the
 [taxonomy node schema](taxonomy/taxonomy-node-schema.md).
 It is not the internal IndexedDB snapshot shape.
 
-Exports omit IndexedDB-only fields and derived UI state.
-Imports replace the active local taxonomy content after validation instead of merging, partially importing, or
-reconciling individual nodes.
+Exports omit browser-storage metadata and derived UI state.
+Imports replace the active local taxonomy content after validation.
+They do not merge, partially import, or reconcile individual nodes.
+
 Raw IndexedDB backup and restore, CSV export, merge import, partial-node import, and remote synchronization are outside
-[the import and export feature](taxonomy/tax-feat-05-import-and-export-taxonomy-json.md).
+import and export.
 
 Promoting an exported JSON file into bundled canonical taxonomy data remains a maintainer review decision.
 Importing or exporting through the application must not modify the bundled canonical taxonomy JSON file in the source
 tree.
 
-## Local Snapshot Persistence
+## Persistence Uses Complete Snapshots
 
 The frontend stores the active taxonomy as a complete local snapshot.
-This supports validation of the whole hierarchy and keeps local data preservation ahead of silent canonical updates.
+That choice supports whole-hierarchy validation and protects customized local data from silent canonical updates.
 
-The architecture intentionally defers per-node IndexedDB records.
-That extension point should be reconsidered only if IAM Atlas grows enough to need partial loading, larger
-storage-level indexes, persistent history, collaboration, or merge workflows.
+Per-node IndexedDB records are deferred.
+Reconsider that boundary only if IAM Atlas needs partial loading, storage-level indexes, persistent history,
+collaboration, or merge workflows.
 
-The frontend architecture explains this boundary in
-[persistence boundary](../frontend/architecture/frontend-architecture.md#persistence-boundary).
+The persistence boundary is explained in [Frontend Architecture](../frontend/architecture/frontend-architecture.md).
 
-## Deferred Synchronization, History, And Collaboration
+## Synchronization, History, and Collaboration Are Deferred
 
-Backend synchronization, migrations, persistent history, collaboration, and merge workflows are future extension areas.
-The product remains local-first and does not require remote infrastructure.
+Backend synchronization, migrations, persistent history, collaboration, and merge workflows are extension areas.
+IAM Atlas remains local-first and does not require remote infrastructure.
 
-Future work in these areas should preserve the separation between canonical taxonomy data, browser-storage metadata,
-derived UI state, and public JSON exchange.
-The frontend architecture describes that boundary in
-[Taxonomy Data Flow And Rendering](../frontend/architecture/frontend-architecture.md#taxonomy-data-flow-and-rendering).
+Future work should preserve the distinction between canonical taxonomy data, browser-storage metadata, derived UI
+state, and public JSON exchange.
 
-## Search Behavior Limits
+## Search Is Literal and Text-Oriented
 
-User-facing taxonomy search is text-oriented and predictable.
-It matches human-readable stored node content and excludes structural identifiers such as `id` and `parentId`.
+User-facing taxonomy search matches human-readable stored node content.
+It excludes structural identifiers such as `id` and `parentId`.
 
-Search does not apply fuzzy matching, relevance ranking, tokenization, stemming, or semantic expansion.
-Search also does not persist a separate search index.
-These boundaries are owned by
-[TAX-FEAT-02](taxonomy/tax-feat-02-visualize-and-navigate-the-taxonomy.md) and the frontend architecture
-[visibility and search behavior](../frontend/architecture/frontend-architecture.md#visibility-and-search-behavior).
+Search does not apply fuzzy matching, relevance ranking, tokenization, stemming, semantic expansion, or a persisted
+search index.
+Detailed search requirements belong to
+[Visualize and Navigate the Taxonomy](taxonomy/tax-feat-02-visualize-and-navigate-the-taxonomy.md).
 
-## Layout Extension Points
+## Layout Is a Stable Tree Layout
 
 The taxonomy canvas uses a deterministic tree layout for the visible hierarchy.
-This keeps the rooted taxonomy stable and reviewable.
+A stable tree layout keeps the rooted taxonomy reviewable.
 
-The frontend architecture identifies Dagre and ELK as future layout alternatives if IAM Atlas later needs mixed node
-dimensions, non-tree cross-links, compound graphs, ports, edge routing, or a more general diagramming model.
-Those alternatives are documented in
-[layout algorithm selection](../frontend/architecture/frontend-architecture.md#layout-algorithm-selection).
+Dagre and ELK remain alternatives if IAM Atlas needs mixed node dimensions, non-tree cross-links, compound graphs,
+ports, edge routing, or a more general diagramming model.
+The selected layout decision is documented in
+[Layout Algorithm Decision](../frontend/architecture/layout-algorithm-decision.md).

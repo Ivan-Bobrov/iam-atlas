@@ -1,35 +1,23 @@
 # System Documentation
 
 > [!NOTE]
-> System documentation turns product intent into behavior, quality priorities, architecture, and frontend design
-> direction.
+> This ownership guide maps system-level questions to the documents that own them.
+> Update it when system documentation boundaries or primary system entry points change.
 
-System documentation describes IAM Atlas behavior and technical boundaries.
-It is more specific than stakeholder or persona documentation and broader than source code.
+System documentation turns product intent into behavior, quality priorities, architecture, and frontend design
+direction.
 
-## Choose The Owning Document
+## Ownership
 
-Use [quality goals](quality-goals.md) when a change affects maintainability, reliability, interaction capability,
-performance efficiency, or flexibility.
-Use [feature specifications](features/README.md) when a change affects observable behavior, user-facing constraints, or
-quality alignment.
-Use [frontend architecture](frontend/architecture/frontend-architecture.md) when a change affects React state,
-rendering, persistence, graph layout, search derivation, or workspace responsibilities.
-Use [frontend tech stack](frontend/tech-stack.md) before changing frontend libraries, build tooling, or runtime
-expectations.
-Use [UI design foundations](frontend/ui-ux-design/ui-design-foundations.md) before changing visual design, interaction
-patterns, component composition, or token interpretation.
-
-## Maintenance Rules
+- [Quality Goals](quality-goals.md) owns the prioritized quality attributes used for trade-offs.
+- [Feature Specifications](features/README.md) own observable behavior, user-facing constraints, and quality scenarios.
+- [Frontend Architecture](frontend/architecture/frontend-architecture.md) owns React responsibility boundaries, state,
+  persistence, graph rendering, and derived view models.
+- [Frontend Tech Stack](frontend/tech-stack.md) owns technology choices.
+- [UI Design Foundations](frontend/ui-ux-design/ui-design-foundations.md) owns Figma alignment, design-token
+  translation, typography, iconography, and component naming.
+- [Limitations and Extension Points](features/limitations-and-extension-points.md) owns cross-feature boundaries and
+  extension points.
 
 Do not duplicate the same requirement across several system documents.
-Instead, let one document own the requirement and let other documents link to it only when they depend on that source of
-truth.
-
-Feature specifications should own what the system must do.
-Architecture should own how frontend responsibilities are separated.
-Tech stack documentation should own library and tooling choices.
-UI design foundations should own visual and interaction conventions.
-
-Use [known limitations and extension points](features/limitations-and-extension-points.md) when a boundary spans several
-features or depends on both product and architecture decisions.
+Let one document own the rule and let dependent documents link to it.

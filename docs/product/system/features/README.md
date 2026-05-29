@@ -1,38 +1,27 @@
 # Feature Specifications
 
 > [!NOTE]
-> Feature specifications define intended product behavior.
-> Their `Scope` and `Constraints` sections are normative requirement sections, not task lists or implementation status
-> reports.
+> This map owns feature-specification navigation and authoring rules.
+> Keep it focused on feature ownership and spec conventions, not implementation status.
 
-Feature specifications describe observable requirements, restrictions, and quality alignment for IAM Atlas features.
-Read them before changing user-visible behavior.
+Feature specifications are normative.
+They are not release checklists and do not record implementation status.
 
-## Writing Feature Specifications
+## Authoring Rules
 
-Use the [feature documentation template](xxx-feat-00-feature-documentation-template.md) when adding a new feature
-specification.
-Write `Scope` bullets as capabilities the system must provide.
-Write `Constraints` bullets as restrictions, unsupported cases, or invalid states the system must prevent.
-Use plain bullets rather than task-list checkboxes because these sections define behavior rather than completion status.
+Use the feature-spec format in the [Documentation Style Guide](../../../process/documentation-style-guide.md).
+Write requirements as observable system behavior.
+Write constraints as restrictions, invalid states, or unsupported behavior.
+Use stable identifiers when discussing a specific requirement, constraint, or quality scenario in reviews or tests.
 
-Implementation status belongs in tests, source code, audit results, and change history.
-Do not use feature specifications as release checklists.
+Do not repeat schema rules in every taxonomy feature.
+Link to the owning schema or architecture document when a feature depends on data shape, persistence, search derivation,
+or graph rendering.
 
-## Ownership Boundaries
+## Feature Areas
 
-Feature specifications should own user-visible behavior and product constraints.
-Architecture documents should own frontend responsibility boundaries and implementation structure.
-Tests should own executable verification of the documented behavior.
-
-Use [known limitations and extension points](limitations-and-extension-points.md) when a boundary affects several
-features or represents a deliberate future extension area.
-
-## Reading Guidance
-
-Read the [Home feature](home/home-feat-01-present-iam-atlas-overview.md) when a change affects the read-only
-introduction route or entry into the taxonomy workspace.
-Read [Taxonomy Features](taxonomy/README.md) when a change depends on taxonomy schema, creation, navigation,
-modification, deletion, or JSON exchange behavior.
-Use architecture and schema documents only when a requirement depends on data shape, persistence, layout, or frontend
-responsibility boundaries.
+- [Home Overview](home/home-feat-01-present-iam-atlas-overview.md) owns the read-only application entry route.
+- [Taxonomy Features](taxonomy/README.md) owns taxonomy schema, visualization, creation, modification, deletion, import,
+  and export behavior.
+- [Limitations and Extension Points](limitations-and-extension-points.md) records cross-feature boundaries and
+  extension points.

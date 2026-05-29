@@ -1,7 +1,6 @@
 # Figma Mockup Implementation
 
-> [!NOTE]
-> Use this prompt to implement a new IAM Atlas page or view, or update an existing one, from a Figma mockup.
+Use this prompt to implement a new IAM Atlas page or view, or update an existing one, from a Figma mockup.
 
 Requested action: [implement-new-page | update-existing-page]
 Target page: [page-name]
@@ -31,10 +30,10 @@ the documentation and mockup.
 
 Within that workflow, apply the requested action in this order:
 
-1. Add missing or outdated variables and styles to the project using the existing project conventions.
+1. Add missing or outdated variables and styles to the project using existing conventions.
 2. Add required assets, such as images or icons, if they are not already present.
 3. Add or update reusable components shown in the mockup only where needed.
-4. Add or update tests for the reusable components or target page before changing production implementation.
+4. Add or update tests for reusable components or the target page before changing production implementation.
 5. Add or update the target page following the mockup's visual guidance and the relevant feature documentation.
 
 Keep the result maintainable, responsive, accessible, and idiomatic for the existing React codebase.

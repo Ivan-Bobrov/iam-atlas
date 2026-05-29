@@ -1,83 +1,49 @@
 # Quality Goals
 
 > [!NOTE]
-> This document defines the prioritized quality goals for IAM Atlas.
-> They guide architectural and implementation decisions and reflect the system's role as a local, research-oriented
-> application for managing the IAM taxonomy.
+> This explanation owns the prioritized quality goals used for IAM Atlas trade-offs.
+> Update it when the product's quality priorities or decision rationale changes.
 
-The goals are listed in descending priority.
-When trade-offs arise, higher-priority goals should take precedence.
+The goals are ordered by priority.
+Higher-priority goals should guide decisions when goals conflict.
 
 ## 1. Maintainability
 
-Maintainability is the highest-priority quality goal because IAM Atlas is intended to support a broader research
-program, not just a one-off prototype.
-The system must therefore be structured so that its code, components, and behavior remain understandable and easy to
-revise.
+IAM Atlas is a research software artifact that will evolve with the taxonomy and the surrounding research program.
+The system should remain understandable, modular, and practical to change.
 
-This matters because the taxonomy and the research around it will continue to evolve.
-If the system is built in a rigid or tightly coupled way, later changes will become harder, riskier, and more expensive.
-A maintainable structure keeps modification feasible and reduces the cost of extending or refining the artifact.
-
-It also strengthens the research value of the system.
-Clear responsibilities and an understandable internal design make the application easier to document, evaluate, and
-improve across project phases.
+Maintainability favors clear ownership, small responsibility boundaries, explicit documentation, and tests that make
+important behavior easy to verify.
 
 ## 2. Reliability
 
-Reliability is the second-highest priority because IAM Atlas manages a structured taxonomy whose state must remain
-coherent during normal use.
-The system should behave predictably and preserve a valid taxonomy state across editing operations, application
-restarts, and routine failure situations.
+IAM Atlas manages a structured taxonomy whose state must remain coherent during normal use.
+The system should preserve valid hierarchy, stored data, and predictable behavior across editing, import, export,
+reload, and failure cases.
 
-This is essential because the usefulness of IAM Atlas depends on the trustworthiness of the taxonomy as a research
-artifact.
-If ordinary actions can produce broken hierarchies, inconsistent relationships, lost changes, or corrupted local state,
-the application loses value as a tool for systematic knowledge management.
-
-In this context, reliability means both stable operation and preservation of structural consistency.
-Users must be able to rely on the system to store, restore, and present taxonomy data correctly.
+Reliability favors validation, guarded persistence, recoverable failures, and behavior that does not silently corrupt
+local taxonomy work.
 
 ## 3. Interaction Capability
 
-Interaction Capability is a high-priority quality goal because IAM Atlas is an interactive research tool.
-Its value depends on how effectively a user can create, explore, modify, and interpret taxonomy content.
+IAM Atlas is an interactive research tool.
+Users should be able to create, explore, modify, review, and exchange taxonomy content without losing orientation.
 
-The system should therefore support clear and low-friction interaction.
-Tasks such as creating nodes, navigating the hierarchy, inspecting details, modifying metadata, and locating relevant
-areas of the taxonomy should be straightforward and cognitively manageable.
-
-This is particularly important because IAM Atlas works with hierarchical knowledge structures rather than simple flat
-records.
-The interface should help the user maintain orientation, understand context, and move smoothly between overview and
-detail.
-Poor interaction would slow research work even if the underlying functionality were correct.
+Interaction capability favors clear workflows, visible system feedback, stable spatial orientation, accessible controls,
+and interfaces that make hierarchy context easy to understand.
 
 ## 4. Performance Efficiency
 
-Performance Efficiency matters because IAM Atlas should remain responsive during normal use.
-Common operations such as loading data, expanding and collapsing subtrees, selecting nodes, searching, and saving
-changes should support the user's workflow rather than interrupt it.
+IAM Atlas should remain responsive for realistic local taxonomy sizes.
+The goal is fluid interaction on a local machine, not enterprise-scale throughput.
 
-The goal is not maximum optimization.
-IAM Atlas is not intended for enterprise-scale datasets or highly concurrent workloads.
-The relevant requirement is responsive behavior for realistic use on a local machine.
-
-This balance is important.
-Noticeable delay in basic interactions would disrupt concentration and make the application harder to use, even at a
-modest scale.
-Here, performance efficiency supports fluid interaction rather than extreme throughput.
+Performance efficiency favors targeted budgets for common operations such as loading, search, expand and collapse,
+selection, editing, import, export, and graph refresh.
 
 ## 5. Flexibility
 
-Flexibility is included because IAM Atlas should remain easy to run and adapt within a local research environment.
-The system should be installable, executable, and usable without mandatory dependence on paid cloud services or external
-hosting.
+IAM Atlas should remain easy to run, test, adapt, and demonstrate in a local research environment.
+IAM Atlas should not require paid cloud services, remote infrastructure, or unnecessary operational complexity.
 
-This keeps the operational setup proportionate to the scope of the project and avoids unnecessary infrastructure
-complexity.
-It also supports independent development, testing, and demonstration of the artifact.
-
-From a research perspective, flexibility improves reproducibility and preserves practical freedom in how the system is
-used and evaluated.
-That makes IAM Atlas easier to sustain as a research artifact while keeping deployment concerns in the background.
+Flexibility favors local-first workflows, source-managed knowledge, replaceable boundaries, and deliberate extension
+points.

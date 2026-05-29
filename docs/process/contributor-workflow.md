@@ -1,65 +1,66 @@
 # Contributor Workflow
 
 > [!NOTE]
-> This document is an internal workflow guide for IAM Atlas maintainers.
-> It does not open IAM Atlas to external contributions.
+> This guide owns the scoped-change workflow for internal maintainers and AI agents.
+> Update it when repository change expectations, reporting expectations, or docs-first workflow rules change.
 
-IAM Atlas uses AI-supported Documentation-Driven Development to keep project knowledge, tests, and implementation in
-sync.
-Most development work should be carried out by AI agents that apply suitable repository skills, prompts, and project
-documentation for the task.
-Humans should define the intent, review the generated changes, and request corrections when needed.
-Small manual fixes are acceptable when they are low-risk and do not need a larger workflow.
+Scoped IAM Atlas changes start by identifying the owning documentation, affected source, and appropriate verification.
+This workflow applies to documentation, tests, implementation, architecture, tooling, and repository structure.
 
-## Start Each Change
+## Start a Change
 
-Begin with [README.md](../../README.md), [docs/README.md](../README.md), and [AGENTS.md](../../AGENTS.md).
-Then read the process, product, feature, architecture, source, and test files for the affected area.
+1. Check the current repository state with `git status --short`.
+2. Read the [documentation map](../README.md) and choose the document that owns the affected behavior or decision.
+3. Read the source and tests for the affected area before editing.
+4. Keep the change scoped to the smallest coherent set of documents, tests, and source files.
 
-Identify the kind of work before changing files:
+Documentation-only changes should stay documentation-only when they do not alter product behavior, tooling behavior, or
+verification expectations.
 
-- Keep documentation-only changes documentation-only when they do not alter product behavior, tooling behavior, or
-  verification expectations.
-- Use AI-supported Documentation-Driven Development for behavior-changing implementation work.
-- Make test changes verify documented behavior or explicit tooling expectations.
-- Keep refactors behavior-preserving and aligned with existing tests and documentation.
-- Explain tooling changes in process documentation when they affect setup, commands,
-  verification, or generated artifacts.
+## Use Docs-First Development
 
-## AI-Supported Documentation-Driven Development
+For behavior-changing work, use the order `docs -> tests -> code`.
 
-Use the order `docs -> tests -> code` for behavior-changing work.
 Documentation states the intended behavior or decision.
-Tests make the expectation executable where tests are relevant.
+Tests make the expectation executable when tests are relevant.
 Code implements the documented and tested behavior.
 
-AI agents must select suitable skills and prompts from the current repository context.
-This document intentionally does not maintain a fixed skill list because available skills can change.
-Humans should review the result rather than manually duplicating the agent workflow.
+For documentation rewrites, use the smallest useful subset of that workflow.
+Update tests or implementation only when the documented behavior changes or when the existing executable sources no
+longer match the intended documentation.
 
-## Change Workflow
+## Make the Change
 
-1. Confirm the current repository state with `git status --short`.
-2. Read the relevant documentation before changing behavior, tests, architecture, or tooling.
-3. Ask an AI agent to make the scoped change with suitable skills, prompts, and project context.
-4. Review the generated diff for correctness, readability, unrelated edits, and stale documentation.
-5. Run the relevant verification checks, or explain why a check was not run.
-6. Request corrections from the agent until documentation, tests, and implementation agree.
+1. Update the owning documentation when the change affects requirements, architecture, setup, verification, data shape,
+   or workflow.
+2. Update or add tests when behavior changes, a regression needs coverage, or documented quality scenarios need an
+   executable check.
+3. Update implementation after the intended behavior and verification path are clear.
+4. Review the diff for unrelated edits, stale links, duplicated facts, and source-of-truth drift.
 
-Run `pnpm check` from `frontend/` when implementation or frontend tooling changes need the main frontend verification
-sequence.
-Use narrower checks when the change is small and the affected risk is clear.
+Use [Local Development](local-development.md) for setup, commands, and browser-test installation.
+Use [Testing Strategy](testing-strategy.md) to choose the smallest test layer that gives confidence.
+
+## Validate the Change
+
+Choose checks by risk and scope.
+For implementation or frontend tooling changes, run `pnpm check` from `frontend/`.
+Run `pnpm test:browser` when browser rendering, layout, scrolling, route behavior, or real browser interaction is part
+of the risk.
 
 For Markdown-only changes, review links and repository Markdown formatting.
 Run `git diff --check` to catch whitespace issues.
 
-## Reporting Completed Work
+If a relevant check cannot be run, record what was skipped and why.
+
+## Report Completed Work
 
 When reporting a completed change, include:
 
-- every changed file;
-- the audit finding, task, or maintainer need each changed area addresses;
+- the changed files or changed documentation areas;
+- the user request, audit finding, or maintainer need addressed;
 - the checks run and their outcome;
-- any relevant checks intentionally not run.
+- any relevant checks intentionally not run;
+- remaining risk, if any.
 
-Keep the report focused on changed behavior, changed documentation, and remaining risk.
+Keep the report focused on changed behavior, changed documentation, and verification.

@@ -1,99 +1,78 @@
 # Testing Strategy
 
 > [!NOTE]
-> This document describes how IAM Atlas changes are verified through layered testing.
+> This reference owns IAM Atlas test-layer guidance, coverage policy, and quality-scenario mapping.
+> Update it when verification layers, test locations, coverage rules, or check-selection guidance changes.
 
-IAM Atlas employs three complementary test layers, each building on the previous:
+IAM Atlas uses layered frontend verification.
+Not every change needs every layer.
 
-1. **Unit tests** verify isolated logic (helpers, hooks, state calculations) without rendering.
-2. **Integration tests** confirm that individual rules still produce coherent feature behavior through React component
-   interactions.
-3. **Browser UI tests** validate the rendered interface in a real browser context.
+## Test Layers
 
-Choose the smallest set of checks that gives confidence in the behavior, composition, and UI affected by your change.
-Not every change requires all three layers.
+| Layer | Purpose | Typical scope |
+|-------|---------|---------------|
+| Unit tests | Verify isolated logic without rendering. | Helpers, reducers, validation, search, hierarchy derivation. |
+| Integration tests | Verify React behavior through composed pieces. | Components, hooks, workflows, sidebars, route surfaces. |
+| Browser UI tests | Verify rendered flows in real browsers. | Layout, scrolling, route behavior, responsive rendering, browser APIs. |
 
-## Test Locations and Naming
+Unit tests protect local correctness and make domain rules explicit.
+Integration tests protect feature-level behavior that jsdom can represent.
+Browser UI tests protect user-facing rendering and interactions that need real browser confidence.
+
+## Locations and Naming
 
 Frontend unit and integration tests live under `frontend/src/` next to the source files they verify.
 Shared Vitest setup, DOM shims, mocks, query helpers, and assertion helpers live under
 `frontend/test-support/vitest/`.
-Feature-owned fixtures, builders, and test-only assertions live under the owning feature's `test-support/` directory.
-Browser UI tests live under `frontend/tests/browser-ui/` because they exercise the running application rather than a
-source-local module.
+Feature-owned fixtures and scenario support live under the owning feature's `test-support/` directory.
+Browser UI tests live under `frontend/tests/browser-ui/`.
 
-Use `*.test.ts` for tests of TypeScript logic that do not render React components.
-Use `*.test.tsx` for tests that render React components or hooks through React and Testing Library.
+Use `*.test.ts` for TypeScript logic tests.
+Use `*.test.tsx` for React component or hook tests.
 Use `*.spec.ts` for Playwright browser UI tests.
 
-Name each test file after the source module, component, hook, or behavior it verifies.
-For example, a component test should use a name such as `HomePage.test.tsx`, while a pure behavior test should use a
-name such as `homeMotionPreferences.test.ts`.
-
-Tests import shared Vitest support through the `@test/` alias.
+Tests may import shared Vitest support through the `@test/` alias.
 Production source must not import shared or feature-local test-support modules.
 
 ## Coverage Policy
 
 Frontend coverage is configured in [frontend/vite.config.ts](../../frontend/vite.config.ts).
-Coverage reports include production TypeScript and TSX source under `frontend/src/`.
+Coverage reports focus on production TypeScript and TSX source under `frontend/src/`.
 
-The coverage report intentionally excludes:
+Coverage intentionally excludes:
 
-- test files matching `src/**/*.test.{ts,tsx}`;
-- shared test setup and helpers under `test-support/**`;
-- feature-owned fixture and scenario support under `src/**/test-support/**`;
-- the React entry point at [src/main.tsx](../../frontend/src/main.tsx);
-- generated shadcn/ui component source under `src/components/ui/**`.
+- test files;
+- shared test setup and helpers;
+- feature-owned test-support code;
+- the React entry point;
+- generated shadcn/ui component source.
 
-Test-support fixtures and helpers support verification, but they do not represent production behavior.
-Excluding them keeps coverage focused on application logic, component behavior, and feature implementation.
-
-## Unit Tests
-
-Unit tests verify isolated logic with minimal scope.
-They protect local correctness by keeping behavioral rules explicit and making regressions easy to trace.
-
-## Integration Tests
-
-Integration tests verify how application pieces interact through React, Vitest, Testing Library, and jsdom.
-They confirm user-visible outcomes, component composition, and cross-unit interactions.
-
-Integration tests protect feature-level behavior.
-
-## Browser UI Tests
-
-Browser UI tests verify the application in a real browser, catching visual layout, responsiveness, scrolling,
-interaction states, and rendering issues that jsdom cannot represent.
-
-IAM Atlas uses Playwright with Chromium, Firefox, and WebKit as automated browser UI verification targets.
-Run this layer from the frontend workspace with `pnpm test:browser`.
-Install the required browser binaries with `pnpm test:browser:install` when a local environment does not already have
-them.
-Repository scripts are the repeatable verification path used by IAM Atlas and CI.
-A globally installed Playwright CLI is acceptable for ad hoc local inspection, but it is not required by the repository.
-
-Browser UI tests are a process-level verification layer that can be automated in CI and repeated locally by humans and
-AI agents.
-Use this layer when a change needs real browser confidence.
-Browser UI tests protect the user-facing experience, especially for layout-heavy changes, visual refinements, and
-browser-dependent interactions.
-
-Manual rendered checks are still useful for exploratory review, screenshots, and debugging, but they should not replace
-the Playwright flow when a regression-prone browser interaction can be automated.
-When Codex agents need a quick local visual check, they should use the built-in Codex Browser tool when it is available.
-That check is inspection support, not the repository's repeatable browser verification layer.
+Test-support fixtures and helpers support verification.
+They do not represent production behavior and should not inflate coverage expectations.
 
 ## Quality Scenario Mapping
 
-Feature quality scenarios define the behavior, environment, system response, and response measure that tests should make
-observable.
-They do not require a one-to-one test file for every scenario.
+Feature quality scenarios describe a risk that should be observable through tests or targeted review.
+They do not require a one-to-one test file.
 
-Map each scenario to the smallest test layer that can verify the relevant risk.
-Reliability scenarios usually map to unit or integration tests for domain rules, state transitions,
-persistence behavior, and failure handling.
-Interaction scenarios usually map to integration tests when jsdom can represent the behavior, and to browser UI tests
-when layout, scrolling, focus behavior, responsiveness, or real browser rendering is part of the risk.
-Performance scenarios should guide targeted checks for the operation described by the scenario rather than broad timing
-assertions across unrelated behavior.
+Map each scenario to the smallest layer that can verify the risk:
+
+- Reliability scenarios usually map to unit or integration tests for rules, state transitions, persistence, and
+  failure handling.
+- Interaction scenarios usually map to integration tests when jsdom can represent the behavior.
+- Browser UI scenarios are appropriate when layout, scrolling, focus behavior, responsiveness, or real browser
+  rendering is part of the risk.
+- Performance scenarios should guide targeted checks for the described operation rather than broad timing assertions.
+
+Use stable feature identifiers when they help reviewers connect a test to a documented rule.
+For example, a test name, helper name, or nearby assertion comment may reference a requirement identifier such as
+`TAX-FEAT-02-REQ-13` or a quality scenario identifier such as `TAX-FEAT-05-QS-REL-02`.
+
+## Running Checks
+
+Use [Local Development](local-development.md) for exact commands.
+For implementation or frontend tooling changes, run the main frontend check.
+For rendered UI risk, run the browser UI suite.
+
+Manual rendered checks are useful for exploratory review, screenshots, and debugging.
+They should not replace Playwright when an important browser interaction can be automated.

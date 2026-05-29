@@ -1,109 +1,117 @@
 # UI Design Foundations
 
-IAM Atlas uses [Figma](https://www.figma.com) as the central environment for interface design and prototyping.
-Figma Design is used for durable design-system artifacts, reusable components, and screen mockups.
-Figma Make is used for interactive prototyping and early exploration of application flows.
-New UI components, component variants, and relevant visual changes are specified in Figma before they are implemented
-in code.
-This keeps interface decisions explicit, supports consistency across screens, and reduces the risk of introducing
-undocumented visual changes during implementation.
+> [!NOTE]
+> This reference owns durable UI design guidance and the relationship between Figma and implemented tokens.
+> Update it when design-source ownership, token translation, or reusable UI policy changes.
+
+IAM Atlas uses Figma for design intent and the frontend stylesheet for implemented token mapping.
+Documentation explains how those sources relate to each other.
+It should not copy every design variable into prose.
 
 ## Design Artifacts
 
-The Figma Design artifacts are organized in two separate files:
+The design artifacts are organized in two Figma files:
 
 - [Design System](https://www.figma.com/design/dYwxI836bN9dCta1NFpISU/IAM-Atlas-Design-System)
 - [Mockups](https://www.figma.com/design/8ZtMl1g5MSe9RuieHMsmpD/Mockups)
 
-The design system file defines the reusable foundations and components of IAM Atlas.
-The mockup file applies these elements to concrete application screens.
+The design system file owns reusable foundations, variables, components, variants, and visual states.
+The mockup file applies those foundations to concrete IAM Atlas screens.
 
-## Component Structure and Naming
+Figma Make may be used for interactive exploration.
+Promote durable visual decisions back into the design system, mockups, or implementation source before treating them as
+product guidance.
 
-The component structure is inspired by [Atomic Design](https://atomicdesign.bradfrost.com) and uses
-[semantic naming](https://help.figma.com/hc/en-us/articles/360038663994-Name-and-organize-components).
-Components, variants, variables, and styles are named according to their role in the interface rather than only their
-visual appearance.
-For example, names such as `Action/Button`, `Taxonomy/Node`, `Sidebar/NodeDetails`, and
-`color/action/primary/background/default` describe intended usage and make the design easier to translate into React
-components and implementation tokens.
+## Source Ownership
 
-Figma [variables](https://help.figma.com/hc/en-us/articles/15339657135383-Guide-to-variables-in-Figma) and
-[styles](https://help.figma.com/hc/en-us/articles/360039820134-Manage-and-share-styles) provide the foundation for
-consistency and maintainability.
-Recurring values such as colors, typography, spacing, radii, strokes, and component sizes are centralized in the design
-system instead of being redefined manually in every mockup.
-Detailed component variants, token values, and visual states are maintained directly in Figma.
+| Source                         | Owns                                                       |
+|--------------------------------|------------------------------------------------------------|
+| Figma design system            | Visual intent, component variants, semantic variables.     |
+| Figma mockups                  | Screen composition and intended product workflows.         |
+| [`index.css`](../../../../../frontend/src/index.css) | Implemented CSS variables, Tailwind mappings, base styles. |
+| React components               | Interaction behavior, accessibility behavior, and state.   |
+| Feature specs                  | Product requirements and user-visible behavior.            |
 
-## Design Token Translation
+When sources diverge, decide whether the implementation is wrong, the design artifact is stale, or the product
+requirement has changed.
+Do not solve drift by documenting a third version of the same decision.
 
-Figma remains the place where semantic variable names express design intent, such as
-`color/action/primary/background/default`.
-The React implementation intentionally translates those meanings into Tailwind CSS and shadcn-compatible variables.
-For example, the stylesheet exposes action and surface intent through variables such as `--primary`,
-`--primary-hover`, `--secondary-border`, `--destructive`, `--surface-logo`, and `--text-muted`.
-The Tailwind theme aliases then make those values available to components through local utility classes.
-This translation layer keeps the implementation aligned with the project styling system and is not token drift.
+## Component Naming
 
-## Color System
+Use semantic names that describe interface purpose.
+Names such as `Action/Button`, `Taxonomy/Node`, `Sidebar/NodeDetails`, and
+`color/action/primary/background/default` are more useful than names that describe only a color or shape.
 
-The color system is intentionally small.
-It consists of seven base colors that are exposed through semantic variables for surfaces, text, actions, borders,
-focus states, and destructive actions.
+React component names should preserve the same intent where practical.
+Implementation structure may differ from Figma when accessibility, state management, composition, or responsiveness
+requires it.
 
-| Color              |       Hex | Primary usage                                                   |
-|--------------------|----------:|-----------------------------------------------------------------|
-| Cutty Sark         | `#506e73` | Primary brand color, main text, primary actions, taxonomy nodes |
-| Deep Space Sparkle | `#405f64` | Primary hover state and darker brand variation                  |
-| Pampas             | `#f0ebe6` | Main application background and light surfaces                  |
-| Spring Wood        | `#f7f3ef` | Elevated and subtle surface variation                           |
-| Copper Rust        | `#9e4c4c` | Destructive actions and error-related elements                  |
-| Pot Pourri         | `#f5e8e6` | Destructive hover and background variation                      |
-| White              | `#ffffff` | Logo surfaces and high-contrast neutral areas                   |
+## Token Translation
 
-Using semantic color variables keeps components independent of raw color values.
-A button, for example, refers to an action color, while a sidebar border refers to a surface border color.
-This makes later visual changes easier because the meaning of a color is preserved across design and implementation.
+Figma variables express design intent.
+The React implementation translates that intent into CSS variables and Tailwind-compatible utilities in
+[`index.css`](../../../../../frontend/src/index.css).
+
+That translation is expected.
+A Figma action color, for example, may become a CSS variable used by Tailwind utilities and shadcn-compatible component
+styles.
+Keep the semantic purpose traceable.
+
+Avoid listing every color, radius, spacing, or typography value in documentation.
+Raw values belong in Figma and CSS unless a value represents a documented product or accessibility decision.
+
+## Color and Surface Use
+
+Use semantic color roles for surfaces, text, borders, focus states, actions, and destructive actions.
+Components should refer to purpose-oriented variables rather than hard-coded color values.
+
+The IAM Atlas palette should stay restrained enough for research and maintenance work.
+New color roles should be introduced only when they communicate a distinct product meaning or interaction state.
 
 ## Typography
 
-Typography is defined through Figma text styles using the [Inter](https://fonts.google.com/specimen/Inter) font.
-The type system covers display text, titles, body text, labels, and captions.
+IAM Atlas uses Inter for product typography.
+Figma text styles define the intended hierarchy for display text, titles, body copy, labels, captions, form text, and
+compact metadata.
 
-These styles create a consistent hierarchy across the interface.
-Page titles, section headings, body copy, form labels, sidebar fields, and compact metadata use predefined styles
-instead of manually adjusted text properties.
-
-Responsive typography is part of the implemented Home page design intent.
-Figma text styles define the baseline hierarchy, while React may use responsive `clamp(...)` values for the Home hero
-and supporting overview text when fixed Figma sizes would not preserve the intended layout across supported viewport
-widths.
-Once those responsive values are implemented, they are canonical for the implementation and should be reflected in Figma
-through notes rather than by forcing every CSS calculation into Figma text styles.
+Implementation may use responsive CSS for route-specific composition, especially on the Home route where viewport size
+affects the first impression.
+When responsive implementation behavior becomes product intent, reflect it in Figma notes or mockups.
 
 ## Iconography
 
-IAM Atlas uses icons from the [Lucide](https://lucide.dev) icon set.
-Lucide icons are used for navigation, search, taxonomy controls, source links, sidebar actions, and canvas tools.
+Use Lucide React for navigation, search, taxonomy controls, source links, sidebar actions, and canvas tools.
+Prefer an existing Lucide icon before introducing custom icon artwork.
 
-Using a single icon family keeps the interface visually consistent and simplifies implementation, because the same icon
-set can be reused through the corresponding React library.
+Icon-only controls need accessible names in the React implementation.
+Documentation should describe the policy, while source code owns the concrete labels and control behavior.
 
-## Spacing and Radius
+## User-Facing Copy
 
-Spacing follows a four-point multiplier system.
-The scale starts with `0 = 0px`, followed by `1 = 4px`, `2 = 8px`, `3 = 12px`, and so on.
-This creates a predictable layout rhythm and avoids arbitrary spacing values.
+User-facing copy should be concise, specific, and action-oriented.
+Labels, empty states, status messages, and error messages should help the user understand what happened and what to do
+next.
 
-Corner radii follow the same principle.
-Radius variables define reusable rounding values such as none, small, medium, large, extra large, and full.
-These values are used for buttons, form fields, floating controls, taxonomy nodes, and rounded icon buttons.
+Error messages should not blame the user.
+They should identify the problem, preserve confidence that existing taxonomy work is safe when applicable, and provide
+the shortest useful recovery path.
 
-## Stroke and Size Variables
+Avoid metaphorical or idiomatic copy in product text.
+Literal wording is easier to translate, easier to test, and better for readers who scan quickly or use assistive
+technology.
 
-Stroke widths are defined as variables to keep borders, outlines, focus states, taxonomy connectors, and sidebar
-separators consistent.
+## Spacing, Radius, and Size
 
-Additional size variables define recurring component dimensions.
-These include icon sizes, control heights, minimum taxonomy node dimensions, sidebar width, and expanded search width.
-Shared floating-control offsets define the bottom rail used by canvas controls and persistent navigation.
+Use the design system spacing scale for layout rhythm.
+Avoid arbitrary spacing values unless a local layout constraint requires them.
+
+Use shared radius and size variables for buttons, form fields, floating controls, taxonomy nodes, icon buttons, sidebar
+width, and canvas controls.
+Stable dimensions matter most for graph and toolbar surfaces.
+Hover states, labels, icons, and dynamic content should not shift layout unexpectedly.
+
+## Updating UI Guidance
+
+Update this document when the design system relationship changes, when a new class of UI pattern appears, or when Figma
+and code need a new ownership rule.
+Update feature specs instead when the change is about user-visible product behavior.

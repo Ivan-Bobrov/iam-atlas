@@ -1,48 +1,26 @@
 # IAM Atlas Documentation
 
 > [!NOTE]
-> This file helps maintainers and AI agents choose which documentation should guide a change.
-> It is not a complete index of every Markdown file.
+> This map owns reader navigation across IAM Atlas documentation.
+> Update it when a document becomes a primary entry point or a documented reader task changes.
 
-The documentation describes IAM Atlas as a product, system, frontend application, and development project.
-Use it as the project knowledge base before changing behavior, architecture, tooling, tests, or documentation.
+Choose documents by the job you need to do:
 
-## Start With Intent
+| Reader task | Diataxis type | Start here | When to use it |
+|-------------|---------------|------------|-------------|
+| Understand the product | Explanation | [Users](product/users.md) | A decision depends on who IAM Atlas serves. |
+| Understand quality trade-offs | Explanation | [Quality Goals](product/system/quality-goals.md) | A change affects maintainability, reliability, interaction, performance, or flexibility. |
+| Change user-visible behavior | Reference | [Feature Specifications](product/system/features/README.md) | A change affects taxonomy, Home, import, export, or workflow behavior. |
+| Understand data shape | Reference | [Taxonomy Node Schema](product/system/features/taxonomy/taxonomy-node-schema.md) | A change depends on node fields, hierarchy validity, or JSON exchange. |
+| Change frontend structure | Explanation | [Frontend Architecture](product/system/frontend/architecture/frontend-architecture.md) | A change affects React state, persistence, graph rendering, or derived view models. |
+| Change visual design | Reference | [UI Design Foundations](product/system/frontend/ui-ux-design/ui-design-foundations.md) | A change affects Figma alignment, tokens, typography, iconography, or component naming. |
+| Change technology choices | Reference | [Frontend Tech Stack](product/system/frontend/tech-stack.md) | A change adds, removes, or reinterprets frontend tools or libraries. |
+| Set up or run locally | How-to and reference | [Local Development](process/local-development.md) | You need setup steps, commands, or browser-test installation. |
+| Change the repository | How-to | [Contributor Workflow](process/contributor-workflow.md) | You are making a scoped documentation, test, code, tooling, or architecture change. |
+| Place files correctly | Reference | [Repository Structure](process/repository-structure.md) | You need to decide where repository artifacts belong. |
+| Choose verification scope | Explanation and reference | [Testing Strategy](process/testing-strategy.md) | You need to decide which test layer or check is appropriate. |
+| Write or revise docs | Reference | [Documentation Style Guide](process/documentation-style-guide.md) | You need authoring rules, source ownership, or feature-spec format. |
 
-Start with the [project README](../README.md) for repository orientation, setup, commands, contribution limits, and
-license information.
-Then read the [repository structure](process/repository-structure.md) to learn where documentation, configuration, and
-frontend source files belong.
-For work by internal maintainers or AI agents, read the [contributor workflow](process/contributor-workflow.md) before
-making repository changes.
-
-Read [stakeholders](product/stakeholders.md) when a decision depends on who IAM Atlas serves.
-Use [personas](product/personas/README.md) when a feature or design choice needs a concrete user context.
-Use [quality goals](product/system/quality-goals.md) when choosing between implementation or design trade-offs.
-
-## Change-Specific Guidance
-
-[Feature specifications](product/system/features/README.md) define intended behavior, constraints, and quality
-alignment.
-Use [known limitations and extension points](product/system/features/limitations-and-extension-points.md) when a change
-touches a documented product boundary or future capability area.
-
-Read the frontend documentation before changing React implementation, UI composition, or design-system alignment.
-Use [frontend architecture](product/system/frontend/architecture/frontend-architecture.md) for state, rendering,
-persistence, graph layout, and workspace responsibility decisions.
-Use [frontend tech stack](product/system/frontend/tech-stack.md) before changing frontend libraries or tooling choices.
-Use [UI design foundations](product/system/frontend/ui-ux-design/ui-design-foundations.md) before changing visual
-patterns, component composition, or design-token interpretation.
-
-Read the process documentation before changing development workflow, tooling, verification, or AI-assisted work.
-Use [development tooling](process/development-tooling.md) for runtime, package-management, and environment decisions.
-Use [testing strategy](process/testing-strategy.md) before changing verification scope, test locations, or coverage
-policy.
-
-## AI Agent Context
-
-AI coding agents should start with [AGENTS.md](../AGENTS.md), this guide, and the project README.
-For implementation work, agents should then read the relevant feature specification, architecture document, and source
-files before editing code.
-Agents should follow the contributor workflow when a change affects documented behavior, tests, architecture, tooling,
-or implementation.
+Documentation should describe intent, requirements, responsibilities, decisions, and workflows.
+Implementation files and tests remain the executable source for exact runtime behavior.
+When docs and code disagree, update the owning source and then align the dependent source.

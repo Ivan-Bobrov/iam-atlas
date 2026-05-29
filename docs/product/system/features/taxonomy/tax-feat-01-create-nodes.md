@@ -1,102 +1,51 @@
 # TAX-FEAT-01: Create Nodes
 
-This feature lets users extend the taxonomy by adding nodes with the structural and descriptive information needed for
-valid hierarchy placement.
-It is the entry point for taxonomy growth and supports later editing, navigation, and refinement work.
+Users extend the taxonomy by adding valid nodes under existing parents.
+Creation supports taxonomy growth while preserving hierarchy validity and local persistence.
 
-## Scope
+## Requirements
 
-- The system shall allow the user to create a new taxonomy node under an existing parent node.
-- The system shall require the user to provide the minimum required node information defined in
-  [`taxonomy-node-schema.md`](taxonomy-node-schema.md) to create the node in a valid and meaningful way.
-- After the parent has been assigned, the system shall update the taxonomy structure so the new node appears under
-  that parent in a valid hierarchical position.
-  The children of each node shall be displayed in ascending alphabetical order by `shortLabel`.
-- The system shall confirm successful creation through visible system feedback.
+- **TAX-FEAT-01-REQ-01:** The system shall allow the user to create a new taxonomy node under an existing parent node.
+- **TAX-FEAT-01-REQ-02:** The system shall require the minimum node information defined by the
+  [Taxonomy Node Schema](taxonomy-node-schema.md).
+- **TAX-FEAT-01-REQ-03:** The system shall associate each created node with exactly one parent.
+- **TAX-FEAT-01-REQ-04:** The system shall place the created node under the selected parent in the hierarchy.
+- **TAX-FEAT-01-REQ-05:** The system shall display each node's children in ascending alphabetical order by `shortLabel`.
+- **TAX-FEAT-01-REQ-06:** The system shall confirm successful creation through visible feedback.
+- **TAX-FEAT-01-REQ-07:** The system shall store created custom taxonomy changes in the active local IndexedDB snapshot.
 
 ## Constraints
 
-- The root node shall be created automatically.
-- The system shall associate each new node with exactly one parent at creation time.
-- The system shall prevent creation when required fields are missing or invalid.
-- The system shall prevent creation of nodes with the same ID.
-- The system shall not create orphan nodes. Every created node must belong to a valid parent unless a separate
-  root-management feature is introduced.
-- If node creation fails, the system shall preserve the existing taxonomy state and inform the user that the
-  operation was not completed.
-- Custom taxonomy changes created through this workflow shall be stored in the active local IndexedDB snapshot.
-  The create-node workflow shall not write taxonomy JSON files or perform full-taxonomy JSON exchange.
+- **TAX-FEAT-01-CON-01:** The root node shall be created automatically.
+- **TAX-FEAT-01-CON-02:** The create workflow shall not create root nodes unless a separate root-management feature is
+  introduced.
+- **TAX-FEAT-01-CON-03:** The system shall prevent creation when required fields are missing or invalid.
+- **TAX-FEAT-01-CON-04:** The system shall prevent creation of duplicate node identifiers.
+- **TAX-FEAT-01-CON-05:** The system shall not create orphan nodes.
+- **TAX-FEAT-01-CON-06:** If creation fails, the system shall preserve the existing taxonomy state and inform the user
+  that creation was not completed.
+- **TAX-FEAT-01-CON-07:** The create workflow shall not write taxonomy JSON files or perform full-taxonomy JSON
+  exchange.
 
-## Quality Alignment
+## Quality Scenarios
 
-### Maintainability
+### TAX-FEAT-01-QS-REL-01: Persist Created Node
 
-This feature supports maintainability when node creation remains one clear workflow for validation, parent assignment,
-hierarchy updates, and persistence.
-Keeping that workflow separate from visualization and deletion reduces the cost of change.
-New fields, validation rules, or creation steps can then be introduced without forcing changes across unrelated parts of
-the system.
+- **Stimulus:** The user creates a node with valid input under an existing parent.
+- **Environment:** The taxonomy is loaded, valid, and backed by available local storage.
+- **Response:** The system persists the updated taxonomy and restores the same valid hierarchy after reload.
+- **Measure:** After reload, the taxonomy contains exactly one new node with the expected identifier, parent identifier,
+  and metadata.
 
-### Reliability
+### TAX-FEAT-01-QS-PER-01: Place Created Node Promptly
 
-This feature supports reliability by preserving successful create-node operations after application reinitialization and
-protecting the stored taxonomy when creation fails.
+- **Stimulus:** The user creates a node under a parent with 1,000 existing child nodes.
+- **Environment:** The taxonomy is visible and already loaded into memory.
+- **Response:** The system displays the new node in the correct sorted position.
+- **Measure:** The new node and shifted siblings render in correct order within 200 ms after successful creation.
 
-#### Quality Scenarios
+## Related Sources
 
-##### TAX-FEAT-01-QS-REL-01: Persistent and Consistent Taxonomy State after Node Creation
-
-- **Source of stimulus:** User
-- **Stimulus:** The user creates a new node with valid input under an existing parent node.
-- **Environment:** The taxonomy is loaded, the local data store is available, and the taxonomy is valid before the
-  operation.
-- **System artifact:** Node creation workflow, taxonomy state, and persistence mechanism.
-- **System response:** The system persists the updated taxonomy and later restores the same valid hierarchy from the
-  same local data store.
-- **Response measure:** After reload, the taxonomy contains exactly one new node with the expected identifier, parent
-  identifier, and persisted metadata, and the hierarchy remains valid.
-
-### Interaction Capability
-
-This feature supports interaction capability by making node creation understandable from start to finish.
-Users should be able to identify the selected parent, recognize required fields, and tell whether the operation
-succeeded.
-After creation, the node should appear in the expected position so users can verify the result immediately.
-
-### Performance Efficiency
-
-This feature supports performance efficiency by keeping node creation responsive during local use.
-The main concern is whether persistence and visible hierarchy updates meet the defined response-time thresholds, not
-maximum throughput.
-
-#### Quality Scenarios
-
-##### TAX-FEAT-01-QS-PER-01: Timely Persistence of a Created Node
-
-- **Source of stimulus:** User
-- **Stimulus:** The user creates a node with valid input in a taxonomy containing 1,000 existing nodes.
-- **Environment:** The application runs on a local machine with the taxonomy already loaded into memory and the local
-  data store available.
-- **System artifact:** Node creation workflow and persistence mechanism.
-- **System response:** The system stores the newly created node persistently.
-- **Response measure:** The persistence step completes within 100 ms after successful submission of valid input.
-
-##### TAX-FEAT-01-QS-PER-02: Timely Visual Placement of a Created Node in the Taxonomy
-
-- **Source of stimulus:** User
-- **Stimulus:** The user creates a node with valid input under an existing parent node, and the new node is sorted as
-  the first child of that parent.
-- **Environment:** The taxonomy is visible in the user interface, already loaded into memory, and the selected parent
-  node has 1,000 existing child nodes.
-- **System artifact:** Node creation workflow, taxonomy update logic, and taxonomy visualization.
-- **System response:** The system displays the new node as the first child under the correct parent and updates the
-  visible positions of all existing sibling nodes accordingly.
-- **Response measure:** The new node becomes visible in the first child position and all shifted sibling nodes are
-  displayed in their correct updated order within 200 ms after successful creation.
-
-### Flexibility
-
-This feature contributes to flexibility because node creation works in the local IAM Atlas setup without external
-services or cloud infrastructure.
-That keeps the feature easy to run, test, and demonstrate.
-It also leaves room to replace or extend local persistence later without changing the feature's purpose.
+- [Taxonomy Node Schema](taxonomy-node-schema.md)
+- [Limitations and Extension Points](../limitations-and-extension-points.md)
+- [Frontend Architecture](../../frontend/architecture/frontend-architecture.md)

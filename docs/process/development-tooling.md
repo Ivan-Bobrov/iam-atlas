@@ -36,7 +36,7 @@ Repository scripts and CI use the frontend workspace Playwright dependency throu
 ## Frontend Package And Runtime
 
 IAM Atlas currently uses a frontend-owned package setup.
-Package files live under [frontend/](../../frontend/).
+Package files live under `frontend/`.
 There is no root-level `package.json` or root-level `pnpm-workspace.yaml` in the current repository layout.
 
 Run package-manager commands from `frontend/`.
@@ -49,7 +49,7 @@ Frontend workspace package-manager policy lives in [frontend/pnpm-workspace.yaml
 It keeps pnpm's local content-addressable store under `frontend/.pnpm-store/` so package-manager cache files stay within
 the frontend-owned workspace area.
 
-The [README](../../README.md) repeats the main Node.js and pnpm requirements for quick setup.
+The project README repeats the main Node.js and pnpm requirements for quick setup.
 The frontend package remains the source of truth for package-manager and engine requirements.
 
 ## Codex App Environment

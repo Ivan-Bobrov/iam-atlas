@@ -1,25 +1,28 @@
 # Product Documentation
 
 > [!NOTE]
-> This index points to product-facing IAM Atlas documentation for maintainers and AI agents.
+> Product documentation explains who IAM Atlas serves, why the product exists, and which behavior the system must
+> support.
 
-Product documentation explains what IAM Atlas is for, who it serves, and which system behavior it must support.
-Use it before changing user-visible behavior or interpreting feature requirements.
+Use product documentation before changing user-visible behavior, interpreting feature requirements, or evaluating
+whether a proposed capability belongs in the current product scope.
 
-## Reading Path
+## Product Decision Context
 
-- Start with [stakeholders](stakeholders.md) to see which roles shape IAM Atlas.
-- Use [personas](personas/) when a change depends on user goals, usage context, or review needs.
-- Use [system documentation](system/) for behavior, constraints, quality goals, architecture, and frontend design.
-- Use [feature specifications](system/features/) for observable product requirements.
-- Use [known limitations and extension points](system/features/limitations-and-extension-points.md) before changing a
-  documented boundary or future capability area.
+Start with [stakeholders](stakeholders.md) when a decision depends on whose goals, expectations, or review needs matter.
+Use [personas](personas/README.md) to translate those stakeholder groups into concrete usage contexts.
+Use [system documentation](system/README.md) when product intent must be expressed as behavior, constraints, quality
+goals, architecture, or frontend design direction.
 
-## Main Areas
+Product documents should describe intent and requirements rather than implementation status.
+When a product decision changes observable behavior, update the relevant feature specification instead of burying the
+decision in source comments, tests, or change history.
 
-- [Stakeholders](stakeholders.md) identifies the primary stakeholder groups and links them to personas and features.
-- [Personas](personas/) presents lightweight user models for requirements and design work.
-- [System Documentation](system/) groups quality goals, feature requirements, and frontend system knowledge.
-- [Quality Goals](system/quality-goals.md) records the prioritized architectural qualities for IAM Atlas.
-- [Feature Specifications](system/features/) records product requirements and constraints.
-- [Frontend Documentation](system/frontend/) explains how the React frontend supports the product requirements.
+## Product Documentation Boundaries
+
+Keep stakeholder and persona documents focused on user goals, usage context, and decision relevance.
+Keep feature specifications focused on observable behavior, constraints, and quality alignment.
+Keep architecture and frontend design documents focused on how the system supports documented product behavior.
+
+Use [known limitations and extension points](system/features/limitations-and-extension-points.md) when a change would
+move a documented boundary, introduce a future capability, or reinterpret what IAM Atlas intentionally does not do yet.

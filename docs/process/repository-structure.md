@@ -77,7 +77,13 @@ The GitHub automation tree contains repository-owned configuration for GitHub-ho
 The documentation tree is organized by reader question.
 It does not mirror every implementation folder.
 This keeps documentation stable when the system grows beyond the current frontend-only application.
-Any directory may include a `README.md` when it needs local guidance, conventions, or orientation.
+Folder-level `README.md` files are optional guidance documents.
+Add or keep one only when it provides local conventions, conceptual framing, non-obvious reading order, traceability
+rules, or authoring guidance.
+Do not create a folder README only to list files that are already discoverable from the project tree.
+Use links when they identify a source of truth, dependency, ownership boundary, or required reading order.
+Use code-formatted paths when a path reference only helps readers locate a file or folder.
+Avoid broad related-document link lists that make maintenance harder without clarifying the current document.
 
 ```text
 docs/
@@ -168,8 +174,8 @@ frontend/
 - [frontend/pnpm-lock.yaml](../../frontend/pnpm-lock.yaml)
     - Locks frontend dependency resolution.
 - [frontend/pnpm-workspace.yaml](../../frontend/pnpm-workspace.yaml)
-    - Records frontend workspace package-manager policy, including the approved dependency build-script allowlist and the
-      local pnpm store path.
+    - Records frontend workspace package-manager policy, including the approved dependency build-script allowlist.
+    - Records the local pnpm store path.
 - [frontend/index.html](../../frontend/index.html)
     - Contains the Vite HTML entry point.
     - Mounts the React application through [frontend/src/main.tsx](../../frontend/src/main.tsx).

@@ -11,17 +11,11 @@ evolve without crowding the project entry point.
 ## Project Structure
 
 The repository keeps project knowledge, frontend implementation, and repository-owned automation separate.
-The main working areas are [docs/](docs/), [frontend/](frontend/), and repository metadata for automation and
-AI-assisted development.
+The main working areas are `docs/`, `frontend/`, and repository metadata for automation and AI-assisted development.
 
 > [!TIP]
-> For the canonical repository layout, see
-> [`repository-structure.md`](docs/process/repository-structure.md).
-> For a documentation reading path, see [`docs/README.md`](docs/README.md).
-> For frontend architecture, see
-> [`frontend-architecture.md`](docs/product/system/frontend/architecture/frontend-architecture.md).
-> For internal change workflow guidance, see
-> [`contributor-workflow.md`](docs/process/contributor-workflow.md).
+> Use [`docs/README.md`](docs/README.md) to choose the project documentation that should guide a change.
+> Use [`repository-structure.md`](docs/process/repository-structure.md) when changing where repository files belong.
 
 ## Requirements
 
@@ -43,10 +37,6 @@ The exact runtime requirements and package manager expectation are also declared
   }
 }
 ```
-
-> [!TIP]
-> For frontend technology choices, see [`tech-stack.md`](docs/product/system/frontend/tech-stack.md).
-> For repository-wide tooling, see [`development-tooling.md`](docs/process/development-tooling.md).
 
 ## Setup
 

@@ -1,13 +1,13 @@
 # IAM Atlas Documentation
 
 > [!NOTE]
-> This file provides a reading path through the IAM Atlas documentation.
-> It is an orientation layer, not a replacement for the individual documents.
+> This file helps maintainers and AI agents choose which documentation should guide a change.
+> It is not a complete index of every Markdown file.
 
 The documentation describes IAM Atlas as a product, system, frontend application, and development project.
-Use it as the project knowledge base before changing code or interpreting feature requirements.
+Use it as the project knowledge base before changing behavior, architecture, tooling, tests, or documentation.
 
-## Recommended Reading Path
+## Start With Intent
 
 Start with the [project README](../README.md) for repository orientation, setup, commands, contribution limits, and
 license information.
@@ -16,38 +16,33 @@ frontend source files belong.
 For work by internal maintainers or AI agents, read the [contributor workflow](process/contributor-workflow.md) before
 making repository changes.
 
-Read the [stakeholders](product/stakeholders.md) and [personas](product/personas/) to understand who IAM Atlas is for.
-Use the [product documentation index](product/) for the local product reading path.
-Use the [system documentation index](product/system/) and [quality goals](product/system/quality-goals.md) to
-understand system behavior and architectural priorities.
+Read [stakeholders](product/stakeholders.md) when a decision depends on who IAM Atlas serves.
+Use [personas](product/personas/README.md) when a feature or design choice needs a concrete user context.
+Use [quality goals](product/system/quality-goals.md) when choosing between implementation or design trade-offs.
 
-Read the feature specifications before changing user-visible behavior.
-The main entry points are:
+## Change-Specific Guidance
 
-- [Feature Specifications](product/system/features/)
-- [Home Overview](product/system/features/home/home-feat-01-present-iam-atlas-overview.md)
-- [Taxonomy Features](product/system/features/taxonomy/)
-- [Known Limitations And Extension Points](product/system/features/limitations-and-extension-points.md)
+[Feature specifications](product/system/features/README.md) define intended behavior, constraints, and quality
+alignment.
+Use [known limitations and extension points](product/system/features/limitations-and-extension-points.md) when a change
+touches a documented product boundary or future capability area.
 
 Read the frontend documentation before changing React implementation, UI composition, or design-system alignment.
-The main frontend documents are:
-
-- [Frontend Architecture](product/system/frontend/architecture/frontend-architecture.md)
-- [Frontend Tech Stack](product/system/frontend/tech-stack.md)
-- [UI Design Foundations](product/system/frontend/ui-ux-design/ui-design-foundations.md)
+Use [frontend architecture](product/system/frontend/architecture/frontend-architecture.md) for state, rendering,
+persistence, graph layout, and workspace responsibility decisions.
+Use [frontend tech stack](product/system/frontend/tech-stack.md) before changing frontend libraries or tooling choices.
+Use [UI design foundations](product/system/frontend/ui-ux-design/ui-design-foundations.md) before changing visual
+patterns, component composition, or design-token interpretation.
 
 Read the process documentation before changing development workflow, tooling, verification, or AI-assisted work.
-The main process documents are:
-
-- [Contributor Workflow](process/contributor-workflow.md)
-- [Repository Structure](process/repository-structure.md)
-- [Development Tooling](process/development-tooling.md)
-- [Testing Strategy](process/testing-strategy.md)
+Use [development tooling](process/development-tooling.md) for runtime, package-management, and environment decisions.
+Use [testing strategy](process/testing-strategy.md) before changing verification scope, test locations, or coverage
+policy.
 
 ## AI Agent Context
 
-AI coding agents should start with [AGENTS.md](../AGENTS.md), this documentation index, and the project README.
+AI coding agents should start with [AGENTS.md](../AGENTS.md), this guide, and the project README.
 For implementation work, agents should then read the relevant feature specification, architecture document, and source
 files before editing code.
-For the AI-supported development workflow, agents should also use the
-[contributor workflow](process/contributor-workflow.md).
+Agents should follow the contributor workflow when a change affects documented behavior, tests, architecture, tooling,
+or implementation.

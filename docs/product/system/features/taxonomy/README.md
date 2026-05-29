@@ -1,26 +1,31 @@
 # Taxonomy Features
 
 > [!NOTE]
-> This index lists the taxonomy schema and feature specifications in their recommended reading order.
+> Taxonomy feature documents should be read schema first because all taxonomy behavior depends on the canonical node
+> shape and hierarchy rules.
 
 The taxonomy feature area defines how IAM Atlas stores, displays, changes, and exchanges taxonomy data.
-Read the schema first when a change depends on node fields, hierarchy rules, or JSON exchange shape.
+Use these documents before changing taxonomy behavior, persistence validation, hierarchy rules, or public JSON exchange.
 
-## Reading Path
+## Reading Sequence
 
-- [Taxonomy Node Schema](taxonomy-node-schema.md) records the canonical node fields, hierarchy rules, and canonical
-  JSON bundle fields.
-- [TAX-FEAT-01: Create Nodes](tax-feat-01-create-nodes.md) covers node creation.
-- [TAX-FEAT-02: Visualize And Navigate The Taxonomy](tax-feat-02-visualize-and-navigate-the-taxonomy.md) covers
-  hierarchy display, navigation, detail panels, breadcrumbs, and search behavior.
-- [TAX-FEAT-03: Modify Nodes](tax-feat-03-modify-nodes.md) covers metadata editing and structural moves.
-- [TAX-FEAT-04: Delete Nodes](tax-feat-04-delete-nodes.md) covers controlled node and subtree deletion.
-- [TAX-FEAT-05: Import And Export Taxonomy JSON](tax-feat-05-import-and-export-taxonomy-json.md) covers canonical JSON
-  exchange.
+Read [Taxonomy Node Schema](taxonomy-node-schema.md) first when a change depends on node fields, hierarchy validity,
+root behavior, or canonical JSON bundle shape.
+Then read the feature specification for the workflow being changed:
 
-## Related References
+- [Create nodes](tax-feat-01-create-nodes.md) for adding valid nodes under valid parents.
+- [Visualize and navigate](tax-feat-02-visualize-and-navigate-the-taxonomy.md) for hierarchy display, navigation,
+  detail panels, breadcrumbs, search, and orientation behavior.
+- [Modify nodes](tax-feat-03-modify-nodes.md) for metadata editing and structural moves.
+- [Delete nodes](tax-feat-04-delete-nodes.md) for controlled deletion of non-root nodes and subtrees.
+- [Import and export JSON](tax-feat-05-import-and-export-taxonomy-json.md) for public canonical JSON exchange.
 
-- [Known Limitations And Extension Points](../limitations-and-extension-points.md) summarizes taxonomy boundaries and
-  future extension areas.
-- [Frontend Architecture](../../frontend/architecture/frontend-architecture.md) explains the frontend data flow,
-  persistence boundary, derived structures, graph layout, and search model.
+## Maintenance Rules
+
+Do not repeat schema rules inside each feature specification.
+Link back to the schema when a feature depends on canonical fields, hierarchy validation, or JSON bundle structure.
+
+Use [known limitations and extension points](../limitations-and-extension-points.md) when a taxonomy boundary affects
+several workflows or describes a future capability.
+Use [frontend architecture](../../frontend/architecture/frontend-architecture.md) when a taxonomy requirement depends
+on data flow, persistence, derived structures, graph layout, or search implementation boundaries.

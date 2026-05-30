@@ -32,3 +32,6 @@ yarn-error.log*
 /frontend/blob-report/
 /frontend/playwright-report/
 /frontend/test-results/
+
+# Temporary files
+/tmp/

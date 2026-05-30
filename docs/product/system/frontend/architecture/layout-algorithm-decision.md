@@ -31,7 +31,7 @@ That family fits IAM Atlas because the canonical taxonomy has one root and every
 
 The visible tree is built from canonical taxonomy records after collapsed subtrees are removed.
 Children are sorted before layout so sibling order is stable.
-D3 then computes coordinates for fixed-size taxonomy nodes.
+D3 then computes compact coordinates for fixed-size taxonomy nodes.
 React Flow receives the resulting node and edge view models.
 
 The option keeps graph rendering and graph layout separate.
@@ -49,7 +49,7 @@ It also keeps the layout function close to pure data transformation, which makes
 
 ## Constraints
 
-The selected option assumes fixed node dimensions in the canonical tree view.
+The selected option assumes fixed node dimensions and compact spacing in the canonical tree view.
 If IAM Atlas needs mixed node sizes in the same tree, layout behavior must be reviewed before the design is treated as
 stable.
 

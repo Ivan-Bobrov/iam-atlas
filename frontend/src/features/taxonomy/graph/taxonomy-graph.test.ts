@@ -223,57 +223,57 @@ describe("deriveTaxonomyGraph", () => {
     })
     expect(getGraphNode(graph.nodes, "n-identity-management").position).toEqual(
       {
-        x: 1350,
-        y: 210,
+        x: 1050,
+        y: 150,
       }
     )
     expect(getGraphNode(graph.nodes, "n-access-management").position).toEqual({
-      x: -1350,
-      y: 210,
+      x: -1050,
+      y: 150,
     })
     expect(getGraphNode(graph.nodes, "n-access-control").position).toEqual({
-      x: -1710,
-      y: 420,
+      x: -1330,
+      y: 300,
     })
     expect(getGraphNode(graph.nodes, "n-authn").position).toEqual({
-      x: -1350,
-      y: 420,
+      x: -1050,
+      y: 300,
     })
     expect(getGraphNode(graph.nodes, "n-authz").position).toEqual({
-      x: -990,
-      y: 420,
+      x: -770,
+      y: 300,
     })
     expect(
       getGraphNode(graph.nodes, "n-identity-deprovisioning").position
     ).toEqual({
-      x: -270,
-      y: 420,
+      x: -210,
+      y: 300,
     })
     expect(
       getGraphNode(graph.nodes, "n-identity-maintenance").position
     ).toEqual({
-      x: 1350,
-      y: 420,
+      x: 1050,
+      y: 300,
     })
     expect(
       getGraphNode(graph.nodes, "n-identity-provisioning").position
     ).toEqual({
-      x: 2970,
-      y: 420,
+      x: 2310,
+      y: 300,
     })
     expect(getGraphNode(graph.nodes, "n-identity-retrieval").position).toEqual({
-      x: 450,
-      y: 630,
+      x: 350,
+      y: 450,
     })
     expect(getGraphNode(graph.nodes, "n-operation-approval").position).toEqual({
-      x: 1530,
-      y: 630,
+      x: 1190,
+      y: 450,
     })
     expect(
       getGraphNode(graph.nodes, "n-single-level-approval").position
     ).toEqual({
-      x: 2250,
-      y: 840,
+      x: 1750,
+      y: 600,
     })
     expect(graph.nodes.map((node) => node.data.visualState)).toEqual(
       Array.from({ length: 22 }, () => "default")

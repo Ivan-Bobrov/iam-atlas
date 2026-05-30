@@ -17,8 +17,8 @@ export const TAXONOMY_NODE_DIMENSIONS = {
 } as const
 
 const TAXONOMY_LAYOUT_GAP = {
-  horizontal: 210,
-  vertical: 160,
+  horizontal: 130,
+  vertical: 100,
 } as const
 
 type TaxonomyTreeDatum = {

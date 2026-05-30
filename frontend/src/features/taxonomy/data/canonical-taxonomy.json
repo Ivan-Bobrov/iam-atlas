@@ -3,9 +3,9 @@
   "formatVersion": 1,
   "taxonomy": {
     "schemaVersion": 1,
-    "revision": "identity-management-branch-v1",
+    "revision": "identity-and-access-management-branches-v1",
     "rootNodeId": "n-iam",
-    "updatedAt": "2026-05-30T17:23:11Z",
+    "updatedAt": "2026-05-30T18:19:40Z",
     "nodes": [
       {
         "id": "n-iam",
@@ -25,6 +25,126 @@
           {
             "cite": "Sharma et al., 2015",
             "url": "https://doi.org/10.1109/ICGCIoT.2015.7380701"
+          }
+        ]
+      },
+      {
+        "id": "n-access-management",
+        "parentId": "n-iam",
+        "shortLabel": "Access Management",
+        "fullLabel": "Access Management",
+        "description": "Access management is IAM functionality for managing digital identities and permissions, with authentication and authorization treated by Wang et al. as core IAM functions.",
+        "anchorSource": {
+          "cite": "Wang et al., 2025",
+          "url": "https://doi.org/10.1016/j.comnet.2025.111718"
+        },
+        "supportingSources": [
+          {
+            "cite": "Sharma et al., 2015",
+            "url": "https://doi.org/10.1109/ICGCIoT.2015.7380701"
+          }
+        ]
+      },
+      {
+        "id": "n-authn",
+        "parentId": "n-access-management",
+        "shortLabel": "AuthN",
+        "fullLabel": "Authentication (AuthN)",
+        "description": "Authentication covers schemes and methods for identifying or verifying users, including single-factor and multi-factor techniques based on knowledge, possession, and inherence factors, following Velásquez et al.",
+        "anchorSource": {
+          "cite": "Velásquez et al., 2018",
+          "url": "https://doi.org/10.1016/j.infsof.2017.09.012"
+        },
+        "supportingSources": [
+          {
+            "cite": "Sharma et al., 2015",
+            "url": "https://doi.org/10.1109/ICGCIoT.2015.7380701"
+          },
+          {
+            "cite": "Huang et al., 2025",
+            "url": "https://doi.org/10.1145/3773365.3773617"
+          },
+          {
+            "cite": "Wang et al., 2025",
+            "url": "https://doi.org/10.1016/j.comnet.2025.111718"
+          },
+          {
+            "cite": "Golightly et al., 2023",
+            "url": "https://doi.org/10.1016/j.csa.2023.100015"
+          },
+          {
+            "cite": "Habiba et al., 2014",
+            "url": "https://doi.org/10.1186/s40294-014-0005-9"
+          }
+        ]
+      },
+      {
+        "id": "n-authz",
+        "parentId": "n-access-management",
+        "shortLabel": "AuthZ",
+        "fullLabel": "Authorization (AuthZ)",
+        "description": "Authorization covers definitions, strategies, and models for deciding appropriate resource-protection access decisions, following Mohamed et al.",
+        "anchorSource": {
+          "cite": "Mohamed et al., 2022",
+          "url": "https://doi.org/10.1108/IJWIS-04-2022-0077"
+        },
+        "supportingSources": [
+          {
+            "cite": "Sharma et al., 2015",
+            "url": "https://doi.org/10.1109/ICGCIoT.2015.7380701"
+          },
+          {
+            "cite": "Wang et al., 2025",
+            "url": "https://doi.org/10.1016/j.comnet.2025.111718"
+          },
+          {
+            "cite": "Díaz and Mendoza, 2025",
+            "url": "https://doi.org/10.1016/j.iot.2024.101430"
+          },
+          {
+            "cite": "Golightly et al., 2023",
+            "url": "https://doi.org/10.1016/j.csa.2023.100015"
+          },
+          {
+            "cite": "Habiba et al., 2014",
+            "url": "https://doi.org/10.1186/s40294-014-0005-9"
+          }
+        ]
+      },
+      {
+        "id": "n-access-control",
+        "parentId": "n-access-management",
+        "shortLabel": "Access Control",
+        "fullLabel": "Access Control",
+        "description": "Access control covers models and strategies for protecting resources and selecting appropriate access-control approaches, following Mohamed et al.",
+        "anchorSource": {
+          "cite": "Mohamed et al., 2022",
+          "url": "https://doi.org/10.1108/IJWIS-04-2022-0077"
+        },
+        "supportingSources": [
+          {
+            "cite": "Kayes et al., 2020",
+            "url": "https://doi.org/10.3390/s20092464"
+          },
+          {
+            "cite": "Parkinson and Khan, 2023",
+            "url": "https://doi.org/10.1145/3533703"
+          },
+          {
+            "cite": "Wang et al., 2025",
+            "url": "https://doi.org/10.1016/j.comnet.2025.111718"
+          },
+          {
+            "cite": "Sifou et al., 2017",
+            "url": "https://doi.org/10.1145/3141128.3141133"
+          },
+          {
+            "cite": "Golightly et al., 2023",
+            "url": "https://doi.org/10.1016/j.csa.2023.100015"
+          },
+          {
+            "cite": "Habiba et al., 2014",
+            "url": "https://doi.org/10.1186/s40294-014-0005-9"
           }
         ]
       },

@@ -420,6 +420,10 @@ describe("TaxonomyPage", () => {
       screen.getByRole("region", { name: "Taxonomy canvas" })
     ).toBeInTheDocument()
     expect(screen.getByText("IAM")).toBeVisible()
+    expect(screen.getByText("Access Management")).toBeVisible()
+    expect(screen.getByText("Access Control")).toBeVisible()
+    expect(screen.getByText("AuthN")).toBeVisible()
+    expect(screen.getByText("AuthZ")).toBeVisible()
     expect(screen.getByText("Identity Management")).toBeVisible()
     expect(screen.getByText("Identity Deprovisioning")).toBeVisible()
     expect(screen.getByText("Identity Maintenance")).toBeVisible()
@@ -438,11 +442,11 @@ describe("TaxonomyPage", () => {
     expect(collapseIamButton).toHaveAttribute("data-size", "icon-xs")
     expect(collapseIamButton).toHaveClass("!pointer-events-auto")
     expect(screen.getAllByTestId("react-flow-handle-target-top")).toHaveLength(
-      18
+      22
     )
     expect(
       screen.getAllByTestId("react-flow-handle-source-bottom")
-    ).toHaveLength(18)
+    ).toHaveLength(22)
     expect(
       screen.getByRole("button", { name: "Collapse Identity Management" })
     ).toBeVisible()

@@ -4,8 +4,12 @@ import { canonicalTaxonomyBundle } from "./canonical-taxonomy"
 import { initialTaxonomyNodes } from "./initial-taxonomy"
 import { validateCanonicalTaxonomyBundle } from "./taxonomy-runtime-validation"
 
-const targetIdentityManagementNodeIds = [
+const targetCanonicalNodeIds = [
   "n-iam",
+  "n-access-management",
+  "n-authn",
+  "n-authz",
+  "n-access-control",
   "n-identity-management",
   "n-identity-provisioning",
   "n-identity-registration",
@@ -26,10 +30,43 @@ const targetIdentityManagementNodeIds = [
 ] as const
 
 const removedDummyNodeIds = [
-  "n-access-management",
-  "n-access-control",
   "n-authentication",
   "n-authorization",
+] as const
+
+const accessManagementNodeExpectations = [
+  {
+    anchorSource: {
+      cite: "Wang et al., 2025",
+      url: "https://doi.org/10.1016/j.comnet.2025.111718",
+    },
+    id: "n-access-management",
+    parentId: "n-iam",
+  },
+  {
+    anchorSource: {
+      cite: "Velásquez et al., 2018",
+      url: "https://doi.org/10.1016/j.infsof.2017.09.012",
+    },
+    id: "n-authn",
+    parentId: "n-access-management",
+  },
+  {
+    anchorSource: {
+      cite: "Mohamed et al., 2022",
+      url: "https://doi.org/10.1108/IJWIS-04-2022-0077",
+    },
+    id: "n-authz",
+    parentId: "n-access-management",
+  },
+  {
+    anchorSource: {
+      cite: "Mohamed et al., 2022",
+      url: "https://doi.org/10.1108/IJWIS-04-2022-0077",
+    },
+    id: "n-access-control",
+    parentId: "n-access-management",
+  },
 ] as const
 
 function expectAbsoluteUrl(url: string) {
@@ -49,6 +86,9 @@ describe("canonical taxonomy bundle", () => {
     const selfServiceNode = taxonomy.nodes.find(
       (node) => node.id === "n-self-service"
     )
+    const accessControlNode = taxonomy.nodes.find(
+      (node) => node.id === "n-access-control"
+    )
 
     expect(canonicalTaxonomyBundle).toMatchObject({
       format: "iam-atlas-canonical-taxonomy",
@@ -64,16 +104,29 @@ describe("canonical taxonomy bundle", () => {
     })
     expect(taxonomy.revision.length).toBeGreaterThan(0)
     expect(Number.isNaN(Date.parse(taxonomy.updatedAt))).toBe(false)
-    expect(taxonomy.nodes).toHaveLength(18)
+    expect(taxonomy.nodes).toHaveLength(22)
     expect(taxonomy.nodes.some((node) => node.id === taxonomy.rootNodeId)).toBe(
       true
     )
     expect(nodeIds).toEqual(
-      expect.arrayContaining([...targetIdentityManagementNodeIds])
+      expect.arrayContaining([...targetCanonicalNodeIds])
     )
     for (const removedNodeId of removedDummyNodeIds) {
       expect(nodeIds).not.toContain(removedNodeId)
     }
+    for (const expectedNode of accessManagementNodeExpectations) {
+      expect(
+        taxonomy.nodes.find((node) => node.id === expectedNode.id)
+      ).toMatchObject(expectedNode)
+    }
+    expect(accessControlNode?.supportingSources).toEqual(
+      expect.arrayContaining([
+        {
+          cite: "Kayes et al., 2020",
+          url: "https://doi.org/10.3390/s20092464",
+        },
+      ])
+    )
     expect(new Set(shortLabels).size).toBe(shortLabels.length)
     expect(new Set(fullLabels).size).toBe(fullLabels.length)
     for (const node of taxonomy.nodes) {

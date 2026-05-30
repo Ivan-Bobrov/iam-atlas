@@ -35,6 +35,8 @@ It owns hierarchy display, selection, details, breadcrumbs, search, sidebar beha
   actions reachable.
 - **TAX-FEAT-02-REQ-18:** Create and edit sidebars shall hide header breadcrumb paths so form workflows remain focused
   on editable fields.
+- **TAX-FEAT-02-REQ-19:** When opening the workspace or using fit view, the system shall present the visible hierarchy
+  as an overview within the supported zoom range.
 
 ## Constraints
 

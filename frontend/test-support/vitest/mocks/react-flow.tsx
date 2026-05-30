@@ -29,6 +29,12 @@ type TestReactFlowProps = {
   children?: ReactNode
   edges?: readonly unknown[]
   fitView?: boolean
+  fitViewOptions?: {
+    maxZoom?: number
+    padding?: number
+  }
+  maxZoom?: number
+  minZoom?: number
   nodeTypes?: Record<string, ComponentType<TestNodeComponentProps>>
   nodes?: readonly TestNode[]
   nodesConnectable?: boolean
@@ -74,6 +80,9 @@ export function createReactFlowTestModule() {
       children,
       edges = [],
       fitView = false,
+      fitViewOptions,
+      maxZoom,
+      minZoom,
       nodeTypes = {},
       nodes = [],
       nodesConnectable = true,
@@ -84,8 +93,12 @@ export function createReactFlowTestModule() {
         <div
           aria-label="React Flow canvas"
           data-edge-count={edges.length}
+          data-fit-view-max-zoom={fitViewOptions?.maxZoom}
+          data-fit-view-padding={fitViewOptions?.padding}
           data-fit-view={fitView}
           data-hide-attribution={proOptions?.hideAttribution ?? false}
+          data-max-zoom={maxZoom}
+          data-min-zoom={minZoom}
           data-nodes-connectable={nodesConnectable}
           data-nodes-draggable={nodesDraggable}
           data-testid="react-flow"

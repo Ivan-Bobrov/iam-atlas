@@ -29,10 +29,7 @@ const targetCanonicalNodeIds = [
   "n-identity-revocation",
 ] as const
 
-const removedDummyNodeIds = [
-  "n-authentication",
-  "n-authorization",
-] as const
+const removedDummyNodeIds = ["n-authentication", "n-authorization"] as const
 
 const accessManagementNodeExpectations = [
   {
@@ -108,9 +105,7 @@ describe("canonical taxonomy bundle", () => {
     expect(taxonomy.nodes.some((node) => node.id === taxonomy.rootNodeId)).toBe(
       true
     )
-    expect(nodeIds).toEqual(
-      expect.arrayContaining([...targetCanonicalNodeIds])
-    )
+    expect(nodeIds).toEqual(expect.arrayContaining([...targetCanonicalNodeIds]))
     for (const removedNodeId of removedDummyNodeIds) {
       expect(nodeIds).not.toContain(removedNodeId)
     }
@@ -131,7 +126,9 @@ describe("canonical taxonomy bundle", () => {
     expect(new Set(fullLabels).size).toBe(fullLabels.length)
     for (const node of taxonomy.nodes) {
       expect(node.description.trim().length).toBeGreaterThan(0)
-      expect(node.description).not.toMatch(/\b(?:node tag|zotero tag|tagged)\b/i)
+      expect(node.description).not.toMatch(
+        /\b(?:node tag|zotero tag|tagged)\b/i
+      )
       expectAbsoluteUrl(node.anchorSource.url)
       for (const supportingSource of node.supportingSources) {
         expectAbsoluteUrl(supportingSource.url)

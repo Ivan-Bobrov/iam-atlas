@@ -75,4 +75,16 @@ describe("TaxonomyCanvasToolbar", () => {
     expect(handleExportTaxonomyJson).toHaveBeenCalledTimes(1)
     expect(handleImportTaxonomyJson).toHaveBeenCalledTimes(1)
   })
+
+  it("keeps zoom out above the supported taxonomy overview floor", () => {
+    const { zoomOutButton } = renderToolbar()
+
+    reactFlowState.getZoom.mockReturnValueOnce(0.055)
+
+    fireEvent.click(zoomOutButton)
+
+    expect(reactFlowState.zoomTo).toHaveBeenCalledWith(0.05, {
+      duration: 180,
+    })
+  })
 })

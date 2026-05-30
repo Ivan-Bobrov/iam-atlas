@@ -65,42 +65,31 @@ describe("deriveTaxonomyGraph", () => {
 
     expect(graph.nodes.map((node) => node.id)).toEqual([
       "n-iam",
-      "n-access-management",
       "n-identity-management",
-      "n-access-control",
-      "n-authentication",
-      "n-authorization",
       "n-identity-deprovisioning",
       "n-identity-maintenance",
       "n-identity-provisioning",
+      "n-identity-revocation",
+      "n-identity-retrieval",
+      "n-identity-storage",
+      "n-identity-update",
+      "n-operation-approval",
+      "n-password-management",
+      "n-self-service",
+      "n-identity-registration",
+      "n-automated-approval",
+      "n-conditional-approval",
+      "n-group-approval",
+      "n-multi-level-approval",
+      "n-single-level-approval",
     ])
     expect(
       graph.edges.map(({ id, source, target }) => ({ id, source, target }))
     ).toEqual([
       {
-        id: "n-iam->n-access-management",
-        source: "n-iam",
-        target: "n-access-management",
-      },
-      {
         id: "n-iam->n-identity-management",
         source: "n-iam",
         target: "n-identity-management",
-      },
-      {
-        id: "n-access-management->n-access-control",
-        source: "n-access-management",
-        target: "n-access-control",
-      },
-      {
-        id: "n-access-management->n-authentication",
-        source: "n-access-management",
-        target: "n-authentication",
-      },
-      {
-        id: "n-access-management->n-authorization",
-        source: "n-access-management",
-        target: "n-authorization",
       },
       {
         id: "n-identity-management->n-identity-deprovisioning",
@@ -117,14 +106,79 @@ describe("deriveTaxonomyGraph", () => {
         source: "n-identity-management",
         target: "n-identity-provisioning",
       },
+      {
+        id: "n-identity-deprovisioning->n-identity-revocation",
+        source: "n-identity-deprovisioning",
+        target: "n-identity-revocation",
+      },
+      {
+        id: "n-identity-maintenance->n-identity-retrieval",
+        source: "n-identity-maintenance",
+        target: "n-identity-retrieval",
+      },
+      {
+        id: "n-identity-maintenance->n-identity-storage",
+        source: "n-identity-maintenance",
+        target: "n-identity-storage",
+      },
+      {
+        id: "n-identity-maintenance->n-identity-update",
+        source: "n-identity-maintenance",
+        target: "n-identity-update",
+      },
+      {
+        id: "n-identity-maintenance->n-operation-approval",
+        source: "n-identity-maintenance",
+        target: "n-operation-approval",
+      },
+      {
+        id: "n-identity-maintenance->n-password-management",
+        source: "n-identity-maintenance",
+        target: "n-password-management",
+      },
+      {
+        id: "n-identity-maintenance->n-self-service",
+        source: "n-identity-maintenance",
+        target: "n-self-service",
+      },
+      {
+        id: "n-identity-provisioning->n-identity-registration",
+        source: "n-identity-provisioning",
+        target: "n-identity-registration",
+      },
+      {
+        id: "n-operation-approval->n-automated-approval",
+        source: "n-operation-approval",
+        target: "n-automated-approval",
+      },
+      {
+        id: "n-operation-approval->n-conditional-approval",
+        source: "n-operation-approval",
+        target: "n-conditional-approval",
+      },
+      {
+        id: "n-operation-approval->n-group-approval",
+        source: "n-operation-approval",
+        target: "n-group-approval",
+      },
+      {
+        id: "n-operation-approval->n-multi-level-approval",
+        source: "n-operation-approval",
+        target: "n-multi-level-approval",
+      },
+      {
+        id: "n-operation-approval->n-single-level-approval",
+        source: "n-operation-approval",
+        target: "n-single-level-approval",
+      },
     ])
 
-    expect(graph.nodes).toHaveLength(9)
-    expect(graph.edges).toHaveLength(8)
+    expect(graph.nodes).toHaveLength(18)
+    expect(graph.edges).toHaveLength(17)
     expect(getGraphNode(graph.nodes, "n-iam")).toMatchObject({
       connectable: false,
       data: {
-        fullLabel: "Identity and Access Management",
+        fullLabel: "Identity and Access Management (IAM)",
         hasChildren: true,
         isExpanded: true,
         nodeId: "n-iam",
@@ -143,108 +197,108 @@ describe("deriveTaxonomyGraph", () => {
       type: TAXONOMY_NODE_TYPE,
       width: TAXONOMY_NODE_DIMENSIONS.width,
     })
-    expect(getGraphNode(graph.nodes, "n-access-management").position).toEqual({
-      x: -720,
-      y: 210,
-    })
     expect(getGraphNode(graph.nodes, "n-identity-management").position).toEqual(
       {
-        x: 720,
+        x: 0,
         y: 210,
       }
     )
-    expect(getGraphNode(graph.nodes, "n-access-control").position).toEqual({
-      x: -1080,
-      y: 420,
-    })
-    expect(getGraphNode(graph.nodes, "n-authentication").position).toEqual({
-      x: -720,
-      y: 420,
-    })
-    expect(getGraphNode(graph.nodes, "n-authorization").position).toEqual({
-      x: -360,
-      y: 420,
-    })
     expect(
       getGraphNode(graph.nodes, "n-identity-deprovisioning").position
     ).toEqual({
-      x: 360,
+      x: -1620,
       y: 420,
     })
     expect(
       getGraphNode(graph.nodes, "n-identity-maintenance").position
     ).toEqual({
-      x: 720,
+      x: 0,
       y: 420,
     })
     expect(
       getGraphNode(graph.nodes, "n-identity-provisioning").position
     ).toEqual({
-      x: 1080,
+      x: 1620,
       y: 420,
     })
+    expect(getGraphNode(graph.nodes, "n-identity-retrieval").position).toEqual({
+      x: -900,
+      y: 630,
+    })
+    expect(getGraphNode(graph.nodes, "n-operation-approval").position).toEqual({
+      x: 180,
+      y: 630,
+    })
+    expect(
+      getGraphNode(graph.nodes, "n-single-level-approval").position
+    ).toEqual({
+      x: 900,
+      y: 840,
+    })
     expect(graph.nodes.map((node) => node.data.visualState)).toEqual(
-      Array.from({ length: 9 }, () => "default")
+      Array.from({ length: 18 }, () => "default")
     )
     expect(graph.edges.map((edge) => edge.data?.visualState)).toEqual(
-      Array.from({ length: 8 }, () => "default")
+      Array.from({ length: 17 }, () => "default")
     )
   })
 
   it("emphasizes the selected node, its ancestors, and the connections on that branch", () => {
     const graph = deriveTaxonomyGraph(initialTaxonomyNodes, {
       expandedNodeIds: deriveExpandableTaxonomyNodeIds(initialTaxonomyNodes),
-      selectedNodeId: "n-authentication",
+      selectedNodeId: "n-identity-retrieval",
     })
 
-    expect(getGraphNode(graph.nodes, "n-authentication").data).toMatchObject({
+    expect(
+      getGraphNode(graph.nodes, "n-identity-retrieval").data
+    ).toMatchObject({
       visualState: "selected",
     })
-    expect(getGraphNode(graph.nodes, "n-access-management").data).toMatchObject(
-      {
-        visualState: "context",
-      }
-    )
-    expect(getGraphNode(graph.nodes, "n-iam").data).toMatchObject({
+    expect(
+      getGraphNode(graph.nodes, "n-identity-maintenance").data
+    ).toMatchObject({
       visualState: "context",
-    })
-    expect(getGraphNode(graph.nodes, "n-authorization").data).toMatchObject({
-      visualState: "dimmed",
     })
     expect(
       getGraphNode(graph.nodes, "n-identity-management").data
     ).toMatchObject({
+      visualState: "context",
+    })
+    expect(getGraphNode(graph.nodes, "n-iam").data).toMatchObject({
+      visualState: "context",
+    })
+    expect(getGraphNode(graph.nodes, "n-identity-storage").data).toMatchObject({
       visualState: "dimmed",
     })
     expect(
-      getGraphEdge(graph, "n-iam->n-access-management").data
+      getGraphEdge(graph, "n-iam->n-identity-management").data
     ).toMatchObject({
       visualState: "active",
     })
-    expect(getGraphEdge(graph, "n-iam->n-access-management").style).toEqual(
+    expect(getGraphEdge(graph, "n-iam->n-identity-management").style).toEqual(
       expect.objectContaining({
         opacity: 1,
       })
     )
     expect(
-      getGraphEdge(graph, "n-access-management->n-authentication").data
+      getGraphEdge(graph, "n-identity-maintenance->n-identity-retrieval").data
     ).toMatchObject({
       visualState: "active",
     })
     expect(
-      getGraphEdge(graph, "n-access-management->n-authorization").data
+      getGraphEdge(graph, "n-identity-maintenance->n-identity-storage").data
     ).toMatchObject({
       visualState: "dimmed",
     })
     expect(
-      getGraphEdge(graph, "n-access-management->n-authorization").style
+      getGraphEdge(graph, "n-identity-maintenance->n-identity-storage").style
     ).toEqual(
       expect.objectContaining({
         opacity: 0.2,
       })
     )
     expect(
-      getGraphEdge(graph, "n-iam->n-identity-management").data
+      getGraphEdge(graph, "n-identity-management->n-identity-provisioning").data
     ).toMatchObject({
       visualState: "dimmed",
     })
@@ -263,26 +317,26 @@ describe("deriveTaxonomyGraph", () => {
       graph.nodes
         .filter((node) => node.id !== "n-iam")
         .map((node) => node.data.visualState)
-    ).toEqual(Array.from({ length: 8 }, () => "dimmed"))
+    ).toEqual(Array.from({ length: 17 }, () => "dimmed"))
     expect(graph.edges.map((edge) => edge.data?.visualState)).toEqual(
-      Array.from({ length: 8 }, () => "dimmed")
+      Array.from({ length: 17 }, () => "dimmed")
     )
     expect(graph.edges.map((edge) => edge.style?.opacity)).toEqual(
-      Array.from({ length: 8 }, () => 0.2)
+      Array.from({ length: 17 }, () => 0.2)
     )
   })
 
   it("falls back to the default visual state when the selected node is not visible", () => {
     const graph = deriveTaxonomyGraph(initialTaxonomyNodes, {
       expandedNodeIds: new Set(["n-iam", "n-identity-management"]),
-      selectedNodeId: "n-authentication",
+      selectedNodeId: "n-identity-retrieval",
     })
 
     expect(graph.nodes.map((node) => node.data.visualState)).toEqual(
-      Array.from({ length: 6 }, () => "default")
+      Array.from({ length: 5 }, () => "default")
     )
     expect(graph.edges.map((edge) => edge.data?.visualState)).toEqual(
-      Array.from({ length: 5 }, () => "default")
+      Array.from({ length: 4 }, () => "default")
     )
   })
 
@@ -293,25 +347,23 @@ describe("deriveTaxonomyGraph", () => {
 
     expect(graph.nodes.map((node) => node.id)).toEqual([
       "n-iam",
-      "n-access-management",
       "n-identity-management",
       "n-identity-deprovisioning",
       "n-identity-maintenance",
       "n-identity-provisioning",
     ])
     expect(graph.edges.map((edge) => edge.id)).toEqual([
-      "n-iam->n-access-management",
       "n-iam->n-identity-management",
       "n-identity-management->n-identity-deprovisioning",
       "n-identity-management->n-identity-maintenance",
       "n-identity-management->n-identity-provisioning",
     ])
-    expect(getGraphNode(graph.nodes, "n-access-management").data).toMatchObject(
-      {
-        hasChildren: true,
-        isExpanded: false,
-      }
-    )
+    expect(
+      getGraphNode(graph.nodes, "n-identity-maintenance").data
+    ).toMatchObject({
+      hasChildren: true,
+      isExpanded: false,
+    })
     expect(
       getGraphNode(graph.nodes, "n-identity-management").data
     ).toMatchObject({

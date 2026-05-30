@@ -201,7 +201,7 @@ describe("indexedDbTaxonomyStorage", () => {
     const storage = createStorage()
     const initializedResult = await storage.loadSnapshot()
     const changedNodes = initializedResult.snapshot.nodes.map((node) =>
-      node.id === "n-authentication"
+      node.id === "n-identity-retrieval"
         ? {
             ...node,
             notes: "Reviewed in local IndexedDB storage test.",
@@ -226,8 +226,9 @@ describe("indexedDbTaxonomyStorage", () => {
     expect(loadedResult.status).toBe("loaded-current")
     expect(loadedResult.snapshot.updatedAt).toBe("2026-05-18T01:00:00.000Z")
     expect(
-      loadedResult.snapshot.nodes.find((node) => node.id === "n-authentication")
-        ?.notes
+      loadedResult.snapshot.nodes.find(
+        (node) => node.id === "n-identity-retrieval"
+      )?.notes
     ).toBe("Reviewed in local IndexedDB storage test.")
   })
 
@@ -235,7 +236,7 @@ describe("indexedDbTaxonomyStorage", () => {
     const storage = createStorage()
     const initializedResult = await storage.loadSnapshot()
     const firstChangedNodes = initializedResult.snapshot.nodes.map((node) =>
-      node.id === "n-authentication"
+      node.id === "n-identity-retrieval"
         ? {
             ...node,
             notes: "First guarded write.",
@@ -243,7 +244,7 @@ describe("indexedDbTaxonomyStorage", () => {
         : node
     )
     const secondChangedNodes = initializedResult.snapshot.nodes.map((node) =>
-      node.id === "n-authentication"
+      node.id === "n-identity-retrieval"
         ? {
             ...node,
             notes: "Stale guarded write.",
@@ -278,8 +279,9 @@ describe("indexedDbTaxonomyStorage", () => {
 
     expect(loadedResult.snapshot).toEqual(savedSnapshot)
     expect(
-      loadedResult.snapshot.nodes.find((node) => node.id === "n-authentication")
-        ?.notes
+      loadedResult.snapshot.nodes.find(
+        (node) => node.id === "n-identity-retrieval"
+      )?.notes
     ).toBe("First guarded write.")
   })
 

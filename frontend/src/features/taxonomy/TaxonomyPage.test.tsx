@@ -42,6 +42,22 @@ describe("TaxonomyPage", () => {
   const canonicalSnapshot = createTaxonomySnapshotFromCanonicalBundle(
     canonicalTaxonomyBundle
   )
+  const rootSelectButtonName = "Select Identity and Access Management (IAM)"
+  const leafNodeId = "n-identity-retrieval"
+  const leafShortLabel = "Identity Retrieval"
+  const leafFullLabel = "Identity Retrieval"
+  const leafSelectButtonName = "Select Identity Retrieval"
+  const leafSearchResultName = "Select Identity Retrieval search result"
+  const leafParentId = "n-identity-maintenance"
+  const leafParentLabel = "Identity Maintenance"
+  const leafPath =
+    "IAM / Identity Management / Identity Maintenance / Identity Retrieval"
+  const leafSearchParentPath = "IAM/Identity Management/Identity Maintenance"
+  const branchNodeId = "n-operation-approval"
+  const branchShortLabel = "Operation Approval"
+  const branchSelectButtonName = "Select Operation Approval"
+  const branchParentId = "n-identity-maintenance"
+  const branchParentPath = "IAM / Identity Management / Identity Maintenance"
 
   function createResolvedTaxonomyStorage(
     result: TaxonomyLoadSnapshotResult = {
@@ -198,10 +214,8 @@ describe("TaxonomyPage", () => {
     }
   }
 
-  function openCreateNodeSidebarUnderAuthentication() {
-    fireEvent.click(
-      screen.getByRole("button", { name: "Select Authentication" })
-    )
+  function openCreateNodeSidebarUnderIdentityRetrieval() {
+    fireEvent.click(screen.getByRole("button", { name: leafSelectButtonName }))
     fireEvent.click(screen.getByRole("button", { name: "Create child node" }))
 
     return screen.getByRole("complementary", {
@@ -406,14 +420,17 @@ describe("TaxonomyPage", () => {
       screen.getByRole("region", { name: "Taxonomy canvas" })
     ).toBeInTheDocument()
     expect(screen.getByText("IAM")).toBeVisible()
-    expect(screen.getByText("Access Management")).toBeVisible()
     expect(screen.getByText("Identity Management")).toBeVisible()
-    expect(screen.getByText("Access Control")).toBeVisible()
-    expect(screen.getByText("AuthN")).toBeVisible()
-    expect(screen.getByText("AuthZ")).toBeVisible()
     expect(screen.getByText("Identity Deprovisioning")).toBeVisible()
     expect(screen.getByText("Identity Maintenance")).toBeVisible()
     expect(screen.getByText("Identity Provisioning")).toBeVisible()
+    expect(screen.getByText("Identity Registration")).toBeVisible()
+    expect(screen.getByText("Identity Retrieval")).toBeVisible()
+    expect(screen.getByText("Identity Revocation")).toBeVisible()
+    expect(screen.getByText("Identity Storage")).toBeVisible()
+    expect(screen.getByText("Identity Update")).toBeVisible()
+    expect(screen.getByText("Operation Approval")).toBeVisible()
+    expect(screen.getByText("Single-Level Approval")).toBeVisible()
     expect(collapseIamButton).toBeVisible()
     expect(collapseIamButton).toHaveAttribute("aria-expanded", "true")
     expect(collapseIamButton).toHaveAttribute("data-slot", "button")
@@ -421,16 +438,16 @@ describe("TaxonomyPage", () => {
     expect(collapseIamButton).toHaveAttribute("data-size", "icon-xs")
     expect(collapseIamButton).toHaveClass("!pointer-events-auto")
     expect(screen.getAllByTestId("react-flow-handle-target-top")).toHaveLength(
-      9
+      18
     )
     expect(
       screen.getAllByTestId("react-flow-handle-source-bottom")
-    ).toHaveLength(9)
-    expect(
-      screen.getByRole("button", { name: "Collapse Access Management" })
-    ).toBeVisible()
+    ).toHaveLength(18)
     expect(
       screen.getByRole("button", { name: "Collapse Identity Management" })
+    ).toBeVisible()
+    expect(
+      screen.getByRole("button", { name: "Collapse Operation Approval" })
     ).toBeVisible()
     expect(screen.queryByRole("complementary")).not.toBeInTheDocument()
     expect(screen.queryByRole("search")).not.toBeInTheDocument()
@@ -443,7 +460,7 @@ describe("TaxonomyPage", () => {
       width: "var(--taxonomy-search-collapsed-width)",
     })
     const selectIamButton = screen.getByRole("button", {
-      name: "Select Identity and Access Management",
+      name: rootSelectButtonName,
     })
 
     expect(selectIamButton).toHaveAttribute("aria-pressed", "false")
@@ -575,16 +592,14 @@ describe("TaxonomyPage", () => {
   })
 
   it("selects a visible node, highlights its branch, and opens read-only details", async () => {
-    const authenticationNode = findSnapshotNode(
+    const identityRetrievalNode = findSnapshotNode(
       canonicalSnapshot.nodes,
-      "n-authentication"
+      leafNodeId
     )
 
     await renderLoadedTaxonomyPage()
 
-    fireEvent.click(
-      screen.getByRole("button", { name: "Select Authentication" })
-    )
+    fireEvent.click(screen.getByRole("button", { name: leafSelectButtonName }))
 
     const sidebar = screen.getByRole("complementary", {
       name: "Node details",
@@ -595,41 +610,46 @@ describe("TaxonomyPage", () => {
       "pb-[calc(var(--floating-control-offset)+var(--taxonomy-control-size)+24px)]"
     )
     expect(
-      screen.getByRole("button", { name: "Select Authentication" })
+      screen.getByRole("button", { name: leafSelectButtonName })
     ).toHaveAttribute("aria-pressed", "true")
     expect(
-      screen.getByRole("button", { name: "Select Authentication" })
+      screen.getByRole("button", { name: leafSelectButtonName })
     ).toHaveAttribute("data-visual-state", "selected")
     expect(
-      screen.getByRole("button", { name: "Select Access Management" })
+      screen.getByRole("button", { name: "Select Identity Maintenance" })
+    ).toHaveAttribute("data-visual-state", "context")
+    expect(
+      screen.getByRole("button", { name: "Select Identity Management" })
     ).toHaveAttribute("data-visual-state", "context")
     expect(
       screen.getByRole("button", {
-        name: "Select Identity and Access Management",
+        name: rootSelectButtonName,
       })
     ).toHaveAttribute("data-visual-state", "context")
     expect(
-      screen.getByRole("button", { name: "Select Authorization" })
+      screen.getByRole("button", { name: "Select Identity Storage" })
     ).toHaveAttribute("data-visual-state", "dimmed")
-    expectSidebarBreadcrumbPath("IAM / Access Management / AuthN")
+    expectSidebarBreadcrumbPath(leafPath)
     expect(screen.getByText("Full Label")).toBeVisible()
-    expect(screen.getByText("Authentication")).toBeVisible()
-    expect(screen.getByText("Description")).toBeVisible()
     expect(
-      screen.getByText(
-        "Authentication covers the verification of an entity's claimed identity."
-      )
-    ).toBeVisible()
+      within(sidebar).getAllByText(identityRetrievalNode.fullLabel).length
+    ).toBeGreaterThan(0)
+    expect(screen.getByText("Description")).toBeVisible()
+    expect(screen.getByText(identityRetrievalNode.description)).toBeVisible()
     expect(screen.getByText("Anchor Source")).toBeVisible()
-    expect(screen.getByText(authenticationNode.anchorSource.cite)).toBeVisible()
-    expect(screen.getByText("Supporting Sources (0)")).toBeVisible()
-    expect(screen.getByText("No supporting sources.")).toBeVisible()
+    expect(
+      screen.getByText(identityRetrievalNode.anchorSource.cite)
+    ).toBeVisible()
+    expect(screen.getByText("Supporting Sources (1)")).toBeVisible()
+    expect(
+      screen.getByText(identityRetrievalNode.supportingSources[0]?.cite ?? "")
+    ).toBeVisible()
     expect(screen.queryByText("Notes")).not.toBeInTheDocument()
     expect(
       screen.getByRole("link", {
-        name: `View source: ${authenticationNode.anchorSource.cite}`,
+        name: `View source: ${identityRetrievalNode.anchorSource.cite}`,
       })
-    ).toHaveAttribute("href", authenticationNode.anchorSource.url)
+    ).toHaveAttribute("href", identityRetrievalNode.anchorSource.url)
     expect(screen.getByRole("button", { name: "Edit node" })).toBeEnabled()
     expect(
       screen.getByRole("button", { name: "Create child node" })
@@ -643,9 +663,7 @@ describe("TaxonomyPage", () => {
     render(<TaxonomyPage storage={storage} />)
     await screen.findByText("IAM")
 
-    fireEvent.click(
-      screen.getByRole("button", { name: "Select Authentication" })
-    )
+    fireEvent.click(screen.getByRole("button", { name: leafSelectButtonName }))
     fireEvent.click(
       screen.getByRole("button", { name: "Open taxonomy search" })
     )
@@ -658,22 +676,22 @@ describe("TaxonomyPage", () => {
 
     reactFlowActions.fitView.mockClear()
     fireEvent.click(
-      screen.getByRole("button", { name: "Go to IAM / Access Management" })
+      screen.getByRole("button", { name: `Go to ${branchParentPath}` })
     )
 
     expect(storage.saveSnapshot).not.toHaveBeenCalled()
     expect(screen.queryByRole("search")).not.toBeInTheDocument()
     expect(
-      screen.getByRole("button", { name: "Select Access Management" })
+      screen.getByRole("button", { name: "Select Identity Maintenance" })
     ).toHaveAttribute("aria-pressed", "true")
     expect(
-      screen.getByRole("button", { name: "Select Authentication" })
+      screen.getByRole("button", { name: leafSelectButtonName })
     ).toHaveAttribute("aria-pressed", "false")
-    expectSidebarBreadcrumbPath("IAM / Access Management")
+    expectSidebarBreadcrumbPath(branchParentPath)
     expect(reactFlowActions.fitView).toHaveBeenCalledWith({
       duration: 180,
       maxZoom: 1,
-      nodes: [{ id: "n-access-management" }],
+      nodes: [{ id: leafParentId }],
       padding: 0.45,
     })
   })
@@ -744,7 +762,7 @@ describe("TaxonomyPage", () => {
   it("opens edit mode from node details and returns to details when cancelled", async () => {
     await renderLoadedTaxonomyPage()
 
-    const editSidebar = openEditNodeSidebarForNode("Select Authentication")
+    const editSidebar = openEditNodeSidebarForNode(leafSelectButtonName)
 
     expect(editSidebar).toBeVisible()
     expect(
@@ -755,11 +773,11 @@ describe("TaxonomyPage", () => {
     ).not.toBeInTheDocument()
     expect(
       screen.getByRole("combobox", { name: /Parent Node/ })
-    ).toHaveTextContent("Access Management")
+    ).toHaveTextContent(leafParentLabel)
     expect(
       screen.getByRole("combobox", { name: /Parent Node/ })
     ).not.toHaveTextContent("IAM /")
-    expect(screen.getByLabelText("Short Label")).toHaveValue("AuthN")
+    expect(screen.getByLabelText("Short Label")).toHaveValue(leafShortLabel)
 
     fireEvent.change(screen.getByLabelText("Short Label"), {
       target: { value: "Changed draft" },
@@ -772,16 +790,14 @@ describe("TaxonomyPage", () => {
     expect(
       screen.queryByRole("complementary", { name: "Edit node" })
     ).not.toBeInTheDocument()
-    expectSidebarBreadcrumbPath("IAM / Access Management / AuthN")
+    expectSidebarBreadcrumbPath(leafPath)
     expect(screen.queryByText("Changed draft")).not.toBeInTheDocument()
   })
 
   it("shows a dash for the root node parent when editing IAM", async () => {
     await renderLoadedTaxonomyPage()
 
-    const editSidebar = openEditNodeSidebarForNode(
-      "Select Identity and Access Management"
-    )
+    const editSidebar = openEditNodeSidebarForNode(rootSelectButtonName)
 
     expect(
       within(editSidebar).queryByRole("navigation", { name: /breadcrumb/i })
@@ -799,15 +815,15 @@ describe("TaxonomyPage", () => {
     render(<TaxonomyPage storage={storage} />)
     await screen.findByText("IAM")
 
-    openEditNodeSidebarForNode("Select Authentication")
+    openEditNodeSidebarForNode(leafSelectButtonName)
     fireEvent.change(screen.getByLabelText("Short Label"), {
-      target: { value: "AuthN Method" },
+      target: { value: "Retrieval Method" },
     })
     fireEvent.change(screen.getByLabelText("Full Label"), {
-      target: { value: "Authentication Method" },
+      target: { value: "Identity Retrieval Method" },
     })
     fireEvent.change(screen.getByLabelText("Description"), {
-      target: { value: "Updated authentication description." },
+      target: { value: "Updated identity retrieval description." },
     })
 
     vi.useFakeTimers()
@@ -819,12 +835,12 @@ describe("TaxonomyPage", () => {
         await Promise.resolve()
       })
 
-      expect(screen.getByText("Updated node AuthN Method.")).toBeVisible()
+      expect(screen.getByText("Updated node Retrieval Method.")).toBeVisible()
       act(() => {
         vi.advanceTimersByTime(4_000)
       })
       expect(
-        screen.queryByText("Updated node AuthN Method.")
+        screen.queryByText("Updated node Retrieval Method.")
       ).not.toBeInTheDocument()
     } finally {
       vi.useRealTimers()
@@ -834,31 +850,33 @@ describe("TaxonomyPage", () => {
 
     const savedSnapshot = vi.mocked(storage.saveSnapshot).mock.calls[0]?.[0]
     const savedNode = savedSnapshot?.nodes.find(
-      (node) => node.id === "n-authentication"
+      (node) => node.id === leafNodeId
     )
 
     expect(savedNode).toMatchObject({
-      description: "Updated authentication description.",
-      fullLabel: "Authentication Method",
-      parentId: "n-access-management",
-      shortLabel: "AuthN Method",
+      description: "Updated identity retrieval description.",
+      fullLabel: "Identity Retrieval Method",
+      parentId: leafParentId,
+      shortLabel: "Retrieval Method",
     })
     expect(
-      within(screen.getByTestId("react-flow-node-n-authentication")).getByText(
-        "AuthN Method"
+      within(screen.getByTestId(`react-flow-node-${leafNodeId}`)).getByText(
+        "Retrieval Method"
       )
     ).toBeVisible()
     expect(
-      screen.getByRole("button", { name: "Select Authentication Method" })
+      screen.getByRole("button", { name: "Select Identity Retrieval Method" })
     ).toHaveAttribute("aria-pressed", "true")
     expect(
       screen.getByRole("complementary", { name: "Node details" })
     ).toBeVisible()
-    expectSidebarBreadcrumbPath("IAM / Access Management / AuthN Method")
+    expectSidebarBreadcrumbPath(
+      "IAM / Identity Management / Identity Maintenance / Retrieval Method"
+    )
     expect(reactFlowActions.fitView).toHaveBeenCalledWith({
       duration: 180,
       maxZoom: 1,
-      nodes: [{ id: "n-authentication" }],
+      nodes: [{ id: leafNodeId }],
       padding: 0.45,
     })
   })
@@ -871,54 +889,54 @@ describe("TaxonomyPage", () => {
 
     await screen.findByText("IAM")
 
-    openEditNodeSidebarForNode("Select Access Management")
-    await chooseParentNodeOption("IAM / Identity Management")
+    openEditNodeSidebarForNode(branchSelectButtonName)
+    await chooseParentNodeOption(
+      "IAM / Identity Management / Identity Provisioning"
+    )
     fireEvent.change(screen.getByLabelText("Short Label"), {
-      target: { value: "Access Operations" },
+      target: { value: "Operation Reviews" },
     })
     fireEvent.change(screen.getByLabelText("Full Label"), {
-      target: { value: "Access Operations Management" },
+      target: { value: "Operation Reviews" },
     })
     fireEvent.change(screen.getByLabelText("Description"), {
-      target: { value: "Updated access operations metadata." },
+      target: { value: "Updated operation approval metadata." },
     })
     fireEvent.change(screen.getByLabelText("Anchor Source Citation"), {
       target: { value: "Scenario source, 2026" },
     })
     fireEvent.change(screen.getByLabelText("Anchor Source URL"), {
-      target: { value: "https://example.invalid/access-operations" },
+      target: { value: "https://example.invalid/operation-reviews" },
     })
     fireEvent.click(screen.getByRole("button", { name: "Save changes" }))
 
     expect(
-      await screen.findByText("Updated node Access Operations.")
+      await screen.findByText("Updated node Operation Reviews.")
     ).toBeVisible()
 
     firstView.unmount()
     render(<TaxonomyPage storage={storage} />)
 
-    expect(await screen.findByText("Access Operations")).toBeVisible()
+    expect(await screen.findByText("Operation Reviews")).toBeVisible()
 
     const restoredResult = await storage.loadSnapshot()
     const restoredNodes = restoredResult.snapshot.nodes
-    const movedNodes = restoredNodes.filter(
-      (node) => node.id === "n-access-management"
-    )
-    const movedNode = findSnapshotNode(restoredNodes, "n-access-management")
-    const childNode = findSnapshotNode(restoredNodes, "n-authentication")
+    const movedNodes = restoredNodes.filter((node) => node.id === branchNodeId)
+    const movedNode = findSnapshotNode(restoredNodes, branchNodeId)
+    const childNode = findSnapshotNode(restoredNodes, "n-single-level-approval")
 
     expect(movedNodes).toHaveLength(1)
     expect(movedNode).toMatchObject({
       anchorSource: {
         cite: "Scenario source, 2026",
-        url: "https://example.invalid/access-operations",
+        url: "https://example.invalid/operation-reviews",
       },
-      description: "Updated access operations metadata.",
-      fullLabel: "Access Operations Management",
-      parentId: "n-identity-management",
-      shortLabel: "Access Operations",
+      description: "Updated operation approval metadata.",
+      fullLabel: "Operation Reviews",
+      parentId: "n-identity-provisioning",
+      shortLabel: "Operation Reviews",
     })
-    expect(childNode.parentId).toBe("n-access-management")
+    expect(childNode.parentId).toBe(branchNodeId)
     assertValidTaxonomyTree(restoredNodes)
   })
 
@@ -928,8 +946,10 @@ describe("TaxonomyPage", () => {
     render(<TaxonomyPage storage={storage} />)
     await screen.findByText("IAM")
 
-    openEditNodeSidebarForNode("Select Access Management")
-    await chooseParentNodeOption("IAM / Identity Management")
+    openEditNodeSidebarForNode(branchSelectButtonName)
+    await chooseParentNodeOption(
+      "IAM / Identity Management / Identity Provisioning"
+    )
     fireEvent.click(screen.getByRole("button", { name: "Save changes" }))
 
     await act(async () => {
@@ -940,25 +960,27 @@ describe("TaxonomyPage", () => {
 
     const savedSnapshot = vi.mocked(storage.saveSnapshot).mock.calls[0]?.[0]
     const movedNode = savedSnapshot?.nodes.find(
-      (node) => node.id === "n-access-management"
+      (node) => node.id === branchNodeId
     )
     const childNode = savedSnapshot?.nodes.find(
-      (node) => node.id === "n-authentication"
+      (node) => node.id === "n-single-level-approval"
     )
 
-    expect(movedNode?.parentId).toBe("n-identity-management")
-    expect(childNode?.parentId).toBe("n-access-management")
-    expectSidebarBreadcrumbPath("IAM / Identity Management / Access Management")
+    expect(movedNode?.parentId).toBe("n-identity-provisioning")
+    expect(childNode?.parentId).toBe(branchNodeId)
+    expectSidebarBreadcrumbPath(
+      "IAM / Identity Management / Identity Provisioning / Operation Approval"
+    )
     expect(
-      screen.getByRole("button", { name: "Select Authentication" })
+      screen.getByRole("button", { name: "Select Single-Level Approval" })
     ).toBeVisible()
 
     fireEvent.click(
-      screen.getByRole("button", { name: "Select Authentication" })
+      screen.getByRole("button", { name: "Select Single-Level Approval" })
     )
 
     expectSidebarBreadcrumbPath(
-      "IAM / Identity Management / Access Management / AuthN"
+      "IAM / Identity Management / Identity Provisioning / Operation Approval / Single-Level Approval"
     )
   })
 
@@ -968,7 +990,7 @@ describe("TaxonomyPage", () => {
     render(<TaxonomyPage storage={storage} />)
     await screen.findByText("IAM")
 
-    openEditNodeSidebarForNode("Select Authentication")
+    openEditNodeSidebarForNode(leafSelectButtonName)
     fireEvent.change(screen.getByLabelText("Short Label"), {
       target: { value: "" },
     })
@@ -991,28 +1013,28 @@ describe("TaxonomyPage", () => {
     render(<TaxonomyPage storage={storage} />)
     await screen.findByText("IAM")
 
-    openEditNodeSidebarForNode("Select Authentication")
+    openEditNodeSidebarForNode(leafSelectButtonName)
     fireEvent.change(screen.getByLabelText("Short Label"), {
-      target: { value: "AuthN Draft" },
+      target: { value: "Retrieval Draft" },
     })
     fireEvent.click(screen.getByRole("button", { name: "Save changes" }))
 
     expect(
       await screen.findByText("Node modification could not be saved.")
     ).toBeVisible()
-    expect(screen.getByLabelText("Short Label")).toHaveValue("AuthN Draft")
+    expect(screen.getByLabelText("Short Label")).toHaveValue("Retrieval Draft")
     expect(
-      screen.queryByText("Updated node AuthN Draft.")
+      screen.queryByText("Updated node Retrieval Draft.")
     ).not.toBeInTheDocument()
     expect(
-      screen.getByRole("button", { name: "Select Authentication" })
+      screen.getByRole("button", { name: leafSelectButtonName })
     ).toHaveAttribute("aria-pressed", "true")
   })
 
   it("opens create mode from node details and returns to parent details when cancelled", async () => {
     await renderLoadedTaxonomyPage()
 
-    const createSidebar = openCreateNodeSidebarUnderAuthentication()
+    const createSidebar = openCreateNodeSidebarUnderIdentityRetrieval()
 
     expect(createSidebar).toBeVisible()
     expect(createSidebar).toHaveClass(
@@ -1024,7 +1046,7 @@ describe("TaxonomyPage", () => {
     expect(
       within(createSidebar).queryByRole("navigation", { name: /breadcrumb/i })
     ).not.toBeInTheDocument()
-    expect(screen.getByLabelText("Parent Node")).toHaveValue("AuthN")
+    expect(screen.getByLabelText("Parent Node")).toHaveValue(leafShortLabel)
     expectTaxonomySearchFrameState({
       detailsState: "open",
       searchState: "collapsed",
@@ -1039,7 +1061,7 @@ describe("TaxonomyPage", () => {
     expect(
       screen.queryByRole("complementary", { name: "Create node" })
     ).not.toBeInTheDocument()
-    expectSidebarBreadcrumbPath("IAM / Access Management / AuthN")
+    expectSidebarBreadcrumbPath(leafPath)
   })
 
   it("prevents invalid create-node submissions from saving", async () => {
@@ -1048,7 +1070,7 @@ describe("TaxonomyPage", () => {
     render(<TaxonomyPage storage={storage} />)
     await screen.findByText("IAM")
 
-    openCreateNodeSidebarUnderAuthentication()
+    openCreateNodeSidebarUnderIdentityRetrieval()
     fireEvent.click(screen.getByRole("button", { name: "Create node" }))
 
     expect(storage.saveSnapshot).not.toHaveBeenCalled()
@@ -1063,7 +1085,7 @@ describe("TaxonomyPage", () => {
     render(<TaxonomyPage generateNodeId={() => "mfa"} storage={storage} />)
     await screen.findByText("IAM")
 
-    openCreateNodeSidebarUnderAuthentication()
+    openCreateNodeSidebarUnderIdentityRetrieval()
     fillValidCreateNodeForm()
 
     vi.useFakeTimers()
@@ -1100,7 +1122,7 @@ describe("TaxonomyPage", () => {
       },
       description: "Uses more than one authentication factor.",
       fullLabel: "Multi-Factor Authentication",
-      parentId: "n-authentication",
+      parentId: leafNodeId,
       shortLabel: "MFA",
       supportingSources: [],
     })
@@ -1115,7 +1137,7 @@ describe("TaxonomyPage", () => {
     expect(
       screen.getByRole("complementary", { name: "Node details" })
     ).toBeVisible()
-    expectSidebarBreadcrumbPath("IAM / Access Management / AuthN / MFA")
+    expectSidebarBreadcrumbPath(`${leafPath} / MFA`)
     expect(reactFlowActions.fitView).toHaveBeenCalledWith({
       duration: 180,
       maxZoom: 1,
@@ -1154,7 +1176,7 @@ describe("TaxonomyPage", () => {
     )
     await screen.findByText("IAM")
 
-    const createSidebar = openCreateNodeSidebarUnderAuthentication()
+    const createSidebar = openCreateNodeSidebarUnderIdentityRetrieval()
     fillValidCreateNodeForm()
 
     const createForm = createSidebar.querySelector("#taxonomy-node-form")
@@ -1223,7 +1245,7 @@ describe("TaxonomyPage", () => {
 
     await screen.findByText("IAM")
 
-    openCreateNodeSidebarUnderAuthentication()
+    openCreateNodeSidebarUnderIdentityRetrieval()
     fillValidCreateNodeForm({
       anchorSourceCitation: "Scenario source, 2026",
       anchorSourceUrl: "https://example.invalid/scenario-mfa",
@@ -1253,7 +1275,7 @@ describe("TaxonomyPage", () => {
       },
       description: "Scenario MFA node persisted through IndexedDB.",
       fullLabel: "Scenario Multi-Factor Authentication",
-      parentId: "n-authentication",
+      parentId: leafNodeId,
       shortLabel: "Scenario MFA",
       supportingSources: [],
     })
@@ -1270,7 +1292,7 @@ describe("TaxonomyPage", () => {
     render(<TaxonomyPage generateNodeId={() => "mfa"} storage={storage} />)
     await screen.findByText("IAM")
 
-    openCreateNodeSidebarUnderAuthentication()
+    openCreateNodeSidebarUnderIdentityRetrieval()
     fillValidCreateNodeForm()
     fireEvent.click(screen.getByRole("button", { name: "Create node" }))
 
@@ -1284,7 +1306,7 @@ describe("TaxonomyPage", () => {
       })
     ).not.toBeInTheDocument()
     expect(
-      screen.getByRole("button", { name: "Select Authentication" })
+      screen.getByRole("button", { name: leafSelectButtonName })
     ).toHaveAttribute("aria-pressed", "true")
   })
 
@@ -1296,7 +1318,7 @@ describe("TaxonomyPage", () => {
     await screen.findByText("IAM")
 
     fireEvent.click(
-      screen.getByRole("button", { name: "Select Access Management" })
+      screen.getByRole("button", { name: branchSelectButtonName })
     )
     fireEvent.click(
       screen.getByRole("button", { name: "Open taxonomy search" })
@@ -1304,7 +1326,7 @@ describe("TaxonomyPage", () => {
     fireEvent.change(
       screen.getByRole("searchbox", { name: "Search taxonomy" }),
       {
-        target: { value: "authentication" },
+        target: { value: "single-level" },
       }
     )
 
@@ -1322,7 +1344,7 @@ describe("TaxonomyPage", () => {
       })
 
       expect(confirm).toHaveBeenCalledWith(
-        "Delete Access Management?\n\n" +
+        "Delete Operation Approval?\n\n" +
           "This will also delete all descendant nodes. This action cannot be undone."
       )
       expect(storage.saveSnapshot).toHaveBeenCalledTimes(1)
@@ -1330,32 +1352,34 @@ describe("TaxonomyPage", () => {
       const savedSnapshot = vi.mocked(storage.saveSnapshot).mock.calls[0]?.[0]
       const savedNodeIds = savedSnapshot?.nodes.map((node) => node.id)
 
-      expect(savedNodeIds).not.toContain("n-access-management")
-      expect(savedNodeIds).not.toContain("n-access-control")
-      expect(savedNodeIds).not.toContain("n-authentication")
-      expect(savedNodeIds).not.toContain("n-authorization")
+      expect(savedNodeIds).not.toContain(branchNodeId)
+      expect(savedNodeIds).not.toContain("n-single-level-approval")
+      expect(savedNodeIds).not.toContain("n-multi-level-approval")
+      expect(savedNodeIds).not.toContain("n-conditional-approval")
+      expect(savedNodeIds).not.toContain("n-group-approval")
+      expect(savedNodeIds).not.toContain("n-automated-approval")
       expect(savedNodeIds).toContain("n-iam")
       expect(savedNodeIds).toContain("n-identity-management")
       expect(
-        screen.queryByRole("button", { name: "Select Access Management" })
+        screen.queryByRole("button", { name: branchSelectButtonName })
       ).not.toBeInTheDocument()
       expect(
-        screen.queryByRole("button", { name: "Select Authentication" })
+        screen.queryByRole("button", { name: "Select Single-Level Approval" })
       ).not.toBeInTheDocument()
       expect(
         screen.getByRole("button", {
-          name: "Select Identity and Access Management",
+          name: "Select Identity Maintenance",
         })
       ).toHaveAttribute("aria-pressed", "true")
-      expectSidebarBreadcrumbPath("IAM")
+      expectSidebarBreadcrumbPath(branchParentPath)
       expect(
         screen.queryByRole("search", { name: "Taxonomy search" })
       ).not.toBeInTheDocument()
-      expect(screen.getByText("Deleted node Access Management.")).toBeVisible()
+      expect(screen.getByText("Deleted node Operation Approval.")).toBeVisible()
       expect(reactFlowActions.fitView).toHaveBeenCalledWith({
         duration: 180,
         maxZoom: 1,
-        nodes: [{ id: "n-iam" }],
+        nodes: [{ id: branchParentId }],
         padding: 0.45,
       })
 
@@ -1363,7 +1387,7 @@ describe("TaxonomyPage", () => {
         vi.advanceTimersByTime(4_000)
       })
       expect(
-        screen.queryByText("Deleted node Access Management.")
+        screen.queryByText("Deleted node Operation Approval.")
       ).not.toBeInTheDocument()
     } finally {
       vi.useRealTimers()
@@ -1382,12 +1406,12 @@ describe("TaxonomyPage", () => {
 
     try {
       fireEvent.click(
-        screen.getByRole("button", { name: "Select Access Management" })
+        screen.getByRole("button", { name: branchSelectButtonName })
       )
       fireEvent.click(screen.getByRole("button", { name: "Delete node" }))
 
       expect(
-        await screen.findByText("Deleted node Access Management.")
+        await screen.findByText("Deleted node Operation Approval.")
       ).toBeVisible()
 
       firstView.unmount()
@@ -1395,20 +1419,22 @@ describe("TaxonomyPage", () => {
 
       expect(await screen.findByText("IAM")).toBeVisible()
       expect(
-        screen.queryByRole("button", { name: "Select Access Management" })
+        screen.queryByRole("button", { name: branchSelectButtonName })
       ).not.toBeInTheDocument()
       expect(
-        screen.queryByRole("button", { name: "Select Authentication" })
+        screen.queryByRole("button", { name: "Select Single-Level Approval" })
       ).not.toBeInTheDocument()
 
       const restoredResult = await storage.loadSnapshot()
       const restoredNodes = restoredResult.snapshot.nodes
       const restoredNodeIds = restoredNodes.map((node) => node.id)
 
-      expect(restoredNodeIds).not.toContain("n-access-management")
-      expect(restoredNodeIds).not.toContain("n-access-control")
-      expect(restoredNodeIds).not.toContain("n-authentication")
-      expect(restoredNodeIds).not.toContain("n-authorization")
+      expect(restoredNodeIds).not.toContain(branchNodeId)
+      expect(restoredNodeIds).not.toContain("n-single-level-approval")
+      expect(restoredNodeIds).not.toContain("n-multi-level-approval")
+      expect(restoredNodeIds).not.toContain("n-conditional-approval")
+      expect(restoredNodeIds).not.toContain("n-group-approval")
+      expect(restoredNodeIds).not.toContain("n-automated-approval")
       expect(restoredNodeIds).toContain("n-iam")
       expect(restoredNodeIds).toContain("n-identity-management")
       assertValidTaxonomyTree(restoredNodes)
@@ -1436,7 +1462,7 @@ describe("TaxonomyPage", () => {
 
     try {
       fireEvent.click(
-        screen.getByRole("button", { name: "Select Authentication" })
+        screen.getByRole("button", { name: leafSelectButtonName })
       )
       fireEvent.click(screen.getByRole("button", { name: "Delete node" }))
 
@@ -1452,9 +1478,9 @@ describe("TaxonomyPage", () => {
         await Promise.resolve()
       })
 
-      expect(screen.getByText("Deleted node AuthN.")).toBeVisible()
+      expect(screen.getByText("Deleted node Identity Retrieval.")).toBeVisible()
       expect(
-        screen.getByRole("button", { name: "Select Access Management" })
+        screen.getByRole("button", { name: "Select Identity Maintenance" })
       ).toHaveAttribute("aria-pressed", "true")
       expect(screen.getByRole("button", { name: "Delete node" })).toBeEnabled()
     } finally {
@@ -1471,23 +1497,25 @@ describe("TaxonomyPage", () => {
 
     try {
       fireEvent.click(
-        screen.getByRole("button", { name: "Select Authentication" })
+        screen.getByRole("button", { name: leafSelectButtonName })
       )
       fireEvent.click(screen.getByRole("button", { name: "Delete node" }))
 
       expect(confirm).toHaveBeenCalledWith(
-        "Delete Authentication?\n\n" +
+        "Delete Identity Retrieval?\n\n" +
           "This will also delete all descendant nodes. This action cannot be undone."
       )
       expect(storage.saveSnapshot).not.toHaveBeenCalled()
       expect(
-        screen.getByRole("button", { name: "Select Authentication" })
+        screen.getByRole("button", { name: leafSelectButtonName })
       ).toHaveAttribute("aria-pressed", "true")
       expect(
         screen.getByRole("complementary", { name: "Node details" })
       ).toBeVisible()
-      expectSidebarBreadcrumbPath("IAM / Access Management / AuthN")
-      expect(screen.queryByText("Deleted node AuthN.")).not.toBeInTheDocument()
+      expectSidebarBreadcrumbPath(leafPath)
+      expect(
+        screen.queryByText("Deleted node Identity Retrieval.")
+      ).not.toBeInTheDocument()
     } finally {
       confirm.mockRestore()
     }
@@ -1503,7 +1531,7 @@ describe("TaxonomyPage", () => {
     try {
       fireEvent.click(
         screen.getByRole("button", {
-          name: "Select Identity and Access Management",
+          name: rootSelectButtonName,
         })
       )
       fireEvent.click(screen.getByRole("button", { name: "Delete node" }))
@@ -1529,7 +1557,7 @@ describe("TaxonomyPage", () => {
 
     try {
       fireEvent.click(
-        screen.getByRole("button", { name: "Select Authentication" })
+        screen.getByRole("button", { name: leafSelectButtonName })
       )
       fireEvent.click(screen.getByRole("button", { name: "Delete node" }))
 
@@ -1538,13 +1566,15 @@ describe("TaxonomyPage", () => {
       ).toBeVisible()
       expect(storage.saveSnapshot).toHaveBeenCalledTimes(1)
       expect(
-        screen.getByRole("button", { name: "Select Authentication" })
+        screen.getByRole("button", { name: leafSelectButtonName })
       ).toHaveAttribute("aria-pressed", "true")
       expect(
         screen.getByRole("complementary", { name: "Node details" })
       ).toBeVisible()
-      expectSidebarBreadcrumbPath("IAM / Access Management / AuthN")
-      expect(screen.queryByText("Deleted node AuthN.")).not.toBeInTheDocument()
+      expectSidebarBreadcrumbPath(leafPath)
+      expect(
+        screen.queryByText("Deleted node Identity Retrieval.")
+      ).not.toBeInTheDocument()
     } finally {
       confirm.mockRestore()
     }
@@ -1575,25 +1605,25 @@ describe("TaxonomyPage", () => {
       screen.queryByRole("list", { name: "Taxonomy search results" })
     ).not.toBeInTheDocument()
 
-    fireEvent.change(searchInput, { target: { value: "Authentication" } })
+    fireEvent.change(searchInput, { target: { value: leafFullLabel } })
 
     const result = screen
-      .getByRole("button", { name: "Select AuthN search result" })
+      .getByRole("button", { name: leafSearchResultName })
       .closest("li") as HTMLElement
 
     expect(result).toBeVisible()
-    expect(within(result).getByText("AuthN")).toBeVisible()
-    expect(within(result).getByText("IAM/Access Management")).toBeVisible()
+    expect(within(result).getByText(leafShortLabel)).toBeVisible()
+    expect(within(result).getByText(leafSearchParentPath)).toBeVisible()
     expect(screen.queryByText("Full Label")).not.toBeInTheDocument()
 
     fireEvent.click(
       within(result).getByRole("button", {
-        name: "Show match details for AuthN",
+        name: `Show match details for ${leafShortLabel}`,
       })
     )
 
     expect(within(result).getByText("Full Label")).toBeVisible()
-    expect(within(result).getByText("Authentication")).toBeVisible()
+    expect(within(result).getAllByText(leafFullLabel).length).toBeGreaterThan(0)
     expect(
       screen.getByRole("search", { name: "Taxonomy search" })
     ).toBeVisible()
@@ -1601,7 +1631,7 @@ describe("TaxonomyPage", () => {
       screen.queryByRole("complementary", { name: "Node details" })
     ).not.toBeInTheDocument()
     expect(
-      screen.getByRole("button", { name: "Select Authentication" })
+      screen.getByRole("button", { name: leafSelectButtonName })
     ).toHaveAttribute("aria-pressed", "false")
   })
 
@@ -1647,12 +1677,12 @@ describe("TaxonomyPage", () => {
     const storageSnapshot = prepareTaxonomySnapshotForSave({
       ...canonicalSnapshot,
       nodes: canonicalSnapshot.nodes.map((node) =>
-        node.id === "n-authentication"
+        node.id === leafNodeId
           ? {
               ...node,
               anchorSource: {
                 cite: "Boe et al., 2022",
-                url: "https://doi.org/10.1000/authentication",
+                url: "https://doi.org/10.1000/identity-retrieval",
               },
               notes: "Reviewed through login proofing terminology.",
               supportingSources: [
@@ -1687,12 +1717,12 @@ describe("TaxonomyPage", () => {
     )
 
     const sourceResult = screen
-      .getByRole("button", { name: "Select AuthN search result" })
+      .getByRole("button", { name: leafSearchResultName })
       .closest("li") as HTMLElement
 
     fireEvent.click(
       within(sourceResult).getByRole("button", {
-        name: "Show match details for AuthN",
+        name: `Show match details for ${leafShortLabel}`,
       })
     )
 
@@ -1707,12 +1737,12 @@ describe("TaxonomyPage", () => {
     )
 
     const notesResult = screen
-      .getByRole("button", { name: "Select AuthN search result" })
+      .getByRole("button", { name: leafSearchResultName })
       .closest("li") as HTMLElement
 
     fireEvent.click(
       within(notesResult).getByRole("button", {
-        name: "Show match details for AuthN",
+        name: `Show match details for ${leafShortLabel}`,
       })
     )
 
@@ -1727,9 +1757,7 @@ describe("TaxonomyPage", () => {
   it("preserves taxonomy state when search has no matches", async () => {
     await renderLoadedTaxonomyPage()
 
-    fireEvent.click(
-      screen.getByRole("button", { name: "Select Authentication" })
-    )
+    fireEvent.click(screen.getByRole("button", { name: leafSelectButtonName }))
     fireEvent.click(
       screen.getByRole("button", { name: "Open taxonomy search" })
     )
@@ -1744,7 +1772,7 @@ describe("TaxonomyPage", () => {
       "No matching node was found."
     )
     expect(
-      screen.getByRole("button", { name: "Select Authentication" })
+      screen.getByRole("button", { name: leafSelectButtonName })
     ).toHaveAttribute("aria-pressed", "true")
     expect(
       screen.getByRole("complementary", { name: "Node details" })
@@ -1755,9 +1783,9 @@ describe("TaxonomyPage", () => {
     await renderLoadedTaxonomyPage()
 
     fireEvent.click(
-      screen.getByRole("button", { name: "Collapse Access Management" })
+      screen.getByRole("button", { name: "Collapse Identity Maintenance" })
     )
-    expect(screen.queryByText("AuthN")).not.toBeInTheDocument()
+    expect(screen.queryByText(leafShortLabel)).not.toBeInTheDocument()
 
     fireEvent.click(
       screen.getByRole("button", { name: "Open taxonomy search" })
@@ -1765,12 +1793,10 @@ describe("TaxonomyPage", () => {
     fireEvent.change(
       screen.getByRole("searchbox", { name: "Search taxonomy" }),
       {
-        target: { value: "Authentication" },
+        target: { value: leafFullLabel },
       }
     )
-    fireEvent.click(
-      screen.getByRole("button", { name: "Select AuthN search result" })
-    )
+    fireEvent.click(screen.getByRole("button", { name: leafSearchResultName }))
 
     const sidebar = screen.getByRole("complementary", {
       name: "Node details",
@@ -1778,12 +1804,12 @@ describe("TaxonomyPage", () => {
 
     expect(screen.queryByRole("search")).not.toBeInTheDocument()
     expect(
-      within(screen.getByTestId("react-flow-node-n-authentication")).getByText(
-        "AuthN"
+      within(screen.getByTestId(`react-flow-node-${leafNodeId}`)).getByText(
+        leafShortLabel
       )
     ).toBeVisible()
     expect(
-      screen.getByRole("button", { name: "Select Authentication" })
+      screen.getByRole("button", { name: leafSelectButtonName })
     ).toHaveAttribute("aria-pressed", "true")
     expect(sidebar).toBeVisible()
     expect(sidebar.parentElement).toHaveClass("right-0")
@@ -1799,7 +1825,7 @@ describe("TaxonomyPage", () => {
     expect(reactFlowActions.fitView).toHaveBeenCalledWith({
       duration: 180,
       maxZoom: 1,
-      nodes: [{ id: "n-authentication" }],
+      nodes: [{ id: leafNodeId }],
       padding: 0.45,
     })
   })
@@ -1807,9 +1833,7 @@ describe("TaxonomyPage", () => {
   it("updates floating search layout when details are open and search expands", async () => {
     await renderLoadedTaxonomyPage()
 
-    fireEvent.click(
-      screen.getByRole("button", { name: "Select Authentication" })
-    )
+    fireEvent.click(screen.getByRole("button", { name: leafSelectButtonName }))
 
     expectTaxonomySearchFrameState({
       detailsState: "open",
@@ -1834,17 +1858,17 @@ describe("TaxonomyPage", () => {
   it("keeps only one selected node and lets the user close the details sidebar", async () => {
     await renderLoadedTaxonomyPage()
 
-    const authenticationButton = screen.getByRole("button", {
-      name: "Select Authentication",
+    const identityRetrievalButton = screen.getByRole("button", {
+      name: leafSelectButtonName,
     })
     const identityManagementButton = screen.getByRole("button", {
       name: "Select Identity Management",
     })
 
-    fireEvent.click(authenticationButton)
+    fireEvent.click(identityRetrievalButton)
     fireEvent.click(identityManagementButton)
 
-    expect(authenticationButton).toHaveAttribute("aria-pressed", "false")
+    expect(identityRetrievalButton).toHaveAttribute("aria-pressed", "false")
     expect(identityManagementButton).toHaveAttribute("aria-pressed", "true")
     expectSidebarBreadcrumbPath("IAM / Identity Management")
     expect(
@@ -1865,33 +1889,31 @@ describe("TaxonomyPage", () => {
     await renderLoadedTaxonomyPage()
 
     fireEvent.click(
-      screen.getByRole("button", { name: "Collapse Access Management" })
+      screen.getByRole("button", { name: "Collapse Operation Approval" })
     )
 
     expect(
       screen.queryByRole("complementary", { name: "Node details" })
     ).not.toBeInTheDocument()
     expect(
-      screen.getByRole("button", { name: "Select Access Management" })
+      screen.getByRole("button", { name: branchSelectButtonName })
     ).toHaveAttribute("aria-pressed", "false")
   })
 
   it("clears the selected hidden descendant when an ancestor branch collapses", async () => {
     await renderLoadedTaxonomyPage()
 
+    fireEvent.click(screen.getByRole("button", { name: leafSelectButtonName }))
     fireEvent.click(
-      screen.getByRole("button", { name: "Select Authentication" })
-    )
-    fireEvent.click(
-      screen.getByRole("button", { name: "Collapse Access Management" })
+      screen.getByRole("button", { name: "Collapse Identity Maintenance" })
     )
 
-    expect(screen.queryByText("AuthN")).not.toBeInTheDocument()
+    expect(screen.queryByText(leafShortLabel)).not.toBeInTheDocument()
     expect(
       screen.queryByRole("complementary", { name: "Node details" })
     ).not.toBeInTheDocument()
     expect(
-      screen.getByRole("button", { name: "Select Access Management" })
+      screen.getByRole("button", { name: "Select Identity Maintenance" })
     ).toHaveAttribute("data-visual-state", "default")
   })
 
@@ -1901,7 +1923,6 @@ describe("TaxonomyPage", () => {
     fireEvent.click(screen.getByRole("button", { name: "Collapse IAM" }))
 
     expect(screen.getByText("IAM")).toBeVisible()
-    expect(screen.queryByText("Access Management")).not.toBeInTheDocument()
     expect(screen.queryByText("Identity Management")).not.toBeInTheDocument()
 
     const expandIamButton = screen.getByRole("button", {
@@ -1913,30 +1934,29 @@ describe("TaxonomyPage", () => {
     fireEvent.click(expandIamButton)
 
     expect(screen.getByText("IAM")).toBeVisible()
-    expect(screen.getByText("Access Management")).toBeVisible()
     expect(screen.getByText("Identity Management")).toBeVisible()
-    expect(screen.getByText("Access Control")).toBeVisible()
     expect(screen.getByText("Identity Provisioning")).toBeVisible()
+    expect(screen.getByText(leafShortLabel)).toBeVisible()
   })
 
   it("collapses only the selected branch descendants", async () => {
     await renderLoadedTaxonomyPage()
 
     fireEvent.click(
-      screen.getByRole("button", { name: "Collapse Access Management" })
+      screen.getByRole("button", { name: "Collapse Operation Approval" })
     )
 
     expect(screen.getByText("IAM")).toBeVisible()
-    expect(screen.getByText("Access Management")).toBeVisible()
+    expect(screen.getByText(branchShortLabel)).toBeVisible()
     expect(screen.getByText("Identity Management")).toBeVisible()
-    expect(screen.queryByText("Access Control")).not.toBeInTheDocument()
-    expect(screen.queryByText("AuthN")).not.toBeInTheDocument()
-    expect(screen.queryByText("AuthZ")).not.toBeInTheDocument()
+    expect(screen.queryByText("Single-Level Approval")).not.toBeInTheDocument()
+    expect(screen.queryByText("Multi-Level Approval")).not.toBeInTheDocument()
+    expect(screen.queryByText("Conditional Approval")).not.toBeInTheDocument()
     expect(screen.getByText("Identity Deprovisioning")).toBeVisible()
     expect(screen.getByText("Identity Maintenance")).toBeVisible()
     expect(screen.getByText("Identity Provisioning")).toBeVisible()
     expect(
-      screen.getByRole("button", { name: "Expand Access Management" })
+      screen.getByRole("button", { name: "Expand Operation Approval" })
     ).toHaveAttribute("aria-expanded", "false")
   })
 
@@ -1947,22 +1967,22 @@ describe("TaxonomyPage", () => {
     await screen.findByText("IAM")
 
     fireEvent.click(
-      screen.getByRole("button", { name: "Collapse Access Management" })
+      screen.getByRole("button", { name: "Collapse Operation Approval" })
     )
 
     expect(screen.getByText("IAM")).toBeVisible()
-    expect(screen.getByText("Access Management")).toBeVisible()
-    expect(screen.queryByText("Access Control")).not.toBeInTheDocument()
-    expect(screen.queryByText("AuthN")).not.toBeInTheDocument()
-    expect(screen.queryByText("AuthZ")).not.toBeInTheDocument()
+    expect(screen.getByText(branchShortLabel)).toBeVisible()
+    expect(screen.queryByText("Single-Level Approval")).not.toBeInTheDocument()
+    expect(screen.queryByText("Multi-Level Approval")).not.toBeInTheDocument()
+    expect(screen.queryByText("Conditional Approval")).not.toBeInTheDocument()
 
     fireEvent.click(
-      screen.getByRole("button", { name: "Expand Access Management" })
+      screen.getByRole("button", { name: "Expand Operation Approval" })
     )
 
-    expect(screen.getByText("Access Control")).toBeVisible()
-    expect(screen.getByText("AuthN")).toBeVisible()
-    expect(screen.getByText("AuthZ")).toBeVisible()
+    expect(screen.getByText("Single-Level Approval")).toBeVisible()
+    expect(screen.getByText("Multi-Level Approval")).toBeVisible()
+    expect(screen.getByText("Conditional Approval")).toBeVisible()
     expect(screen.getByText("Identity Management")).toBeVisible()
     expect(storage.saveSnapshot).not.toHaveBeenCalled()
     assertValidTaxonomyTree(canonicalSnapshot.nodes)
@@ -2098,7 +2118,7 @@ describe("TaxonomyPage", () => {
       expect(screen.getByText("IAM")).toBeVisible()
       expect(
         screen.getByRole("button", {
-          name: "Select Identity and Access Management",
+          name: rootSelectButtonName,
         })
       ).toBeVisible()
     } finally {

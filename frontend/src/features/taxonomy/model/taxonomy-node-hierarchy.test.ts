@@ -36,7 +36,9 @@ describe("taxonomy node hierarchy helpers", () => {
   it("indexes taxonomy nodes by id", () => {
     const nodesById = indexTaxonomyNodesById(initialTaxonomyNodes)
 
-    expect(nodesById.get("n-authentication")?.fullLabel).toBe("Authentication")
+    expect(nodesById.get("n-identity-retrieval")?.fullLabel).toBe(
+      "Identity Retrieval"
+    )
   })
 
   it("indexes child nodes by parent id with sorted siblings", () => {
@@ -130,16 +132,26 @@ describe("taxonomy node hierarchy helpers", () => {
 
     expect(
       deriveTaxonomyNodePath({
-        nodeId: "n-authentication",
+        nodeId: "n-identity-retrieval",
         nodesById,
       }).map((node) => node.id)
-    ).toEqual(["n-iam", "n-access-management", "n-authentication"])
+    ).toEqual([
+      "n-iam",
+      "n-identity-management",
+      "n-identity-maintenance",
+      "n-identity-retrieval",
+    ])
     expect(
       deriveTaxonomyNodeBreadcrumbLabels({
-        nodeId: "n-authentication",
+        nodeId: "n-identity-retrieval",
         nodesById,
       })
-    ).toEqual(["IAM", "Access Management", "AuthN"])
+    ).toEqual([
+      "IAM",
+      "Identity Management",
+      "Identity Maintenance",
+      "Identity Retrieval",
+    ])
   })
 
   it("derives expanded ancestor ids needed to reveal a hidden node", () => {
@@ -148,14 +160,14 @@ describe("taxonomy node hierarchy helpers", () => {
     expect(
       Array.from(
         deriveExpandedTaxonomyNodeIdsForReveal({
-          currentExpandedNodeIds: new Set(["n-identity-management"]),
+          currentExpandedNodeIds: new Set(["n-iam"]),
           nodePath: deriveTaxonomyNodePath({
-            nodeId: "n-authentication",
+            nodeId: "n-identity-retrieval",
             nodesById,
           }),
         })
       ).sort()
-    ).toEqual(["n-access-management", "n-iam", "n-identity-management"])
+    ).toEqual(["n-iam", "n-identity-maintenance", "n-identity-management"])
   })
 
   it("keeps current expansion unchanged when a node cannot be revealed", () => {
@@ -174,22 +186,22 @@ describe("taxonomy node hierarchy helpers", () => {
 
     expect(
       isTaxonomyNodeAncestor({
-        ancestorNodeId: "n-access-management",
-        descendantNodeId: "n-authentication",
+        ancestorNodeId: "n-identity-maintenance",
+        descendantNodeId: "n-identity-retrieval",
         nodesById,
       })
     ).toBe(true)
     expect(
       isTaxonomyNodeAncestor({
-        ancestorNodeId: "n-authentication",
-        descendantNodeId: "n-authentication",
+        ancestorNodeId: "n-identity-retrieval",
+        descendantNodeId: "n-identity-retrieval",
         nodesById,
       })
     ).toBe(false)
     expect(
       isTaxonomyNodeAncestor({
-        ancestorNodeId: "n-identity-management",
-        descendantNodeId: "n-authentication",
+        ancestorNodeId: "n-identity-provisioning",
+        descendantNodeId: "n-identity-retrieval",
         nodesById,
       })
     ).toBe(false)

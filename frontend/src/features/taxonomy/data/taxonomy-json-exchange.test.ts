@@ -108,7 +108,7 @@ describe("taxonomy JSON exchange", () => {
     const customizedSnapshot = prepareTaxonomySnapshotForSave({
       ...canonicalSnapshot,
       nodes: canonicalSnapshot.nodes.map((node) =>
-        node.id === "n-authentication"
+        node.id === "n-identity-retrieval"
           ? {
               ...node,
               notes: "Reviewed for JSON export.",
@@ -154,22 +154,22 @@ describe("taxonomy JSON exchange", () => {
     const currentSnapshot = prepareTaxonomySnapshotForSave({
       ...canonicalSnapshot,
       nodes: canonicalSnapshot.nodes.map((node) =>
-        node.id === "n-authentication"
+        node.id === "n-identity-retrieval"
           ? {
               ...node,
-              fullLabel: "Current Authentication",
-              shortLabel: "Current Auth",
+              fullLabel: "Current Identity Retrieval",
+              shortLabel: "Current Retrieval",
             }
           : node
       ),
       updatedAt: "2026-05-24T00:00:00.000Z",
     })
     const importedNodes = canonicalTaxonomyBundle.taxonomy.nodes.map((node) =>
-      node.id === "n-authentication"
+      node.id === "n-identity-retrieval"
         ? {
             ...node,
-            fullLabel: "Imported Authentication",
-            shortLabel: "Imported Auth",
+            fullLabel: "Imported Identity Retrieval",
+            shortLabel: "Imported Retrieval",
           }
         : node
     )

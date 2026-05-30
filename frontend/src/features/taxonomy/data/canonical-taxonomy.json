@@ -3,79 +3,251 @@
   "formatVersion": 1,
   "taxonomy": {
     "schemaVersion": 1,
-    "revision": "test-data-v1",
+    "revision": "identity-management-branch-v1",
     "rootNodeId": "n-iam",
-    "updatedAt": "2026-05-18T00:00:00.000Z",
+    "updatedAt": "2026-05-30T17:23:11Z",
     "nodes": [
       {
         "id": "n-iam",
         "parentId": null,
         "shortLabel": "IAM",
-        "fullLabel": "Identity and Access Management",
-        "description": "Identity and Access Management organizes concepts for identifying entities, managing identities, and governing access to resources.",
+        "fullLabel": "Identity and Access Management (IAM)",
+        "description": "Identity and Access Management root category for this taxonomy, aligned with the JRC Cybersecurity Taxonomy's IAM category.",
         "anchorSource": {
-          "cite": "IAM Atlas project documentation",
-          "url": "https://example.invalid/iam-atlas"
+          "cite": "Nai-Fovino et al., 2021",
+          "url": "https://publications.jrc.ec.europa.eu/repository/handle/JRC125533"
         },
-        "supportingSources": []
-      },
-      {
-        "id": "n-access-management",
-        "parentId": "n-iam",
-        "shortLabel": "Access Management",
-        "fullLabel": "Access Management",
-        "description": "Access Management covers authentication, authorization, and access control concepts.",
-        "anchorSource": {
-          "cite": "IAM Atlas project documentation",
-          "url": "https://example.invalid/iam-atlas"
-        },
-        "supportingSources": []
+        "supportingSources": [
+          {
+            "cite": "Wang et al., 2025",
+            "url": "https://doi.org/10.1016/j.comnet.2025.111718"
+          },
+          {
+            "cite": "Sharma et al., 2015",
+            "url": "https://doi.org/10.1109/ICGCIoT.2015.7380701"
+          }
+        ]
       },
       {
         "id": "n-identity-management",
         "parentId": "n-iam",
         "shortLabel": "Identity Management",
         "fullLabel": "Identity Management",
-        "description": "Identity Management covers the lifecycle and attributes of digital identities.",
+        "description": "Identity-management functionality in Wang et al.'s future-IoT IAM survey, where identity management is treated as a primary IAM function.",
         "anchorSource": {
-          "cite": "IAM Atlas project documentation",
-          "url": "https://example.invalid/iam-atlas"
+          "cite": "Wang et al., 2025",
+          "url": "https://doi.org/10.1016/j.comnet.2025.111718"
+        },
+        "supportingSources": [
+          {
+            "cite": "Sharma et al., 2015",
+            "url": "https://doi.org/10.1109/ICGCIoT.2015.7380701"
+          },
+          {
+            "cite": "Habiba et al., 2014",
+            "url": "https://doi.org/10.1186/s40294-014-0005-9"
+          }
+        ]
+      },
+      {
+        "id": "n-identity-provisioning",
+        "parentId": "n-identity-management",
+        "shortLabel": "Identity Provisioning",
+        "fullLabel": "Identity Provisioning",
+        "description": "Creation of a digital identity or account that lets a user access organizational resources, following Sharma et al.'s description of identity provisioning.",
+        "anchorSource": {
+          "cite": "Sharma et al., 2015",
+          "url": "https://doi.org/10.1109/ICGCIoT.2015.7380701"
+        },
+        "supportingSources": [
+          {
+            "cite": "Habiba et al., 2014",
+            "url": "https://doi.org/10.1186/s40294-014-0005-9"
+          }
+        ]
+      },
+      {
+        "id": "n-identity-registration",
+        "parentId": "n-identity-provisioning",
+        "shortLabel": "Identity Registration",
+        "fullLabel": "Identity Registration",
+        "description": "Initialization of system parameters and registration of participating entities before an IoT network is deployed, following Wang et al.'s identity-registration function.",
+        "anchorSource": {
+          "cite": "Wang et al., 2025",
+          "url": "https://doi.org/10.1016/j.comnet.2025.111718"
+        },
+        "supportingSources": [
+          {
+            "cite": "Habiba et al., 2014",
+            "url": "https://doi.org/10.1186/s40294-014-0005-9"
+          }
+        ]
+      },
+      {
+        "id": "n-identity-maintenance",
+        "parentId": "n-identity-management",
+        "shortLabel": "Identity Maintenance",
+        "fullLabel": "Identity Maintenance",
+        "description": "Ongoing management of identifier lifecycles, mapping associations, persistence, and registered-attribute changes in Wang et al.'s IdM functions.",
+        "anchorSource": {
+          "cite": "Wang et al., 2025",
+          "url": "https://doi.org/10.1016/j.comnet.2025.111718"
+        },
+        "supportingSources": [
+          {
+            "cite": "Sharma et al., 2015",
+            "url": "https://doi.org/10.1109/ICGCIoT.2015.7380701"
+          },
+          {
+            "cite": "Habiba et al., 2014",
+            "url": "https://doi.org/10.1186/s40294-014-0005-9"
+          }
+        ]
+      },
+      {
+        "id": "n-identity-storage",
+        "parentId": "n-identity-maintenance",
+        "shortLabel": "Identity Storage",
+        "fullLabel": "Identity Storage",
+        "description": "Storage of identity information for devices and users within the IAM architectures discussed by Wang et al.",
+        "anchorSource": {
+          "cite": "Wang et al., 2025",
+          "url": "https://doi.org/10.1016/j.comnet.2025.111718"
+        },
+        "supportingSources": [
+          {
+            "cite": "Habiba et al., 2014",
+            "url": "https://doi.org/10.1186/s40294-014-0005-9"
+          }
+        ]
+      },
+      {
+        "id": "n-identity-retrieval",
+        "parentId": "n-identity-maintenance",
+        "shortLabel": "Identity Retrieval",
+        "fullLabel": "Identity Retrieval",
+        "description": "Lookup and querying of identity attributes from subjects, objects, third parties, contexts, and history records using an identifier, following Wang et al.'s identity-retrieval function.",
+        "anchorSource": {
+          "cite": "Wang et al., 2025",
+          "url": "https://doi.org/10.1016/j.comnet.2025.111718"
+        },
+        "supportingSources": [
+          {
+            "cite": "Habiba et al., 2014",
+            "url": "https://doi.org/10.1186/s40294-014-0005-9"
+          }
+        ]
+      },
+      {
+        "id": "n-identity-update",
+        "parentId": "n-identity-maintenance",
+        "shortLabel": "Identity Update",
+        "fullLabel": "Identity Update",
+        "description": "Handling changes to registered identity attributes such as access privileges, roles, passwords, biometric credentials, offered services, verification methods, and new attributes, following Wang et al.'s identity-update function.",
+        "anchorSource": {
+          "cite": "Wang et al., 2025",
+          "url": "https://doi.org/10.1016/j.comnet.2025.111718"
+        },
+        "supportingSources": [
+          {
+            "cite": "Habiba et al., 2014",
+            "url": "https://doi.org/10.1186/s40294-014-0005-9"
+          }
+        ]
+      },
+      {
+        "id": "n-operation-approval",
+        "parentId": "n-identity-maintenance",
+        "shortLabel": "Operation Approval",
+        "fullLabel": "Operation Approval",
+        "description": "Approval of significant IdM operations, especially creation or update of critical properties, to support data integrity, security, and organizational policy adherence in Wang et al.",
+        "anchorSource": {
+          "cite": "Wang et al., 2025",
+          "url": "https://doi.org/10.1016/j.comnet.2025.111718"
         },
         "supportingSources": []
       },
       {
-        "id": "n-access-control",
-        "parentId": "n-access-management",
-        "shortLabel": "Access Control",
-        "fullLabel": "Access Control",
-        "description": "Access Control covers models and mechanisms that decide which subjects may access which resources.",
+        "id": "n-single-level-approval",
+        "parentId": "n-operation-approval",
+        "shortLabel": "Single-Level Approval",
+        "fullLabel": "Single-Level Approval",
+        "description": "Approval process in which one relevant entity gives consent, following Wang et al.'s single-level approval description.",
         "anchorSource": {
-          "cite": "IAM Atlas project documentation",
-          "url": "https://example.invalid/iam-atlas"
+          "cite": "Wang et al., 2025",
+          "url": "https://doi.org/10.1016/j.comnet.2025.111718"
         },
         "supportingSources": []
       },
       {
-        "id": "n-authentication",
-        "parentId": "n-access-management",
-        "shortLabel": "AuthN",
-        "fullLabel": "Authentication",
-        "description": "Authentication covers the verification of an entity's claimed identity.",
+        "id": "n-multi-level-approval",
+        "parentId": "n-operation-approval",
+        "shortLabel": "Multi-Level Approval",
+        "fullLabel": "Multi-Level Approval",
+        "description": "Approval process in which multiple entities give consent in a hierarchical or sequential manner, following Wang et al.",
         "anchorSource": {
-          "cite": "IAM Atlas project documentation",
-          "url": "https://example.invalid/iam-atlas"
+          "cite": "Wang et al., 2025",
+          "url": "https://doi.org/10.1016/j.comnet.2025.111718"
         },
         "supportingSources": []
       },
       {
-        "id": "n-authorization",
-        "parentId": "n-access-management",
-        "shortLabel": "AuthZ",
-        "fullLabel": "Authorization",
-        "description": "Authorization covers the granting and evaluation of permissions after identity has been established.",
+        "id": "n-conditional-approval",
+        "parentId": "n-operation-approval",
+        "shortLabel": "Conditional Approval",
+        "fullLabel": "Conditional Approval",
+        "description": "Approval process triggered by specific conditions, following Wang et al.'s approval-process variants.",
         "anchorSource": {
-          "cite": "IAM Atlas project documentation",
-          "url": "https://example.invalid/iam-atlas"
+          "cite": "Wang et al., 2025",
+          "url": "https://doi.org/10.1016/j.comnet.2025.111718"
+        },
+        "supportingSources": []
+      },
+      {
+        "id": "n-group-approval",
+        "parentId": "n-operation-approval",
+        "shortLabel": "Group Approval",
+        "fullLabel": "Group Approval",
+        "description": "Approval process seeking consensus or majority approval from a stakeholder group, following Wang et al.",
+        "anchorSource": {
+          "cite": "Wang et al., 2025",
+          "url": "https://doi.org/10.1016/j.comnet.2025.111718"
+        },
+        "supportingSources": []
+      },
+      {
+        "id": "n-automated-approval",
+        "parentId": "n-operation-approval",
+        "shortLabel": "Automated Approval",
+        "fullLabel": "Automated Approval",
+        "description": "Approval process that decides using predefined rules or algorithms, following Wang et al.",
+        "anchorSource": {
+          "cite": "Wang et al., 2025",
+          "url": "https://doi.org/10.1016/j.comnet.2025.111718"
+        },
+        "supportingSources": []
+      },
+      {
+        "id": "n-self-service",
+        "parentId": "n-identity-maintenance",
+        "shortLabel": "Self Service",
+        "fullLabel": "Self Service",
+        "description": "Evidence review pending: the Lucid node lists Sharma et al., 2015 as anchor source, but the available abstract and full text do not directly support Self Service.",
+        "anchorSource": {
+          "cite": "Sharma et al., 2015",
+          "url": "https://doi.org/10.1109/ICGCIoT.2015.7380701"
+        },
+        "supportingSources": []
+      },
+      {
+        "id": "n-password-management",
+        "parentId": "n-identity-maintenance",
+        "shortLabel": "Password Management",
+        "fullLabel": "Password Management",
+        "description": "Password and credential burden within IAM services, following Sharma et al.'s discussion of managing user credentials, reducing repeated password entry, and single sign-on.",
+        "anchorSource": {
+          "cite": "Sharma et al., 2015",
+          "url": "https://doi.org/10.1109/ICGCIoT.2015.7380701"
         },
         "supportingSources": []
       },
@@ -84,36 +256,38 @@
         "parentId": "n-identity-management",
         "shortLabel": "Identity Deprovisioning",
         "fullLabel": "Identity Deprovisioning",
-        "description": "Identity Deprovisioning covers retiring or removing identities and access when they are no longer valid.",
+        "description": "Revocation of privileges or user identity as de-provisioning, following Sharma et al.'s identity-management lifecycle discussion.",
         "anchorSource": {
-          "cite": "IAM Atlas project documentation",
-          "url": "https://example.invalid/iam-atlas"
+          "cite": "Sharma et al., 2015",
+          "url": "https://doi.org/10.1109/ICGCIoT.2015.7380701"
         },
-        "supportingSources": []
+        "supportingSources": [
+          {
+            "cite": "Wang et al., 2025",
+            "url": "https://doi.org/10.1016/j.comnet.2025.111718"
+          },
+          {
+            "cite": "Habiba et al., 2014",
+            "url": "https://doi.org/10.1186/s40294-014-0005-9"
+          }
+        ]
       },
       {
-        "id": "n-identity-maintenance",
-        "parentId": "n-identity-management",
-        "shortLabel": "Identity Maintenance",
-        "fullLabel": "Identity Maintenance",
-        "description": "Identity Maintenance covers updates to identity attributes, relationships, and lifecycle state.",
+        "id": "n-identity-revocation",
+        "parentId": "n-identity-deprovisioning",
+        "shortLabel": "Identity Revocation",
+        "fullLabel": "Identity Revocation",
+        "description": "Disabling and revoking identities or associated attributes that are no longer needed, following Wang et al.'s identity-revocation function.",
         "anchorSource": {
-          "cite": "IAM Atlas project documentation",
-          "url": "https://example.invalid/iam-atlas"
+          "cite": "Wang et al., 2025",
+          "url": "https://doi.org/10.1016/j.comnet.2025.111718"
         },
-        "supportingSources": []
-      },
-      {
-        "id": "n-identity-provisioning",
-        "parentId": "n-identity-management",
-        "shortLabel": "Identity Provisioning",
-        "fullLabel": "Identity Provisioning",
-        "description": "Identity Provisioning covers creating identities and preparing the attributes and accounts they need.",
-        "anchorSource": {
-          "cite": "IAM Atlas project documentation",
-          "url": "https://example.invalid/iam-atlas"
-        },
-        "supportingSources": []
+        "supportingSources": [
+          {
+            "cite": "Habiba et al., 2014",
+            "url": "https://doi.org/10.1186/s40294-014-0005-9"
+          }
+        ]
       }
     ]
   }

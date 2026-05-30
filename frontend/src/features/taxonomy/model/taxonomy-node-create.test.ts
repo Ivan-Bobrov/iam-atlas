@@ -36,9 +36,9 @@ describe("taxonomy node creation and modification", () => {
     const result = createTaxonomyNodeFromForm({
       generateNodeId: () => "mfa",
       nodes: initialTaxonomyNodes,
-      parentId: "n-authentication",
+      parentId: "n-identity-retrieval",
       value: {
-        ...createEmptyTaxonomyNodeFormValue("n-authentication"),
+        ...createEmptyTaxonomyNodeFormValue("n-identity-retrieval"),
         anchorSource: {
           cite: " Doe et al., 2020 ",
           url: " https://example.invalid/mfa ",
@@ -75,7 +75,7 @@ describe("taxonomy node creation and modification", () => {
       description: "MFA requires more than one authentication factor.",
       fullLabel: "Multi-Factor Authentication",
       id: "n-mfa",
-      parentId: "n-authentication",
+      parentId: "n-identity-retrieval",
       shortLabel: "MFA",
       supportingSources: [
         {
@@ -121,16 +121,16 @@ describe("taxonomy node creation and modification", () => {
     const result = createTaxonomyNodeFromForm({
       generateNodeId: () => "mfa",
       nodes: initialTaxonomyNodes,
-      parentId: "n-authentication",
+      parentId: "n-identity-retrieval",
       value: {
-        ...createEmptyTaxonomyNodeFormValue("n-authentication"),
+        ...createEmptyTaxonomyNodeFormValue("n-identity-retrieval"),
         anchorSource: {
           cite: "Doe et al., 2020",
           url: "not a url",
         },
         description: "A duplicate taxonomy node.",
-        fullLabel: "authentication",
-        shortLabel: "authn",
+        fullLabel: "identity retrieval",
+        shortLabel: "identity retrieval",
         supportingSources: [
           {
             cite: "Only citation",
@@ -161,9 +161,9 @@ describe("taxonomy node creation and modification", () => {
     const result = createTaxonomyNodeFromForm({
       generateNodeId: () => generatedIds.shift() ?? "mfa",
       nodes: initialTaxonomyNodes,
-      parentId: "n-authentication",
+      parentId: "n-identity-retrieval",
       value: {
-        ...createEmptyTaxonomyNodeFormValue("n-authentication"),
+        ...createEmptyTaxonomyNodeFormValue("n-identity-retrieval"),
         anchorSource: {
           cite: "Doe et al., 2020",
           url: "https://example.invalid/mfa",
@@ -186,9 +186,9 @@ describe("taxonomy node creation and modification", () => {
       generateNodeId: () => "iam",
       maxNodeIdGenerationAttempts: 2,
       nodes: initialTaxonomyNodes,
-      parentId: "n-authentication",
+      parentId: "n-identity-retrieval",
       value: {
-        ...createEmptyTaxonomyNodeFormValue("n-authentication"),
+        ...createEmptyTaxonomyNodeFormValue("n-identity-retrieval"),
         anchorSource: {
           cite: "Doe et al., 2020",
           url: "https://example.invalid/mfa",
@@ -211,52 +211,52 @@ describe("taxonomy node creation and modification", () => {
   })
 
   it("creates an edit form value from an existing node", () => {
-    const authenticationNode = initialTaxonomyNodes.find(
-      (node) => node.id === "n-authentication"
+    const identityRetrievalNode = initialTaxonomyNodes.find(
+      (node) => node.id === "n-identity-retrieval"
     )
 
-    expect(authenticationNode).toBeDefined()
+    expect(identityRetrievalNode).toBeDefined()
 
-    if (!authenticationNode) {
+    if (!identityRetrievalNode) {
       return
     }
 
-    expect(createTaxonomyNodeFormValueFromNode(authenticationNode)).toEqual({
-      anchorSource: authenticationNode.anchorSource,
-      description: authenticationNode.description,
-      fullLabel: authenticationNode.fullLabel,
+    expect(createTaxonomyNodeFormValueFromNode(identityRetrievalNode)).toEqual({
+      anchorSource: identityRetrievalNode.anchorSource,
+      description: identityRetrievalNode.description,
+      fullLabel: identityRetrievalNode.fullLabel,
       notes: "",
-      parentId: "n-access-management",
-      shortLabel: authenticationNode.shortLabel,
-      supportingSources: authenticationNode.supportingSources,
+      parentId: "n-identity-maintenance",
+      shortLabel: identityRetrievalNode.shortLabel,
+      supportingSources: identityRetrievalNode.supportingSources,
     })
   })
 
   it("updates sanitized metadata without mutating existing nodes or changing descendants", () => {
     const originalNodes = [...initialTaxonomyNodes]
-    const authenticationNode = initialTaxonomyNodes.find(
-      (node) => node.id === "n-authentication"
+    const identityRetrievalNode = initialTaxonomyNodes.find(
+      (node) => node.id === "n-identity-retrieval"
     )
 
-    expect(authenticationNode).toBeDefined()
+    expect(identityRetrievalNode).toBeDefined()
 
-    if (!authenticationNode) {
+    if (!identityRetrievalNode) {
       return
     }
 
     const result = updateTaxonomyNodeFromForm({
-      nodeId: authenticationNode.id,
+      nodeId: identityRetrievalNode.id,
       nodes: initialTaxonomyNodes,
       value: {
-        ...createTaxonomyNodeFormValueFromNode(authenticationNode),
+        ...createTaxonomyNodeFormValueFromNode(identityRetrievalNode),
         anchorSource: {
           cite: " Doe et al., 2020 ",
-          url: " https://example.invalid/authentication ",
+          url: " https://example.invalid/identity-retrieval ",
         },
-        description: " Updated authentication description. ",
-        fullLabel: " Authentication Method ",
+        description: " Updated identity retrieval description. ",
+        fullLabel: " Identity Retrieval Method ",
         notes: " ",
-        shortLabel: " AuthN Method ",
+        shortLabel: " Retrieval Method ",
         supportingSources: [
           {
             cite: " ",
@@ -280,13 +280,13 @@ describe("taxonomy node creation and modification", () => {
     expect(result.node).toEqual({
       anchorSource: {
         cite: "Doe et al., 2020",
-        url: "https://example.invalid/authentication",
+        url: "https://example.invalid/identity-retrieval",
       },
-      description: "Updated authentication description.",
-      fullLabel: "Authentication Method",
-      id: authenticationNode.id,
-      parentId: authenticationNode.parentId,
-      shortLabel: "AuthN Method",
+      description: "Updated identity retrieval description.",
+      fullLabel: "Identity Retrieval Method",
+      id: identityRetrievalNode.id,
+      parentId: identityRetrievalNode.parentId,
+      shortLabel: "Retrieval Method",
       supportingSources: [
         {
           cite: "NIST SP 800-63",
@@ -296,7 +296,7 @@ describe("taxonomy node creation and modification", () => {
     })
     expect(result.nodes).toHaveLength(initialTaxonomyNodes.length)
     expect(
-      result.nodes.filter((node) => node.id === authenticationNode.id)
+      result.nodes.filter((node) => node.id === identityRetrievalNode.id)
     ).toHaveLength(1)
   })
 
@@ -368,50 +368,50 @@ describe("taxonomy node creation and modification", () => {
   })
 
   it("rejects invalid edit labels, parents, root reassignment, self-parenting, and descendant-parent moves", () => {
-    const authenticationNode = initialTaxonomyNodes.find(
-      (node) => node.id === "n-authentication"
+    const identityRetrievalNode = initialTaxonomyNodes.find(
+      (node) => node.id === "n-identity-retrieval"
     )
-    const accessManagementNode = initialTaxonomyNodes.find(
-      (node) => node.id === "n-access-management"
+    const identityMaintenanceNode = initialTaxonomyNodes.find(
+      (node) => node.id === "n-identity-maintenance"
     )
     const rootNode = initialTaxonomyNodes.find((node) => node.parentId === null)
 
-    expect(authenticationNode).toBeDefined()
-    expect(accessManagementNode).toBeDefined()
+    expect(identityRetrievalNode).toBeDefined()
+    expect(identityMaintenanceNode).toBeDefined()
     expect(rootNode).toBeDefined()
 
-    if (!authenticationNode || !accessManagementNode || !rootNode) {
+    if (!identityRetrievalNode || !identityMaintenanceNode || !rootNode) {
       return
     }
 
     const duplicateResult = updateTaxonomyNodeFromForm({
-      nodeId: authenticationNode.id,
+      nodeId: identityRetrievalNode.id,
       nodes: initialTaxonomyNodes,
       value: {
-        ...createTaxonomyNodeFormValueFromNode(authenticationNode),
-        fullLabel: "Authorization",
-        shortLabel: "AuthZ",
+        ...createTaxonomyNodeFormValueFromNode(identityRetrievalNode),
+        fullLabel: "Identity Storage",
+        shortLabel: "Identity Storage",
       },
     })
     const unchangedLabelResult = updateTaxonomyNodeFromForm({
-      nodeId: authenticationNode.id,
+      nodeId: identityRetrievalNode.id,
       nodes: initialTaxonomyNodes,
       value: {
-        ...createTaxonomyNodeFormValueFromNode(authenticationNode),
-        fullLabel: " authentication ",
-        shortLabel: " authn ",
+        ...createTaxonomyNodeFormValueFromNode(identityRetrievalNode),
+        fullLabel: " identity retrieval ",
+        shortLabel: " identity retrieval ",
       },
     })
     const missingTargetResult = updateTaxonomyNodeFromForm({
       nodeId: "n-missing",
       nodes: initialTaxonomyNodes,
-      value: createTaxonomyNodeFormValueFromNode(authenticationNode),
+      value: createTaxonomyNodeFormValueFromNode(identityRetrievalNode),
     })
     const missingParentResult = updateTaxonomyNodeFromForm({
-      nodeId: authenticationNode.id,
+      nodeId: identityRetrievalNode.id,
       nodes: initialTaxonomyNodes,
       value: {
-        ...createTaxonomyNodeFormValueFromNode(authenticationNode),
+        ...createTaxonomyNodeFormValueFromNode(identityRetrievalNode),
         parentId: "n-missing-parent",
       },
     })
@@ -420,23 +420,23 @@ describe("taxonomy node creation and modification", () => {
       nodes: initialTaxonomyNodes,
       value: {
         ...createTaxonomyNodeFormValueFromNode(rootNode),
-        parentId: authenticationNode.id,
+        parentId: identityRetrievalNode.id,
       },
     })
     const selfParentResult = updateTaxonomyNodeFromForm({
-      nodeId: authenticationNode.id,
+      nodeId: identityRetrievalNode.id,
       nodes: initialTaxonomyNodes,
       value: {
-        ...createTaxonomyNodeFormValueFromNode(authenticationNode),
-        parentId: authenticationNode.id,
+        ...createTaxonomyNodeFormValueFromNode(identityRetrievalNode),
+        parentId: identityRetrievalNode.id,
       },
     })
     const descendantParentResult = updateTaxonomyNodeFromForm({
-      nodeId: accessManagementNode.id,
+      nodeId: identityMaintenanceNode.id,
       nodes: initialTaxonomyNodes,
       value: {
-        ...createTaxonomyNodeFormValueFromNode(accessManagementNode),
-        parentId: authenticationNode.id,
+        ...createTaxonomyNodeFormValueFromNode(identityMaintenanceNode),
+        parentId: identityRetrievalNode.id,
       },
     })
 
@@ -482,33 +482,39 @@ describe("taxonomy node creation and modification", () => {
   })
 
   it("derives valid parent options while excluding the edited subtree", () => {
-    const accessManagementNode = initialTaxonomyNodes.find(
-      (node) => node.id === "n-access-management"
+    const operationApprovalNode = initialTaxonomyNodes.find(
+      (node) => node.id === "n-operation-approval"
     )
 
-    expect(accessManagementNode).toBeDefined()
+    expect(operationApprovalNode).toBeDefined()
 
-    if (!accessManagementNode) {
+    if (!operationApprovalNode) {
       return
     }
 
     const parentOptions = deriveTaxonomyNodeParentOptions({
-      nodeId: accessManagementNode.id,
+      nodeId: operationApprovalNode.id,
       nodes: initialTaxonomyNodes,
     })
 
     expect(parentOptions).toContainEqual({
-      breadcrumbLabels: ["IAM", "Identity Management"],
-      id: "n-identity-management",
-      label: "IAM / Identity Management",
+      breadcrumbLabels: ["IAM", "Identity Management", "Identity Maintenance"],
+      id: "n-identity-maintenance",
+      label: "IAM / Identity Management / Identity Maintenance",
     })
     expect(parentOptions).not.toContainEqual({
-      breadcrumbLabels: ["IAM", "Access Management"],
-      id: "n-access-management",
-      label: "IAM / Access Management",
+      breadcrumbLabels: [
+        "IAM",
+        "Identity Management",
+        "Identity Maintenance",
+        "Operation Approval",
+      ],
+      id: "n-operation-approval",
+      label:
+        "IAM / Identity Management / Identity Maintenance / Operation Approval",
     })
     expect(
-      parentOptions.some((option) => option.id === "n-authentication")
+      parentOptions.some((option) => option.id === "n-automated-approval")
     ).toBe(false)
   })
 })

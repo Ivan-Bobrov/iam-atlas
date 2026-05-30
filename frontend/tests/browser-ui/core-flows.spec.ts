@@ -16,11 +16,11 @@ const taxonomyActions = {
   openSearch: "Open taxonomy search",
 } as const
 
-const authenticationNode = {
-  fullLabel: "Authentication",
-  searchResultName: "Select AuthN search result",
-  selectButtonName: "Select Authentication",
-  shortLabel: "AuthN",
+const identityRetrievalNode = {
+  fullLabel: "Identity Retrieval",
+  searchResultName: "Select Identity Retrieval search result",
+  selectButtonName: "Select Identity Retrieval",
+  shortLabel: "Identity Retrieval",
 } as const
 
 const importedTaxonomyFixture = {
@@ -57,15 +57,15 @@ function getNodeDetailsSidebar(page: Page) {
   })
 }
 
-async function selectAuthenticationNode(page: Page) {
+async function selectIdentityRetrievalNode(page: Page) {
   await page
-    .getByRole("button", { name: authenticationNode.selectButtonName })
+    .getByRole("button", { name: identityRetrievalNode.selectButtonName })
     .click()
 
   const sidebar = getNodeDetailsSidebar(page)
 
   await expect(sidebar).toBeVisible()
-  await expect(sidebar).toContainText(authenticationNode.fullLabel)
+  await expect(sidebar).toContainText(identityRetrievalNode.fullLabel)
 
   return sidebar
 }
@@ -225,7 +225,7 @@ test("renders taxonomy search, selection, details, and toolbar affordances", asy
 
   const searchbox = await openTaxonomySearch(page)
 
-  await searchbox.fill("auth")
+  await searchbox.fill("retrieval")
 
   const searchResults = page.getByRole("list", {
     name: "Taxonomy search results",
@@ -234,15 +234,15 @@ test("renders taxonomy search, selection, details, and toolbar affordances", asy
   await expect(searchResults).toBeVisible()
   await expect(
     searchResults.getByRole("button", {
-      name: authenticationNode.searchResultName,
+      name: identityRetrievalNode.searchResultName,
     })
   ).toBeVisible()
-  await selectSearchResult(page, authenticationNode.searchResultName)
+  await selectSearchResult(page, identityRetrievalNode.searchResultName)
 
   const sidebar = getNodeDetailsSidebar(page)
 
   await expect(sidebar).toBeVisible()
-  await expect(sidebar).toContainText(authenticationNode.fullLabel)
+  await expect(sidebar).toContainText(identityRetrievalNode.fullLabel)
   await expect(
     sidebar.getByRole("button", { name: taxonomyActions.editNode })
   ).toBeVisible()
@@ -279,7 +279,7 @@ test("creates and edits a taxonomy node through the rendered UI", async ({
 }) => {
   await openTaxonomyWorkspace(page)
 
-  const detailsSidebar = await selectAuthenticationNode(page)
+  const detailsSidebar = await selectIdentityRetrievalNode(page)
 
   await createChildNodeFromSidebar({
     fields: {
@@ -324,15 +324,15 @@ test("persists a created taxonomy node across reloads", async ({ page }) => {
 
   const persistedNode = {
     description: "Persists across reloads as a browser UI verification node.",
-    fullLabel: "Browser Persisted Authentication Method",
-    searchResultName: "Select Browser Persisted AuthN search result",
-    shortLabel: "Browser Persisted AuthN",
+    fullLabel: "Browser Persisted Retrieval Method",
+    searchResultName: "Select Browser Persisted Retrieval search result",
+    shortLabel: "Browser Persisted Retrieval",
   }
 
   await createChildNodeFromSidebar({
     fields: persistedNode,
     page,
-    sidebar: await selectAuthenticationNode(page),
+    sidebar: await selectIdentityRetrievalNode(page),
   })
 
   await expect(page.getByRole("status")).toContainText(
@@ -355,7 +355,7 @@ test("persists a created taxonomy node across reloads", async ({ page }) => {
 test("deletes a taxonomy node through the rendered UI", async ({ page }) => {
   await openTaxonomyWorkspace(page)
 
-  const detailsSidebar = await selectAuthenticationNode(page)
+  const detailsSidebar = await selectIdentityRetrievalNode(page)
   const dialogMessages: string[] = []
 
   page.once("dialog", async (dialog) => {
@@ -367,13 +367,17 @@ test("deletes a taxonomy node through the rendered UI", async ({ page }) => {
     .getByRole("button", { name: taxonomyActions.deleteNode })
     .click()
   expect(dialogMessages).toEqual([
-    "Delete Authentication?\n\n" +
+    "Delete Identity Retrieval?\n\n" +
       "This will also delete all descendant nodes. This action cannot be undone.",
   ])
-  await expect(page.getByRole("status")).toContainText("Deleted node AuthN.")
-  await expect(getNodeDetailsSidebar(page)).toContainText("Access Management")
+  await expect(page.getByRole("status")).toContainText(
+    "Deleted node Identity Retrieval."
+  )
+  await expect(getNodeDetailsSidebar(page)).toContainText(
+    "Identity Maintenance"
+  )
   await expect(
-    page.getByRole("button", { name: authenticationNode.selectButtonName })
+    page.getByRole("button", { name: identityRetrievalNode.selectButtonName })
   ).toHaveCount(0)
 })
 
@@ -431,7 +435,7 @@ test("exports and imports taxonomy JSON through browser affordances", async ({
   await expect(
     page.getByRole("button", {
       exact: true,
-      name: authenticationNode.selectButtonName,
+      name: identityRetrievalNode.selectButtonName,
     })
   ).toHaveCount(0)
 })

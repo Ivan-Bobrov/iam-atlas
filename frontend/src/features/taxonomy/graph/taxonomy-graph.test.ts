@@ -83,6 +83,7 @@ describe("deriveTaxonomyGraph", () => {
       "n-self-service",
       "n-identity-registration",
       "n-by-knowledge",
+      "n-by-possession",
       "n-automated-approval",
       "n-conditional-approval",
       "n-group-approval",
@@ -93,6 +94,11 @@ describe("deriveTaxonomyGraph", () => {
       "n-passwords",
       "n-pin",
       "n-questions",
+      "n-certificate-based",
+      "n-hardware-based",
+      "n-id-based",
+      "n-mobile-based",
+      "n-otp-tokens",
       "n-graphical-passwords",
       "n-text-passwords",
     ])
@@ -190,6 +196,11 @@ describe("deriveTaxonomyGraph", () => {
         target: "n-by-knowledge",
       },
       {
+        id: "n-1fa->n-by-possession",
+        source: "n-1fa",
+        target: "n-by-possession",
+      },
+      {
         id: "n-operation-approval->n-automated-approval",
         source: "n-operation-approval",
         target: "n-automated-approval",
@@ -240,6 +251,31 @@ describe("deriveTaxonomyGraph", () => {
         target: "n-questions",
       },
       {
+        id: "n-by-possession->n-certificate-based",
+        source: "n-by-possession",
+        target: "n-certificate-based",
+      },
+      {
+        id: "n-by-possession->n-hardware-based",
+        source: "n-by-possession",
+        target: "n-hardware-based",
+      },
+      {
+        id: "n-by-possession->n-id-based",
+        source: "n-by-possession",
+        target: "n-id-based",
+      },
+      {
+        id: "n-by-possession->n-mobile-based",
+        source: "n-by-possession",
+        target: "n-mobile-based",
+      },
+      {
+        id: "n-by-possession->n-otp-tokens",
+        source: "n-by-possession",
+        target: "n-otp-tokens",
+      },
+      {
         id: "n-passwords->n-graphical-passwords",
         source: "n-passwords",
         target: "n-graphical-passwords",
@@ -251,8 +287,8 @@ describe("deriveTaxonomyGraph", () => {
       },
     ])
 
-    expect(graph.nodes).toHaveLength(31)
-    expect(graph.edges).toHaveLength(30)
+    expect(graph.nodes).toHaveLength(37)
+    expect(graph.edges).toHaveLength(36)
     expect(getGraphNode(graph.nodes, "n-iam")).toMatchObject({
       connectable: false,
       data: {
@@ -334,28 +370,40 @@ describe("deriveTaxonomyGraph", () => {
       y: 600,
     })
     expect(getGraphNode(graph.nodes, "n-by-knowledge").position).toEqual({
-      x: -1050,
+      x: -1890,
+      y: 600,
+    })
+    expect(getGraphNode(graph.nodes, "n-by-possession").position).toEqual({
+      x: -210,
       y: 600,
     })
     expect(
       getGraphNode(graph.nodes, "n-cognitive-authentication").position
     ).toEqual({
-      x: -1610,
+      x: -2450,
       y: 750,
     })
     expect(getGraphNode(graph.nodes, "n-passwords").position).toEqual({
-      x: -1050,
+      x: -1890,
+      y: 750,
+    })
+    expect(getGraphNode(graph.nodes, "n-certificate-based").position).toEqual({
+      x: -770,
+      y: 750,
+    })
+    expect(getGraphNode(graph.nodes, "n-id-based").position).toEqual({
+      x: -210,
       y: 750,
     })
     expect(getGraphNode(graph.nodes, "n-text-passwords").position).toEqual({
-      x: -910,
+      x: -1750,
       y: 900,
     })
     expect(graph.nodes.map((node) => node.data.visualState)).toEqual(
-      Array.from({ length: 31 }, () => "default")
+      Array.from({ length: 37 }, () => "default")
     )
     expect(graph.edges.map((edge) => edge.data?.visualState)).toEqual(
-      Array.from({ length: 30 }, () => "default")
+      Array.from({ length: 36 }, () => "default")
     )
   })
 
@@ -433,12 +481,12 @@ describe("deriveTaxonomyGraph", () => {
       graph.nodes
         .filter((node) => node.id !== "n-iam")
         .map((node) => node.data.visualState)
-    ).toEqual(Array.from({ length: 30 }, () => "dimmed"))
+    ).toEqual(Array.from({ length: 36 }, () => "dimmed"))
     expect(graph.edges.map((edge) => edge.data?.visualState)).toEqual(
-      Array.from({ length: 30 }, () => "dimmed")
+      Array.from({ length: 36 }, () => "dimmed")
     )
     expect(graph.edges.map((edge) => edge.style?.opacity)).toEqual(
-      Array.from({ length: 30 }, () => 0.2)
+      Array.from({ length: 36 }, () => 0.2)
     )
   })
 

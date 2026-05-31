@@ -3,9 +3,9 @@
   "formatVersion": 1,
   "taxonomy": {
     "schemaVersion": 1,
-    "revision": "identity-access-authn-knowledge-branch-v1",
+    "revision": "identity-access-authn-1fa-branches-v1",
     "rootNodeId": "n-iam",
-    "updatedAt": "2026-05-31T16:34:51Z",
+    "updatedAt": "2026-05-31T16:56:22Z",
     "nodes": [
       {
         "id": "n-iam",
@@ -230,6 +230,128 @@
         "anchorSource": {
           "cite": "Needham and Schroeder, 1978",
           "url": "https://doi.org/10.1145/359657.359659"
+        },
+        "supportingSources": [
+          {
+            "cite": "Wang et al., 2025",
+            "url": "https://doi.org/10.1016/j.comnet.2025.111718"
+          }
+        ]
+      },
+      {
+        "id": "n-by-possession",
+        "parentId": "n-1fa",
+        "shortLabel": "By Possession",
+        "fullLabel": "Authentication by Possession",
+        "description": "Possession-based authentication groups methods based on what the client owns, with Velásquez et al. listing ID-based smart cards, one-time-password tokens, mobile-based methods, and other possession-based schemes.",
+        "anchorSource": {
+          "cite": "Velásquez et al., 2018",
+          "url": "https://doi.org/10.1016/j.infsof.2017.09.012"
+        },
+        "supportingSources": [
+          {
+            "cite": "Habiba et al., 2014",
+            "url": "https://doi.org/10.1186/s40294-014-0005-9"
+          }
+        ]
+      },
+      {
+        "id": "n-id-based",
+        "parentId": "n-by-possession",
+        "shortLabel": "ID-Based",
+        "fullLabel": "ID-Based (Smart Cards)",
+        "description": "ID-based possession authentication covers smart-card-based authentication and delegation, following Abadi et al.'s smart-card authentication work.",
+        "anchorSource": {
+          "cite": "Abadi et al., 1993",
+          "url": "https://doi.org/10.1016/0167-6423(93)90002-7"
+        },
+        "supportingSources": [
+          {
+            "cite": "Velásquez et al., 2018",
+            "url": "https://doi.org/10.1016/j.infsof.2017.09.012"
+          },
+          {
+            "cite": "Habiba et al., 2014",
+            "url": "https://doi.org/10.1186/s40294-014-0005-9"
+          }
+        ]
+      },
+      {
+        "id": "n-otp-tokens",
+        "parentId": "n-by-possession",
+        "shortLabel": "OTP Tokens",
+        "fullLabel": "One Time Password (OTP) Tokens",
+        "description": "OTP-token authentication covers one-time-password schemes and token-based systems, following Rubin's work on independent one-time passwords.",
+        "anchorSource": {
+          "cite": "Rubin, 1995",
+          "url": "https://www.usenix.org/conference/5th-usenix-unix-security-symposium/independent-one-time-passwords"
+        },
+        "supportingSources": [
+          {
+            "cite": "Velásquez et al., 2018",
+            "url": "https://doi.org/10.1016/j.infsof.2017.09.012"
+          },
+          {
+            "cite": "Wang et al., 2025",
+            "url": "https://doi.org/10.1016/j.comnet.2025.111718"
+          },
+          {
+            "cite": "Habiba et al., 2014",
+            "url": "https://doi.org/10.1186/s40294-014-0005-9"
+          }
+        ]
+      },
+      {
+        "id": "n-mobile-based",
+        "parentId": "n-by-possession",
+        "shortLabel": "Mobile-Based",
+        "fullLabel": "Mobile-Based",
+        "description": "Mobile-based authentication uses mobile devices to support login flows, with Zhu et al.'s Loxin using mobile push services and preowned identities for password-less universal login.",
+        "anchorSource": {
+          "cite": "Zhu et al., 2014",
+          "url": "https://doi.org/10.1109/INFCOMW.2014.6849280"
+        },
+        "supportingSources": [
+          {
+            "cite": "Velásquez et al., 2018",
+            "url": "https://doi.org/10.1016/j.infsof.2017.09.012"
+          },
+          {
+            "cite": "Habiba et al., 2014",
+            "url": "https://doi.org/10.1186/s40294-014-0005-9"
+          }
+        ]
+      },
+      {
+        "id": "n-certificate-based",
+        "parentId": "n-by-possession",
+        "shortLabel": "Certificate-Based",
+        "fullLabel": "Certificate-Based Authentication",
+        "description": "Certificate-based authentication uses public-key certificates and certification authorities so applications can mutually authenticate using a global principal identity, following Tardo and Alagappan.",
+        "anchorSource": {
+          "cite": "Tardo and Alagappan, 1991",
+          "url": "https://doi.org/10.1109/RISP.1991.130791"
+        },
+        "supportingSources": [
+          {
+            "cite": "Huang et al., 2025",
+            "url": "https://doi.org/10.1145/3773365.3773617"
+          },
+          {
+            "cite": "Habiba et al., 2014",
+            "url": "https://doi.org/10.1186/s40294-014-0005-9"
+          }
+        ]
+      },
+      {
+        "id": "n-hardware-based",
+        "parentId": "n-by-possession",
+        "shortLabel": "Hardware-Based",
+        "fullLabel": "Hardware-Based",
+        "description": "Hardware-based authentication covers user-authentication tokens with tamper-resistant packaging or special hardware protections, following O'Gorman's comparison of passwords, tokens, and biometrics.",
+        "anchorSource": {
+          "cite": "O'Gorman, 2003",
+          "url": "https://doi.org/10.1109/JPROC.2003.819611"
         },
         "supportingSources": [
           {

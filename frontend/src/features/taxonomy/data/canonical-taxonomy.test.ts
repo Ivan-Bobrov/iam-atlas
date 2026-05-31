@@ -17,6 +17,12 @@ const targetCanonicalNodeIds = [
   "n-pin",
   "n-questions",
   "n-cryptographic-keys",
+  "n-by-possession",
+  "n-id-based",
+  "n-otp-tokens",
+  "n-mobile-based",
+  "n-certificate-based",
+  "n-hardware-based",
   "n-authz",
   "n-access-control",
   "n-identity-management",
@@ -150,6 +156,57 @@ const authnKnowledgeBranchNodeExpectations = [
   },
 ] as const
 
+const authnPossessionBranchNodeExpectations = [
+  {
+    anchorSource: {
+      cite: "Velásquez et al., 2018",
+      url: "https://doi.org/10.1016/j.infsof.2017.09.012",
+    },
+    id: "n-by-possession",
+    parentId: "n-1fa",
+  },
+  {
+    anchorSource: {
+      cite: "Abadi et al., 1993",
+      url: "https://doi.org/10.1016/0167-6423(93)90002-7",
+    },
+    id: "n-id-based",
+    parentId: "n-by-possession",
+  },
+  {
+    anchorSource: {
+      cite: "Rubin, 1995",
+      url: "https://www.usenix.org/conference/5th-usenix-unix-security-symposium/independent-one-time-passwords",
+    },
+    id: "n-otp-tokens",
+    parentId: "n-by-possession",
+  },
+  {
+    anchorSource: {
+      cite: "Zhu et al., 2014",
+      url: "https://doi.org/10.1109/INFCOMW.2014.6849280",
+    },
+    id: "n-mobile-based",
+    parentId: "n-by-possession",
+  },
+  {
+    anchorSource: {
+      cite: "Tardo and Alagappan, 1991",
+      url: "https://doi.org/10.1109/RISP.1991.130791",
+    },
+    id: "n-certificate-based",
+    parentId: "n-by-possession",
+  },
+  {
+    anchorSource: {
+      cite: "O'Gorman, 2003",
+      url: "https://doi.org/10.1109/JPROC.2003.819611",
+    },
+    id: "n-hardware-based",
+    parentId: "n-by-possession",
+  },
+] as const
+
 function expectAbsoluteUrl(url: string) {
   expect(() => new URL(url)).not.toThrow()
 }
@@ -185,7 +242,7 @@ describe("canonical taxonomy bundle", () => {
     })
     expect(taxonomy.revision.length).toBeGreaterThan(0)
     expect(Number.isNaN(Date.parse(taxonomy.updatedAt))).toBe(false)
-    expect(taxonomy.nodes).toHaveLength(31)
+    expect(taxonomy.nodes).toHaveLength(37)
     expect(taxonomy.nodes.some((node) => node.id === taxonomy.rootNodeId)).toBe(
       true
     )
@@ -199,6 +256,11 @@ describe("canonical taxonomy bundle", () => {
       ).toMatchObject(expectedNode)
     }
     for (const expectedNode of authnKnowledgeBranchNodeExpectations) {
+      expect(
+        taxonomy.nodes.find((node) => node.id === expectedNode.id)
+      ).toMatchObject(expectedNode)
+    }
+    for (const expectedNode of authnPossessionBranchNodeExpectations) {
       expect(
         taxonomy.nodes.find((node) => node.id === expectedNode.id)
       ).toMatchObject(expectedNode)

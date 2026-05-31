@@ -432,6 +432,12 @@ describe("TaxonomyPage", () => {
     expect(screen.getByText("PIN")).toBeVisible()
     expect(screen.getByText("Questions")).toBeVisible()
     expect(screen.getByText("Cryptographic Keys")).toBeVisible()
+    expect(screen.getByText("By Possession")).toBeVisible()
+    expect(screen.getByText("ID-Based")).toBeVisible()
+    expect(screen.getByText("OTP Tokens")).toBeVisible()
+    expect(screen.getByText("Mobile-Based")).toBeVisible()
+    expect(screen.getByText("Certificate-Based")).toBeVisible()
+    expect(screen.getByText("Hardware-Based")).toBeVisible()
     expect(screen.getByText("AuthZ")).toBeVisible()
     expect(screen.getByText("Identity Management")).toBeVisible()
     expect(screen.getByText("Identity Deprovisioning")).toBeVisible()
@@ -451,15 +457,18 @@ describe("TaxonomyPage", () => {
     expect(collapseIamButton).toHaveAttribute("data-size", "icon-xs")
     expect(collapseIamButton).toHaveClass("!pointer-events-auto")
     expect(screen.getAllByTestId("react-flow-handle-target-top")).toHaveLength(
-      31
+      37
     )
     expect(
       screen.getAllByTestId("react-flow-handle-source-bottom")
-    ).toHaveLength(31)
+    ).toHaveLength(37)
     expect(screen.getByRole("button", { name: "Collapse AuthN" })).toBeVisible()
     expect(screen.getByRole("button", { name: "Collapse 1FA" })).toBeVisible()
     expect(
       screen.getByRole("button", { name: "Collapse By Knowledge" })
+    ).toBeVisible()
+    expect(
+      screen.getByRole("button", { name: "Collapse By Possession" })
     ).toBeVisible()
     expect(
       screen.getByRole("button", { name: "Collapse Passwords" })

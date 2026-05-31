@@ -3,9 +3,9 @@
   "formatVersion": 1,
   "taxonomy": {
     "schemaVersion": 1,
-    "revision": "identity-access-authn-1fa-inherence-evidence-cleanup-v1",
+    "revision": "identity-access-authn-mfa-evidence-cleanup-v1",
     "rootNodeId": "n-iam",
-    "updatedAt": "2026-05-31T17:35:49Z",
+    "updatedAt": "2026-05-31T18:15:58Z",
     "nodes": [
       {
         "id": "n-iam",
@@ -657,6 +657,307 @@
         "shortLabel": "Multi-Modal Biometrics",
         "fullLabel": "Multi-Modal Biometrics",
         "description": "Multi-modal biometrics combine multiple biometric modalities within inherence-factor authentication, following Velásquez et al.'s biometric scheme category.",
+        "anchorSource": {
+          "cite": "Velásquez et al., 2018",
+          "url": "https://doi.org/10.1016/j.infsof.2017.09.012"
+        },
+        "supportingSources": []
+      },
+      {
+        "id": "n-mfa",
+        "parentId": "n-authn",
+        "shortLabel": "MFA",
+        "fullLabel": "Multi-Factor Authentication",
+        "description": "Multi-factor authentication combines multiple authentication factors such as passwords, biometrics, hardware tokens, and SMS verification codes, following Huang et al.",
+        "anchorSource": {
+          "cite": "Huang et al., 2025",
+          "url": "https://doi.org/10.1145/3773365.3773617"
+        },
+        "supportingSources": [
+          {
+            "cite": "Velásquez et al., 2018",
+            "url": "https://doi.org/10.1016/j.infsof.2017.09.012"
+          },
+          {
+            "cite": "Wang et al., 2025",
+            "url": "https://doi.org/10.1016/j.comnet.2025.111718"
+          },
+          {
+            "cite": "Habiba et al., 2014",
+            "url": "https://doi.org/10.1186/s40294-014-0005-9"
+          }
+        ]
+      },
+      {
+        "id": "n-2fa",
+        "parentId": "n-mfa",
+        "shortLabel": "2FA",
+        "fullLabel": "Two-Factor Authentication",
+        "description": "Two-factor authentication combines techniques from two authentication-factor families, following Velásquez et al.'s multi-factor classification.",
+        "anchorSource": {
+          "cite": "Velásquez et al., 2018",
+          "url": "https://doi.org/10.1016/j.infsof.2017.09.012"
+        },
+        "supportingSources": [
+          {
+            "cite": "Habiba et al., 2014",
+            "url": "https://doi.org/10.1186/s40294-014-0005-9"
+          }
+        ]
+      },
+      {
+        "id": "n-by-knowledge-and-possession",
+        "parentId": "n-2fa",
+        "shortLabel": "By Knowledge & Possession",
+        "fullLabel": "By Knowledge & Possession",
+        "description": "This 2FA branch groups methods that combine what the client knows with what the client possesses, following Velásquez et al.",
+        "anchorSource": {
+          "cite": "Velásquez et al., 2018",
+          "url": "https://doi.org/10.1016/j.infsof.2017.09.012"
+        },
+        "supportingSources": []
+      },
+      {
+        "id": "n-text-passwords-and-id-based",
+        "parentId": "n-by-knowledge-and-possession",
+        "shortLabel": "Text Passwords & ID-Based",
+        "fullLabel": "Text Passwords & ID-Based",
+        "description": "This combination uses password authentication together with smart-card or ID-based possession, following Chang and Wu.",
+        "anchorSource": {
+          "cite": "Chang and Wu, 1991",
+          "url": "https://doi.org/10.1049/ip-e.1991.0022"
+        },
+        "supportingSources": [
+          {
+            "cite": "Velásquez et al., 2018",
+            "url": "https://doi.org/10.1016/j.infsof.2017.09.012"
+          }
+        ]
+      },
+      {
+        "id": "n-text-passwords-and-mobile-based",
+        "parentId": "n-by-knowledge-and-possession",
+        "shortLabel": "Text Passwords & Mobile-Based",
+        "fullLabel": "Text Passwords & Mobile-Based",
+        "description": "This combination augments username/password authentication with a mobile challenge-response channel, following Al-Qayedi et al.",
+        "anchorSource": {
+          "cite": "Al-Qayedi et al., 2004",
+          "url": "https://doi.org/10.1109/WCNC.2004.1311267"
+        },
+        "supportingSources": [
+          {
+            "cite": "Velásquez et al., 2018",
+            "url": "https://doi.org/10.1016/j.infsof.2017.09.012"
+          }
+        ]
+      },
+      {
+        "id": "n-text-passwords-and-otp-tokens",
+        "parentId": "n-by-knowledge-and-possession",
+        "shortLabel": "Text Passwords & OTP Tokens",
+        "fullLabel": "Text Passwords & OTP Tokens",
+        "description": "This combination uses passwords together with token-generated one-time passcodes, following O'Gorman.",
+        "anchorSource": {
+          "cite": "O'Gorman, 2003",
+          "url": "https://doi.org/10.1109/JPROC.2003.819611"
+        },
+        "supportingSources": [
+          {
+            "cite": "Velásquez et al., 2018",
+            "url": "https://doi.org/10.1016/j.infsof.2017.09.012"
+          }
+        ]
+      },
+      {
+        "id": "n-by-knowledge-and-inherence",
+        "parentId": "n-2fa",
+        "shortLabel": "By Knowledge & Inherence",
+        "fullLabel": "By Knowledge & Inherence",
+        "description": "This 2FA branch groups methods that combine knowledge and inherence factors, following Velásquez et al.",
+        "anchorSource": {
+          "cite": "Velásquez et al., 2018",
+          "url": "https://doi.org/10.1016/j.infsof.2017.09.012"
+        },
+        "supportingSources": []
+      },
+      {
+        "id": "n-text-passwords-and-biometrics",
+        "parentId": "n-by-knowledge-and-inherence",
+        "shortLabel": "Text Passwords & Biometrics",
+        "fullLabel": "Text Passwords & Biometrics",
+        "description": "This combination uses passwords together with fingerprint biometric authentication, following Go et al.",
+        "anchorSource": {
+          "cite": "Go et al., 2014",
+          "url": "https://doi.org/10.1007/s10845-012-0669-y"
+        },
+        "supportingSources": [
+          {
+            "cite": "Velásquez et al., 2018",
+            "url": "https://doi.org/10.1016/j.infsof.2017.09.012"
+          }
+        ]
+      },
+      {
+        "id": "n-graphical-passwords-and-biometrics",
+        "parentId": "n-by-knowledge-and-inherence",
+        "shortLabel": "Graphical Passwords & Biometrics",
+        "fullLabel": "Graphical Passwords & Biometrics",
+        "description": "This combination links graphical or free-form sketch authentication with behavioral biometric drawing dynamics, following Martinez-Diaz et al.",
+        "anchorSource": {
+          "cite": "Martinez-Diaz et al., 2016",
+          "url": "https://doi.org/10.1109/THMS.2015.2504101"
+        },
+        "supportingSources": [
+          {
+            "cite": "Velásquez et al., 2018",
+            "url": "https://doi.org/10.1016/j.infsof.2017.09.012"
+          }
+        ]
+      },
+      {
+        "id": "n-by-possession-and-inherence",
+        "parentId": "n-2fa",
+        "shortLabel": "By Possession & Inherence",
+        "fullLabel": "By Possession & Inherence",
+        "description": "This 2FA branch groups methods that combine possession and inherence factors, following Velásquez et al.",
+        "anchorSource": {
+          "cite": "Velásquez et al., 2018",
+          "url": "https://doi.org/10.1016/j.infsof.2017.09.012"
+        },
+        "supportingSources": []
+      },
+      {
+        "id": "n-id-based-and-biometrics",
+        "parentId": "n-by-possession-and-inherence",
+        "shortLabel": "ID-Based & Biometrics",
+        "fullLabel": "ID-Based & Biometrics",
+        "description": "This combination uses smart-card or ID-based possession together with hand-geometry biometric verification, following Sanchez-Reillo and Gonzalez-Marcos.",
+        "anchorSource": {
+          "cite": "Sanchez-Reillo and Gonzalez-Marcos, 2000",
+          "url": "https://doi.org/10.1109/62.825671"
+        },
+        "supportingSources": [
+          {
+            "cite": "Velásquez et al., 2018",
+            "url": "https://doi.org/10.1016/j.infsof.2017.09.012"
+          }
+        ]
+      },
+      {
+        "id": "n-otp-tokens-and-biometrics",
+        "parentId": "n-by-possession-and-inherence",
+        "shortLabel": "OTP Tokens & Biometrics",
+        "fullLabel": "OTP Tokens & Biometrics",
+        "description": "This combination uses one-time biometric token or biometrics-based one-time password concepts, following Kulkarni and Namboodiri.",
+        "anchorSource": {
+          "cite": "Kulkarni and Namboodiri, 2014",
+          "url": "https://doi.org/10.1145/2683483.2683515"
+        },
+        "supportingSources": [
+          {
+            "cite": "Velásquez et al., 2018",
+            "url": "https://doi.org/10.1016/j.infsof.2017.09.012"
+          }
+        ]
+      },
+      {
+        "id": "n-mobile-based-and-biometrics",
+        "parentId": "n-by-possession-and-inherence",
+        "shortLabel": "Mobile-Based & Biometrics",
+        "fullLabel": "Mobile-Based & Biometrics",
+        "description": "This combination links mobile-banking one-time password protection with biometric verification, following Tsai et al.",
+        "anchorSource": {
+          "cite": "Tsai et al., 2012",
+          "url": "https://doi.org/10.1109/MUSIC.2012.31"
+        },
+        "supportingSources": [
+          {
+            "cite": "Velásquez et al., 2018",
+            "url": "https://doi.org/10.1016/j.infsof.2017.09.012"
+          }
+        ]
+      },
+      {
+        "id": "n-3fa",
+        "parentId": "n-mfa",
+        "shortLabel": "3FA",
+        "fullLabel": "Three-Factor Authentication",
+        "description": "Three-factor authentication combines knowledge, possession, and inherence factors, following Velásquez et al.",
+        "anchorSource": {
+          "cite": "Velásquez et al., 2018",
+          "url": "https://doi.org/10.1016/j.infsof.2017.09.012"
+        },
+        "supportingSources": []
+      },
+      {
+        "id": "n-by-knowledge-and-possession-and-inherence",
+        "parentId": "n-3fa",
+        "shortLabel": "By Knowledge & Possession & Inherence",
+        "fullLabel": "By Knowledge & Possession & Inherence",
+        "description": "This 3FA branch groups MFA methods that use knowledge, possession, and inherence factor families together, following Velásquez et al.",
+        "anchorSource": {
+          "cite": "Velásquez et al., 2018",
+          "url": "https://doi.org/10.1016/j.infsof.2017.09.012"
+        },
+        "supportingSources": []
+      },
+      {
+        "id": "n-text-passwords-and-id-based-and-biometrics",
+        "parentId": "n-by-knowledge-and-possession-and-inherence",
+        "shortLabel": "Text Passwords & ID-Based & Biometrics",
+        "fullLabel": "Text Passwords & ID-Based & Biometrics",
+        "description": "This combination uses ID-based password authentication with smart cards and fingerprints, following Kim et al.",
+        "anchorSource": {
+          "cite": "Kim et al., 2003",
+          "url": "https://doi.org/10.1145/958965.958969"
+        },
+        "supportingSources": [
+          {
+            "cite": "Velásquez et al., 2018",
+            "url": "https://doi.org/10.1016/j.infsof.2017.09.012"
+          }
+        ]
+      },
+      {
+        "id": "n-text-passwords-and-otp-tokens-and-biometrics",
+        "parentId": "n-by-knowledge-and-possession-and-inherence",
+        "shortLabel": "Text Passwords & OTP Tokens & Biometrics",
+        "fullLabel": "Text Passwords & OTP Tokens & Biometrics",
+        "description": "This combination uses password, OTP, and biometric evidence for three-factor authentication, following Hirlekar.",
+        "anchorSource": {
+          "cite": "Hirlekar, 2014",
+          "url": "https://doi.org/10.24297/ijct.v14i2.2078"
+        },
+        "supportingSources": [
+          {
+            "cite": "Velásquez et al., 2018",
+            "url": "https://doi.org/10.1016/j.infsof.2017.09.012"
+          }
+        ]
+      },
+      {
+        "id": "n-text-passwords-and-mobile-based-and-biometrics",
+        "parentId": "n-by-knowledge-and-possession-and-inherence",
+        "shortLabel": "Text Passwords & Mobile-Based & Biometrics",
+        "fullLabel": "Text Passwords & Mobile-Based & Biometrics",
+        "description": "This combination uses password, smart-device or mobile possession, and biometrics for multi-factor remote user authentication, following Dhillon and Kalra.",
+        "anchorSource": {
+          "cite": "Dhillon and Kalra, 2017",
+          "url": "https://doi.org/10.1002/dac.3323"
+        },
+        "supportingSources": [
+          {
+            "cite": "Velásquez et al., 2018",
+            "url": "https://doi.org/10.1016/j.infsof.2017.09.012"
+          }
+        ]
+      },
+      {
+        "id": "n-dynamic-mfa",
+        "parentId": "n-mfa",
+        "shortLabel": "Dynamic MFA",
+        "fullLabel": "Dynamic MFA",
+        "description": "Dynamic MFA covers multi-factor authentication methods that adapt to different environments, following Velásquez et al.",
         "anchorSource": {
           "cite": "Velásquez et al., 2018",
           "url": "https://doi.org/10.1016/j.infsof.2017.09.012"

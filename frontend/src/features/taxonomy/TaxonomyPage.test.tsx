@@ -455,6 +455,33 @@ describe("TaxonomyPage", () => {
     expect(screen.getByText("Brainwaves")).toBeVisible()
     expect(screen.getByText("Heartbeats")).toBeVisible()
     expect(screen.getByText("Multi-Modal Biometrics")).toBeVisible()
+    expect(screen.getByText("MFA")).toBeVisible()
+    expect(screen.getByText("2FA")).toBeVisible()
+    expect(screen.getByText("By Knowledge & Possession")).toBeVisible()
+    expect(screen.getByText("Text Passwords & ID-Based")).toBeVisible()
+    expect(screen.getByText("Text Passwords & Mobile-Based")).toBeVisible()
+    expect(screen.getByText("Text Passwords & OTP Tokens")).toBeVisible()
+    expect(screen.getByText("By Knowledge & Inherence")).toBeVisible()
+    expect(screen.getByText("Text Passwords & Biometrics")).toBeVisible()
+    expect(screen.getByText("Graphical Passwords & Biometrics")).toBeVisible()
+    expect(screen.getByText("By Possession & Inherence")).toBeVisible()
+    expect(screen.getByText("ID-Based & Biometrics")).toBeVisible()
+    expect(screen.getByText("OTP Tokens & Biometrics")).toBeVisible()
+    expect(screen.getByText("Mobile-Based & Biometrics")).toBeVisible()
+    expect(screen.getByText("3FA")).toBeVisible()
+    expect(
+      screen.getByText("By Knowledge & Possession & Inherence")
+    ).toBeVisible()
+    expect(
+      screen.getByText("Text Passwords & ID-Based & Biometrics")
+    ).toBeVisible()
+    expect(
+      screen.getByText("Text Passwords & OTP Tokens & Biometrics")
+    ).toBeVisible()
+    expect(
+      screen.getByText("Text Passwords & Mobile-Based & Biometrics")
+    ).toBeVisible()
+    expect(screen.getByText("Dynamic MFA")).toBeVisible()
     expect(screen.getByText("AuthZ")).toBeVisible()
     expect(screen.getByText("Identity Management")).toBeVisible()
     expect(screen.getByText("Identity Deprovisioning")).toBeVisible()
@@ -474,13 +501,36 @@ describe("TaxonomyPage", () => {
     expect(collapseIamButton).toHaveAttribute("data-size", "icon-xs")
     expect(collapseIamButton).toHaveClass("!pointer-events-auto")
     expect(screen.getAllByTestId("react-flow-handle-target-top")).toHaveLength(
-      54
+      73
     )
     expect(
       screen.getAllByTestId("react-flow-handle-source-bottom")
-    ).toHaveLength(54)
+    ).toHaveLength(73)
     expect(screen.getByRole("button", { name: "Collapse AuthN" })).toBeVisible()
     expect(screen.getByRole("button", { name: "Collapse 1FA" })).toBeVisible()
+    expect(screen.getByRole("button", { name: "Collapse MFA" })).toBeVisible()
+    expect(screen.getByRole("button", { name: "Collapse 2FA" })).toBeVisible()
+    expect(screen.getByRole("button", { name: "Collapse 3FA" })).toBeVisible()
+    expect(
+      screen.getByRole("button", {
+        name: "Collapse By Knowledge & Possession",
+      })
+    ).toBeVisible()
+    expect(
+      screen.getByRole("button", {
+        name: "Collapse By Knowledge & Inherence",
+      })
+    ).toBeVisible()
+    expect(
+      screen.getByRole("button", {
+        name: "Collapse By Possession & Inherence",
+      })
+    ).toBeVisible()
+    expect(
+      screen.getByRole("button", {
+        name: "Collapse By Knowledge & Possession & Inherence",
+      })
+    ).toBeVisible()
     expect(
       screen.getByRole("button", { name: "Collapse By Inherence" })
     ).toBeVisible()
@@ -1143,11 +1193,17 @@ describe("TaxonomyPage", () => {
   it("creates a child node in IndexedDB storage, selects it, and opens its details", async () => {
     const storage = createResolvedTaxonomyStorage()
 
-    render(<TaxonomyPage generateNodeId={() => "mfa"} storage={storage} />)
+    render(
+      <TaxonomyPage generateNodeId={() => "created-mfa"} storage={storage} />
+    )
     await screen.findByText("IAM")
 
     openCreateNodeSidebarUnderIdentityRetrieval()
-    fillValidCreateNodeForm()
+    fillValidCreateNodeForm({
+      description: "Uses more than one authentication factor.",
+      fullLabel: "Created Multi-Factor Authentication",
+      shortLabel: "Created MFA",
+    })
 
     vi.useFakeTimers()
 
@@ -1158,15 +1214,17 @@ describe("TaxonomyPage", () => {
         await Promise.resolve()
       })
 
-      expect(screen.getByText("Created node MFA.")).toBeVisible()
+      expect(screen.getByText("Created node Created MFA.")).toBeVisible()
       act(() => {
         vi.advanceTimersByTime(3_999)
       })
-      expect(screen.getByText("Created node MFA.")).toBeVisible()
+      expect(screen.getByText("Created node Created MFA.")).toBeVisible()
       act(() => {
         vi.advanceTimersByTime(1)
       })
-      expect(screen.queryByText("Created node MFA.")).not.toBeInTheDocument()
+      expect(
+        screen.queryByText("Created node Created MFA.")
+      ).not.toBeInTheDocument()
     } finally {
       vi.useRealTimers()
     }
@@ -1174,7 +1232,9 @@ describe("TaxonomyPage", () => {
     expect(storage.saveSnapshot).toHaveBeenCalledTimes(1)
 
     const savedSnapshot = vi.mocked(storage.saveSnapshot).mock.calls[0]?.[0]
-    const savedNode = savedSnapshot?.nodes.find((node) => node.id === "n-mfa")
+    const savedNode = savedSnapshot?.nodes.find(
+      (node) => node.id === "n-created-mfa"
+    )
 
     expect(savedNode).toMatchObject({
       anchorSource: {
@@ -1182,34 +1242,36 @@ describe("TaxonomyPage", () => {
         url: "https://example.invalid/mfa",
       },
       description: "Uses more than one authentication factor.",
-      fullLabel: "Multi-Factor Authentication",
+      fullLabel: "Created Multi-Factor Authentication",
       parentId: leafNodeId,
-      shortLabel: "MFA",
+      shortLabel: "Created MFA",
       supportingSources: [],
     })
     expect(
-      within(screen.getByTestId("react-flow-node-n-mfa")).getByText("MFA")
+      within(screen.getByTestId("react-flow-node-n-created-mfa")).getByText(
+        "Created MFA"
+      )
     ).toBeVisible()
     expect(
       screen.getByRole("button", {
-        name: "Select Multi-Factor Authentication",
+        name: "Select Created Multi-Factor Authentication",
       })
     ).toHaveAttribute("aria-pressed", "true")
     expect(
       screen.getByRole("complementary", { name: "Node details" })
     ).toBeVisible()
-    expectSidebarBreadcrumbPath(`${leafPath} / MFA`)
+    expectSidebarBreadcrumbPath(`${leafPath} / Created MFA`)
     expect(reactFlowActions.fitView).toHaveBeenCalledWith({
       duration: 180,
       maxZoom: 1,
-      nodes: [{ id: "n-mfa" }],
+      nodes: [{ id: "n-created-mfa" }],
       padding: 0.45,
     })
   })
 
   it("serializes overlapping create-node saves against the latest committed snapshot", async () => {
     const storage = createResolvedTaxonomyStorage()
-    const generatedNodeIds = ["mfa", "passkey"]
+    const generatedNodeIds = ["queued-mfa", "passkey"]
     const savedSnapshots: TaxonomySnapshot[] = []
     let resolveFirstSave: (() => void) | undefined
 
@@ -1238,7 +1300,11 @@ describe("TaxonomyPage", () => {
     await screen.findByText("IAM")
 
     const createSidebar = openCreateNodeSidebarUnderIdentityRetrieval()
-    fillValidCreateNodeForm()
+    fillValidCreateNodeForm({
+      description: "Queued MFA node persisted through serialized saves.",
+      fullLabel: "Queued Multi-Factor Authentication",
+      shortLabel: "Queued MFA",
+    })
 
     const createForm = createSidebar.querySelector("#taxonomy-node-form")
 
@@ -1288,7 +1354,7 @@ describe("TaxonomyPage", () => {
       .calls[1]?.[0]
     const secondSavedNodeIds = secondSavedSnapshot?.nodes.map((node) => node.id)
 
-    expect(secondSavedNodeIds).toContain("n-mfa")
+    expect(secondSavedNodeIds).toContain("n-queued-mfa")
     expect(secondSavedNodeIds).toContain("n-passkey")
     expect(await screen.findByText("Created node Passkey.")).toBeVisible()
     expect(
@@ -1301,7 +1367,7 @@ describe("TaxonomyPage", () => {
       "iam-atlas-taxonomy-create-scenario"
     )
     const firstView = render(
-      <TaxonomyPage generateNodeId={() => "mfa"} storage={storage} />
+      <TaxonomyPage generateNodeId={() => "scenario-mfa"} storage={storage} />
     )
 
     await screen.findByText("IAM")
@@ -1325,8 +1391,10 @@ describe("TaxonomyPage", () => {
 
     const restoredResult = await storage.loadSnapshot()
     const restoredNodes = restoredResult.snapshot.nodes
-    const createdNodes = restoredNodes.filter((node) => node.id === "n-mfa")
-    const createdNode = findSnapshotNode(restoredNodes, "n-mfa")
+    const createdNodes = restoredNodes.filter(
+      (node) => node.id === "n-scenario-mfa"
+    )
+    const createdNode = findSnapshotNode(restoredNodes, "n-scenario-mfa")
 
     expect(createdNodes).toHaveLength(1)
     expect(createdNode).toMatchObject({
@@ -1350,20 +1418,25 @@ describe("TaxonomyPage", () => {
       new Error("IndexedDB failed.")
     )
 
-    render(<TaxonomyPage generateNodeId={() => "mfa"} storage={storage} />)
+    render(
+      <TaxonomyPage generateNodeId={() => "failed-mfa"} storage={storage} />
+    )
     await screen.findByText("IAM")
 
     openCreateNodeSidebarUnderIdentityRetrieval()
-    fillValidCreateNodeForm()
+    fillValidCreateNodeForm({
+      fullLabel: "Failed Multi-Factor Authentication",
+      shortLabel: "Failed MFA",
+    })
     fireEvent.click(screen.getByRole("button", { name: "Create node" }))
 
     expect(
       await screen.findByText("Node creation could not be saved.")
     ).toBeVisible()
-    expect(screen.getByLabelText("Short Label")).toHaveValue("MFA")
+    expect(screen.getByLabelText("Short Label")).toHaveValue("Failed MFA")
     expect(
       screen.queryByRole("button", {
-        name: "Select Multi-Factor Authentication",
+        name: "Select Failed Multi-Factor Authentication",
       })
     ).not.toBeInTheDocument()
     expect(

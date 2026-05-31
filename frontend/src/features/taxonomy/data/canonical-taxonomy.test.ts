@@ -9,6 +9,25 @@ const targetCanonicalNodeIds = [
   "n-access-management",
   "n-authn",
   "n-1fa",
+  "n-mfa",
+  "n-2fa",
+  "n-by-knowledge-and-possession",
+  "n-text-passwords-and-id-based",
+  "n-text-passwords-and-mobile-based",
+  "n-text-passwords-and-otp-tokens",
+  "n-by-knowledge-and-inherence",
+  "n-text-passwords-and-biometrics",
+  "n-graphical-passwords-and-biometrics",
+  "n-by-possession-and-inherence",
+  "n-id-based-and-biometrics",
+  "n-otp-tokens-and-biometrics",
+  "n-mobile-based-and-biometrics",
+  "n-3fa",
+  "n-by-knowledge-and-possession-and-inherence",
+  "n-text-passwords-and-id-based-and-biometrics",
+  "n-text-passwords-and-otp-tokens-and-biometrics",
+  "n-text-passwords-and-mobile-based-and-biometrics",
+  "n-dynamic-mfa",
   "n-by-knowledge",
   "n-passwords",
   "n-text-passwords",
@@ -363,6 +382,161 @@ const authnInherenceBranchNodeExpectations = [
   },
 ] as const
 
+const authnMfaBranchNodeExpectations = [
+  {
+    anchorSource: {
+      cite: "Huang et al., 2025",
+      url: "https://doi.org/10.1145/3773365.3773617",
+    },
+    id: "n-mfa",
+    parentId: "n-authn",
+  },
+  {
+    anchorSource: {
+      cite: "Velásquez et al., 2018",
+      url: "https://doi.org/10.1016/j.infsof.2017.09.012",
+    },
+    id: "n-2fa",
+    parentId: "n-mfa",
+  },
+  {
+    anchorSource: {
+      cite: "Velásquez et al., 2018",
+      url: "https://doi.org/10.1016/j.infsof.2017.09.012",
+    },
+    id: "n-by-knowledge-and-possession",
+    parentId: "n-2fa",
+  },
+  {
+    anchorSource: {
+      cite: "Chang and Wu, 1991",
+      url: "https://doi.org/10.1049/ip-e.1991.0022",
+    },
+    id: "n-text-passwords-and-id-based",
+    parentId: "n-by-knowledge-and-possession",
+  },
+  {
+    anchorSource: {
+      cite: "Al-Qayedi et al., 2004",
+      url: "https://doi.org/10.1109/WCNC.2004.1311267",
+    },
+    id: "n-text-passwords-and-mobile-based",
+    parentId: "n-by-knowledge-and-possession",
+  },
+  {
+    anchorSource: {
+      cite: "O'Gorman, 2003",
+      url: "https://doi.org/10.1109/JPROC.2003.819611",
+    },
+    id: "n-text-passwords-and-otp-tokens",
+    parentId: "n-by-knowledge-and-possession",
+  },
+  {
+    anchorSource: {
+      cite: "Velásquez et al., 2018",
+      url: "https://doi.org/10.1016/j.infsof.2017.09.012",
+    },
+    id: "n-by-knowledge-and-inherence",
+    parentId: "n-2fa",
+  },
+  {
+    anchorSource: {
+      cite: "Go et al., 2014",
+      url: "https://doi.org/10.1007/s10845-012-0669-y",
+    },
+    id: "n-text-passwords-and-biometrics",
+    parentId: "n-by-knowledge-and-inherence",
+  },
+  {
+    anchorSource: {
+      cite: "Martinez-Diaz et al., 2016",
+      url: "https://doi.org/10.1109/THMS.2015.2504101",
+    },
+    id: "n-graphical-passwords-and-biometrics",
+    parentId: "n-by-knowledge-and-inherence",
+  },
+  {
+    anchorSource: {
+      cite: "Velásquez et al., 2018",
+      url: "https://doi.org/10.1016/j.infsof.2017.09.012",
+    },
+    id: "n-by-possession-and-inherence",
+    parentId: "n-2fa",
+  },
+  {
+    anchorSource: {
+      cite: "Sanchez-Reillo and Gonzalez-Marcos, 2000",
+      url: "https://doi.org/10.1109/62.825671",
+    },
+    id: "n-id-based-and-biometrics",
+    parentId: "n-by-possession-and-inherence",
+  },
+  {
+    anchorSource: {
+      cite: "Kulkarni and Namboodiri, 2014",
+      url: "https://doi.org/10.1145/2683483.2683515",
+    },
+    id: "n-otp-tokens-and-biometrics",
+    parentId: "n-by-possession-and-inherence",
+  },
+  {
+    anchorSource: {
+      cite: "Tsai et al., 2012",
+      url: "https://doi.org/10.1109/MUSIC.2012.31",
+    },
+    id: "n-mobile-based-and-biometrics",
+    parentId: "n-by-possession-and-inherence",
+  },
+  {
+    anchorSource: {
+      cite: "Velásquez et al., 2018",
+      url: "https://doi.org/10.1016/j.infsof.2017.09.012",
+    },
+    id: "n-3fa",
+    parentId: "n-mfa",
+  },
+  {
+    anchorSource: {
+      cite: "Velásquez et al., 2018",
+      url: "https://doi.org/10.1016/j.infsof.2017.09.012",
+    },
+    id: "n-by-knowledge-and-possession-and-inherence",
+    parentId: "n-3fa",
+  },
+  {
+    anchorSource: {
+      cite: "Kim et al., 2003",
+      url: "https://doi.org/10.1145/958965.958969",
+    },
+    id: "n-text-passwords-and-id-based-and-biometrics",
+    parentId: "n-by-knowledge-and-possession-and-inherence",
+  },
+  {
+    anchorSource: {
+      cite: "Hirlekar, 2014",
+      url: "https://doi.org/10.24297/ijct.v14i2.2078",
+    },
+    id: "n-text-passwords-and-otp-tokens-and-biometrics",
+    parentId: "n-by-knowledge-and-possession-and-inherence",
+  },
+  {
+    anchorSource: {
+      cite: "Dhillon and Kalra, 2017",
+      url: "https://doi.org/10.1002/dac.3323",
+    },
+    id: "n-text-passwords-and-mobile-based-and-biometrics",
+    parentId: "n-by-knowledge-and-possession-and-inherence",
+  },
+  {
+    anchorSource: {
+      cite: "Velásquez et al., 2018",
+      url: "https://doi.org/10.1016/j.infsof.2017.09.012",
+    },
+    id: "n-dynamic-mfa",
+    parentId: "n-mfa",
+  },
+] as const
+
 function expectAbsoluteUrl(url: string) {
   expect(() => new URL(url)).not.toThrow()
 }
@@ -398,7 +572,7 @@ describe("canonical taxonomy bundle", () => {
     })
     expect(taxonomy.revision.length).toBeGreaterThan(0)
     expect(Number.isNaN(Date.parse(taxonomy.updatedAt))).toBe(false)
-    expect(taxonomy.nodes).toHaveLength(54)
+    expect(taxonomy.nodes).toHaveLength(73)
     expect(taxonomy.nodes.some((node) => node.id === taxonomy.rootNodeId)).toBe(
       true
     )
@@ -422,6 +596,11 @@ describe("canonical taxonomy bundle", () => {
       ).toMatchObject(expectedNode)
     }
     for (const expectedNode of authnInherenceBranchNodeExpectations) {
+      expect(
+        taxonomy.nodes.find((node) => node.id === expectedNode.id)
+      ).toMatchObject(expectedNode)
+    }
+    for (const expectedNode of authnMfaBranchNodeExpectations) {
       expect(
         taxonomy.nodes.find((node) => node.id === expectedNode.id)
       ).toMatchObject(expectedNode)
@@ -458,6 +637,31 @@ describe("canonical taxonomy bundle", () => {
     expect(behavioralBiometricsNode?.description).toContain(
       "touch-screen operation habits"
     )
+    const dynamicMfaNode = taxonomy.nodes.find(
+      (node) => node.id === "n-dynamic-mfa"
+    )
+    const otpTokensAndBiometricsNode = taxonomy.nodes.find(
+      (node) => node.id === "n-otp-tokens-and-biometrics"
+    )
+
+    expect(dynamicMfaNode?.description).not.toContain("Evidence review pending")
+    expect(dynamicMfaNode?.description).toContain(
+      "adapt to different environments"
+    )
+    expect(otpTokensAndBiometricsNode?.description).toContain(
+      "one-time biometric token"
+    )
+    expect(otpTokensAndBiometricsNode?.description).toContain(
+      "biometrics-based one-time password"
+    )
+    for (const { id } of authnMfaBranchNodeExpectations) {
+      const mfaNode = taxonomy.nodes.find((node) => node.id === id)
+
+      expect(mfaNode?.description).not.toContain("Evidence review pending")
+      expect(mfaNode?.description).not.toMatch(
+        /Text-password-and|Text-passwords-ID-based|Text-passwords-OTP-token|Text-passwords-mobile-based|Knowledge-possession-and-inherence/
+      )
+    }
     expect(initialTaxonomyNodes).toEqual(taxonomy.nodes)
     expect(initialTaxonomyNodes).toHaveLength(taxonomy.nodes.length)
   })

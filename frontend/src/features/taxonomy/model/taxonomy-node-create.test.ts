@@ -34,19 +34,19 @@ describe("taxonomy node creation and modification", () => {
   it("creates a sanitized child node without mutating the existing nodes", () => {
     const originalNodes = [...initialTaxonomyNodes]
     const result = createTaxonomyNodeFromForm({
-      generateNodeId: () => "mfa",
+      generateNodeId: () => "new-mfa",
       nodes: initialTaxonomyNodes,
       parentId: "n-identity-retrieval",
       value: {
         ...createEmptyTaxonomyNodeFormValue("n-identity-retrieval"),
         anchorSource: {
           cite: " Doe et al., 2020 ",
-          url: " https://example.invalid/mfa ",
+          url: " https://example.invalid/new-mfa ",
         },
-        description: " MFA requires more than one authentication factor. ",
-        fullLabel: " Multi-Factor Authentication ",
+        description: " New MFA requires more than one authentication factor. ",
+        fullLabel: " New Multi-Factor Authentication ",
         notes: " ",
-        shortLabel: " MFA ",
+        shortLabel: " New MFA ",
         supportingSources: [
           {
             cite: " ",
@@ -70,13 +70,13 @@ describe("taxonomy node creation and modification", () => {
     expect(result.node).toEqual({
       anchorSource: {
         cite: "Doe et al., 2020",
-        url: "https://example.invalid/mfa",
+        url: "https://example.invalid/new-mfa",
       },
-      description: "MFA requires more than one authentication factor.",
-      fullLabel: "Multi-Factor Authentication",
-      id: "n-mfa",
+      description: "New MFA requires more than one authentication factor.",
+      fullLabel: "New Multi-Factor Authentication",
+      id: "n-new-mfa",
       parentId: "n-identity-retrieval",
-      shortLabel: "MFA",
+      shortLabel: "New MFA",
       supportingSources: [
         {
           cite: "NIST SP 800-63",
@@ -157,9 +157,9 @@ describe("taxonomy node creation and modification", () => {
   })
 
   it("retries generated ID collisions and rejects repeated collisions", () => {
-    const generatedIds = ["iam", "mfa"]
+    const generatedIds = ["iam", "new-mfa"]
     const result = createTaxonomyNodeFromForm({
-      generateNodeId: () => generatedIds.shift() ?? "mfa",
+      generateNodeId: () => generatedIds.shift() ?? "new-mfa",
       nodes: initialTaxonomyNodes,
       parentId: "n-identity-retrieval",
       value: {
@@ -168,9 +168,9 @@ describe("taxonomy node creation and modification", () => {
           cite: "Doe et al., 2020",
           url: "https://example.invalid/mfa",
         },
-        description: "MFA requires more than one authentication factor.",
-        fullLabel: "Multi-Factor Authentication",
-        shortLabel: "MFA",
+        description: "New MFA requires more than one authentication factor.",
+        fullLabel: "New Multi-Factor Authentication",
+        shortLabel: "New MFA",
       },
     })
 
@@ -180,7 +180,7 @@ describe("taxonomy node creation and modification", () => {
       return
     }
 
-    expect(result.node.id).toBe("n-mfa")
+    expect(result.node.id).toBe("n-new-mfa")
 
     const collisionResult = createTaxonomyNodeFromForm({
       generateNodeId: () => "iam",
@@ -193,9 +193,9 @@ describe("taxonomy node creation and modification", () => {
           cite: "Doe et al., 2020",
           url: "https://example.invalid/mfa",
         },
-        description: "MFA requires more than one authentication factor.",
-        fullLabel: "Multi-Factor Authentication",
-        shortLabel: "MFA",
+        description: "New MFA requires more than one authentication factor.",
+        fullLabel: "New Multi-Factor Authentication",
+        shortLabel: "New MFA",
       },
     })
 

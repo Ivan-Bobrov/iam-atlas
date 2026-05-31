@@ -422,6 +422,15 @@ describe("TaxonomyPage", () => {
     expect(screen.getByText("IAM")).toBeVisible()
     expect(screen.getByText("Access Management")).toBeVisible()
     expect(screen.getByText("Access Control")).toBeVisible()
+    expect(
+      screen.getByText("By Explicit Object-Subject Assignment")
+    ).toBeVisible()
+    expect(screen.getByText("ACM")).toBeVisible()
+    expect(screen.getByText("ACL")).toBeVisible()
+    expect(screen.getByText("Authorization Table")).toBeVisible()
+    expect(screen.getByText("CapAC")).toBeVisible()
+    expect(screen.getByText("COCapBAC")).toBeVisible()
+    expect(screen.getByText("FedCAC")).toBeVisible()
     expect(screen.getByText("AuthN")).toBeVisible()
     expect(screen.getByText("1FA")).toBeVisible()
     expect(screen.getByText("By Knowledge")).toBeVisible()
@@ -505,13 +514,23 @@ describe("TaxonomyPage", () => {
     expect(collapseIamButton).toHaveAttribute("data-size", "icon-xs")
     expect(collapseIamButton).toHaveClass("!pointer-events-auto")
     expect(screen.getAllByTestId("react-flow-handle-target-top")).toHaveLength(
-      77
+      84
     )
     expect(
       screen.getAllByTestId("react-flow-handle-source-bottom")
-    ).toHaveLength(77)
+    ).toHaveLength(84)
     expect(screen.getByRole("button", { name: "Collapse AuthN" })).toBeVisible()
     expect(screen.getByRole("button", { name: "Collapse AuthZ" })).toBeVisible()
+    expect(
+      screen.getByRole("button", { name: "Collapse Access Control" })
+    ).toBeVisible()
+    expect(
+      screen.getByRole("button", {
+        name: "Collapse By Explicit Object-Subject Assignment",
+      })
+    ).toBeVisible()
+    expect(screen.getByRole("button", { name: "Collapse ACM" })).toBeVisible()
+    expect(screen.getByRole("button", { name: "Collapse CapAC" })).toBeVisible()
     expect(
       screen.getByRole("button", { name: "Collapse Hybrid" })
     ).toBeVisible()

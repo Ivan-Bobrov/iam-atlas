@@ -3,9 +3,9 @@
   "formatVersion": 1,
   "taxonomy": {
     "schemaVersion": 1,
-    "revision": "identity-access-authz-branch-v1",
+    "revision": "identity-access-control-explicit-assignment-branch-v1",
     "rootNodeId": "n-iam",
-    "updatedAt": "2026-05-31T18:26:14Z",
+    "updatedAt": "2026-05-31T18:56:50Z",
     "nodes": [
       {
         "id": "n-iam",
@@ -1146,6 +1146,160 @@
           {
             "cite": "Habiba et al., 2014",
             "url": "https://doi.org/10.1186/s40294-014-0005-9"
+          }
+        ]
+      },
+      {
+        "id": "n-by-explicit-object-subject-assignment",
+        "parentId": "n-access-control",
+        "shortLabel": "By Explicit Object-Subject Assignment",
+        "fullLabel": "Access Control by explicit Object-Subject assignment",
+        "description": "Access control by explicit object-subject assignment represents subject-object privileges directly, including access matrices and their variants, following Mohamed et al.",
+        "anchorSource": {
+          "cite": "Mohamed et al., 2022",
+          "url": "https://doi.org/10.1108/IJWIS-04-2022-0077"
+        },
+        "supportingSources": []
+      },
+      {
+        "id": "n-acm",
+        "parentId": "n-by-explicit-object-subject-assignment",
+        "shortLabel": "ACM",
+        "fullLabel": "Access Control Matrix (ACM)",
+        "description": "Access Control Matrix models protection with subjects or domains, protected objects, and access rights in a matrix or access function, following Lampson.",
+        "anchorSource": {
+          "cite": "Lampson et al., 1974",
+          "url": "https://doi.org/10.1145/775265.775268"
+        },
+        "supportingSources": [
+          {
+            "cite": "Mohamed et al., 2022",
+            "url": "https://doi.org/10.1108/IJWIS-04-2022-0077"
+          },
+          {
+            "cite": "Shan et al., 2018",
+            "url": "https://doi.org/10.1109/TAFGEN.2018.8580489"
+          },
+          {
+            "cite": "Golightly et al., 2023",
+            "url": "https://doi.org/10.1016/j.csa.2023.100015"
+          }
+        ]
+      },
+      {
+        "id": "n-acl",
+        "parentId": "n-acm",
+        "shortLabel": "ACL",
+        "fullLabel": "Access Control List (ACL)",
+        "description": "Access Control List reflects file-system access-control information and permissions associated with protected entries or branches, following Daley and Neumann.",
+        "anchorSource": {
+          "cite": "Daley and Neumann, 1965",
+          "url": "https://doi.org/10.1145/1463891.1463915"
+        },
+        "supportingSources": [
+          {
+            "cite": "Kayes et al., 2020",
+            "url": "https://doi.org/10.3390/s20092464"
+          },
+          {
+            "cite": "Mohamed et al., 2022",
+            "url": "https://doi.org/10.1108/IJWIS-04-2022-0077"
+          },
+          {
+            "cite": "Shan et al., 2018",
+            "url": "https://doi.org/10.1109/TAFGEN.2018.8580489"
+          },
+          {
+            "cite": "Wang et al., 2025",
+            "url": "https://doi.org/10.1016/j.comnet.2025.111718"
+          },
+          {
+            "cite": "Golightly et al., 2023",
+            "url": "https://doi.org/10.1016/j.csa.2023.100015"
+          }
+        ]
+      },
+      {
+        "id": "n-authorization-table",
+        "parentId": "n-acm",
+        "shortLabel": "Authorization Table",
+        "fullLabel": "Authorization Table",
+        "description": "Authorization tables support relational database authorization through grants, revocation, and user privileges on tables or restricted views, following Griffiths and Wade.",
+        "anchorSource": {
+          "cite": "Griffiths and Wade, 1976",
+          "url": "https://doi.org/10.1145/320473.320482"
+        },
+        "supportingSources": [
+          {
+            "cite": "Mohamed et al., 2022",
+            "url": "https://doi.org/10.1108/IJWIS-04-2022-0077"
+          }
+        ]
+      },
+      {
+        "id": "n-capac",
+        "parentId": "n-acm",
+        "shortLabel": "CapAC",
+        "fullLabel": "Capability-Based Access Control (CapAC)",
+        "description": "Capability-based access control uses capabilities or C-lists that point to computing objects and indicate the actions a computation may perform, following Dennis and Van Horn.",
+        "anchorSource": {
+          "cite": "Dennis and Van Horn, 1966",
+          "url": "https://doi.org/10.1145/365230.365252"
+        },
+        "supportingSources": [
+          {
+            "cite": "Kayes et al., 2020",
+            "url": "https://doi.org/10.3390/s20092464"
+          },
+          {
+            "cite": "Mohamed et al., 2022",
+            "url": "https://doi.org/10.1108/IJWIS-04-2022-0077"
+          },
+          {
+            "cite": "Shan et al., 2018",
+            "url": "https://doi.org/10.1109/TAFGEN.2018.8580489"
+          },
+          {
+            "cite": "Wang et al., 2025",
+            "url": "https://doi.org/10.1016/j.comnet.2025.111718"
+          },
+          {
+            "cite": "Golightly et al., 2023",
+            "url": "https://doi.org/10.1016/j.csa.2023.100015"
+          }
+        ]
+      },
+      {
+        "id": "n-cocapbac",
+        "parentId": "n-capac",
+        "shortLabel": "COCapBAC",
+        "fullLabel": "Community Capability-Based Access Control (COCapBAC)",
+        "description": "Evidence review pending: the Lucid node lists Mahalle et al., 2013 as anchor source, but the available metadata and full text support IACAC/capability-based access control for IoT rather than Community Capability-Based Access Control.",
+        "anchorSource": {
+          "cite": "Mahalle et al., 2013",
+          "url": "https://doi.org/10.13052/jcsm2245-1439.142"
+        },
+        "supportingSources": [
+          {
+            "cite": "Golightly et al., 2023",
+            "url": "https://doi.org/10.1016/j.csa.2023.100015"
+          }
+        ]
+      },
+      {
+        "id": "n-fedcac",
+        "parentId": "n-capac",
+        "shortLabel": "FedCAC",
+        "fullLabel": "Federated Capability-Based Access Control (FedCAC)",
+        "description": "Federated capability-based access control supports IoT authorization with capability tokens and local service-provider authorization, following Xu et al.",
+        "anchorSource": {
+          "cite": "Xu et al., 2018",
+          "url": "https://doi.org/10.48550/arXiv.1805.00825"
+        },
+        "supportingSources": [
+          {
+            "cite": "Wang et al., 2025",
+            "url": "https://doi.org/10.1016/j.comnet.2025.111718"
           }
         ]
       },

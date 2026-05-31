@@ -65,6 +65,13 @@ const targetCanonicalNodeIds = [
   "n-orgcon",
   "n-mac",
   "n-access-control",
+  "n-by-explicit-object-subject-assignment",
+  "n-acm",
+  "n-acl",
+  "n-authorization-table",
+  "n-capac",
+  "n-cocapbac",
+  "n-fedcac",
   "n-identity-management",
   "n-identity-provisioning",
   "n-identity-registration",
@@ -153,6 +160,65 @@ const authzBranchNodeExpectations = [
     },
     id: "n-mac",
     parentId: "n-authz",
+  },
+] as const
+
+const accessControlExplicitAssignmentBranchNodeExpectations = [
+  {
+    anchorSource: {
+      cite: "Mohamed et al., 2022",
+      url: "https://doi.org/10.1108/IJWIS-04-2022-0077",
+    },
+    id: "n-by-explicit-object-subject-assignment",
+    parentId: "n-access-control",
+  },
+  {
+    anchorSource: {
+      cite: "Lampson et al., 1974",
+      url: "https://doi.org/10.1145/775265.775268",
+    },
+    id: "n-acm",
+    parentId: "n-by-explicit-object-subject-assignment",
+  },
+  {
+    anchorSource: {
+      cite: "Daley and Neumann, 1965",
+      url: "https://doi.org/10.1145/1463891.1463915",
+    },
+    id: "n-acl",
+    parentId: "n-acm",
+  },
+  {
+    anchorSource: {
+      cite: "Griffiths and Wade, 1976",
+      url: "https://doi.org/10.1145/320473.320482",
+    },
+    id: "n-authorization-table",
+    parentId: "n-acm",
+  },
+  {
+    anchorSource: {
+      cite: "Dennis and Van Horn, 1966",
+      url: "https://doi.org/10.1145/365230.365252",
+    },
+    id: "n-capac",
+    parentId: "n-acm",
+  },
+  {
+    anchorSource: {
+      cite: "Mahalle et al., 2013",
+      url: "https://doi.org/10.13052/jcsm2245-1439.142",
+    },
+    id: "n-cocapbac",
+    parentId: "n-capac",
+  },
+  {
+    anchorSource: {
+      cite: "Xu et al., 2018",
+      url: "https://doi.org/10.48550/arXiv.1805.00825",
+    },
+    id: "n-fedcac",
+    parentId: "n-capac",
   },
 ] as const
 
@@ -596,6 +662,17 @@ describe("canonical taxonomy bundle", () => {
     const accessControlNode = taxonomy.nodes.find(
       (node) => node.id === "n-access-control"
     )
+    const byExplicitAssignmentNode = taxonomy.nodes.find(
+      (node) => node.id === "n-by-explicit-object-subject-assignment"
+    )
+    const acmNode = taxonomy.nodes.find((node) => node.id === "n-acm")
+    const aclNode = taxonomy.nodes.find((node) => node.id === "n-acl")
+    const authorizationTableNode = taxonomy.nodes.find(
+      (node) => node.id === "n-authorization-table"
+    )
+    const capacNode = taxonomy.nodes.find((node) => node.id === "n-capac")
+    const cocapbacNode = taxonomy.nodes.find((node) => node.id === "n-cocapbac")
+    const fedcacNode = taxonomy.nodes.find((node) => node.id === "n-fedcac")
     const dacNode = taxonomy.nodes.find((node) => node.id === "n-dac")
     const hybridNode = taxonomy.nodes.find((node) => node.id === "n-hybrid")
     const orgconNode = taxonomy.nodes.find((node) => node.id === "n-orgcon")
@@ -615,7 +692,7 @@ describe("canonical taxonomy bundle", () => {
     })
     expect(taxonomy.revision.length).toBeGreaterThan(0)
     expect(Number.isNaN(Date.parse(taxonomy.updatedAt))).toBe(false)
-    expect(taxonomy.nodes).toHaveLength(77)
+    expect(taxonomy.nodes).toHaveLength(84)
     expect(taxonomy.nodes.some((node) => node.id === taxonomy.rootNodeId)).toBe(
       true
     )
@@ -629,6 +706,11 @@ describe("canonical taxonomy bundle", () => {
       ).toMatchObject(expectedNode)
     }
     for (const expectedNode of authzBranchNodeExpectations) {
+      expect(
+        taxonomy.nodes.find((node) => node.id === expectedNode.id)
+      ).toMatchObject(expectedNode)
+    }
+    for (const expectedNode of accessControlExplicitAssignmentBranchNodeExpectations) {
       expect(
         taxonomy.nodes.find((node) => node.id === expectedNode.id)
       ).toMatchObject(expectedNode)
@@ -745,6 +827,108 @@ describe("canonical taxonomy bundle", () => {
     expect(macNode?.description).toContain("resources")
     expect(macNode?.description).toMatch(/policies|models/)
     expect(macNode?.description).toContain("security properties")
+    expect(byExplicitAssignmentNode?.supportingSources).toEqual([])
+    expect(acmNode?.supportingSources).toEqual([
+      {
+        cite: "Mohamed et al., 2022",
+        url: "https://doi.org/10.1108/IJWIS-04-2022-0077",
+      },
+      {
+        cite: "Shan et al., 2018",
+        url: "https://doi.org/10.1109/TAFGEN.2018.8580489",
+      },
+      {
+        cite: "Golightly et al., 2023",
+        url: "https://doi.org/10.1016/j.csa.2023.100015",
+      },
+    ])
+    expect(aclNode?.supportingSources).toEqual([
+      {
+        cite: "Kayes et al., 2020",
+        url: "https://doi.org/10.3390/s20092464",
+      },
+      {
+        cite: "Mohamed et al., 2022",
+        url: "https://doi.org/10.1108/IJWIS-04-2022-0077",
+      },
+      {
+        cite: "Shan et al., 2018",
+        url: "https://doi.org/10.1109/TAFGEN.2018.8580489",
+      },
+      {
+        cite: "Wang et al., 2025",
+        url: "https://doi.org/10.1016/j.comnet.2025.111718",
+      },
+      {
+        cite: "Golightly et al., 2023",
+        url: "https://doi.org/10.1016/j.csa.2023.100015",
+      },
+    ])
+    expect(authorizationTableNode?.supportingSources).toEqual([
+      {
+        cite: "Mohamed et al., 2022",
+        url: "https://doi.org/10.1108/IJWIS-04-2022-0077",
+      },
+    ])
+    expect(capacNode?.supportingSources).toEqual([
+      {
+        cite: "Kayes et al., 2020",
+        url: "https://doi.org/10.3390/s20092464",
+      },
+      {
+        cite: "Mohamed et al., 2022",
+        url: "https://doi.org/10.1108/IJWIS-04-2022-0077",
+      },
+      {
+        cite: "Shan et al., 2018",
+        url: "https://doi.org/10.1109/TAFGEN.2018.8580489",
+      },
+      {
+        cite: "Wang et al., 2025",
+        url: "https://doi.org/10.1016/j.comnet.2025.111718",
+      },
+      {
+        cite: "Golightly et al., 2023",
+        url: "https://doi.org/10.1016/j.csa.2023.100015",
+      },
+    ])
+    expect(cocapbacNode?.supportingSources).toEqual([
+      {
+        cite: "Golightly et al., 2023",
+        url: "https://doi.org/10.1016/j.csa.2023.100015",
+      },
+    ])
+    expect(fedcacNode?.supportingSources).toEqual([
+      {
+        cite: "Wang et al., 2025",
+        url: "https://doi.org/10.1016/j.comnet.2025.111718",
+      },
+    ])
+    expect(byExplicitAssignmentNode?.description).toContain(
+      "subject-object privileges"
+    )
+    expect(byExplicitAssignmentNode?.description).toContain("access matrices")
+    expect(acmNode?.description).toMatch(/subjects|domains/)
+    expect(acmNode?.description).toContain("protected objects")
+    expect(acmNode?.description).toContain("access rights")
+    expect(aclNode?.description).toContain("file-system access-control")
+    expect(aclNode?.description).toMatch(/permissions|protected entries/)
+    expect(authorizationTableNode?.description).toContain(
+      "relational database authorization"
+    )
+    expect(authorizationTableNode?.description).toMatch(/grants|revocation/)
+    expect(capacNode?.description).toMatch(/capabilities|C-lists/)
+    expect(capacNode?.description).toContain("computing objects")
+    expect(capacNode?.description).toContain("actions")
+    expect(cocapbacNode?.description).toContain("Evidence review pending")
+    expect(cocapbacNode?.description).toContain(
+      "Community Capability-Based Access Control"
+    )
+    expect(fedcacNode?.description).toContain(
+      "Federated capability-based access control"
+    )
+    expect(fedcacNode?.description).toContain("capability tokens")
+    expect(fedcacNode?.description).toContain("local service-provider")
     expect(new Set(shortLabels).size).toBe(shortLabels.length)
     expect(new Set(fullLabels).size).toBe(fullLabels.length)
     for (const node of taxonomy.nodes) {
@@ -758,6 +942,7 @@ describe("canonical taxonomy bundle", () => {
       }
     }
     expect(selfServiceNode?.description).toContain("Evidence review pending")
+    expect(cocapbacNode?.description).toContain("Evidence review pending")
     const behavioralBiometricsNode = taxonomy.nodes.find(
       (node) => node.id === "n-behavioral-biometrics"
     )

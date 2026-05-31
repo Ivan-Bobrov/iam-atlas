@@ -72,6 +72,14 @@ const targetCanonicalNodeIds = [
   "n-capac",
   "n-cocapbac",
   "n-fedcac",
+  "n-by-model-specific-rules",
+  "n-blp",
+  "n-biba",
+  "n-lipner",
+  "n-clark-wilson",
+  "n-cw",
+  "n-mls-database",
+  "n-lbac",
   "n-identity-management",
   "n-identity-provisioning",
   "n-identity-registration",
@@ -219,6 +227,73 @@ const accessControlExplicitAssignmentBranchNodeExpectations = [
     },
     id: "n-fedcac",
     parentId: "n-capac",
+  },
+] as const
+
+const accessControlModelSpecificRulesBranchNodeExpectations = [
+  {
+    anchorSource: {
+      cite: "Mohamed et al., 2022",
+      url: "https://doi.org/10.1108/IJWIS-04-2022-0077",
+    },
+    id: "n-by-model-specific-rules",
+    parentId: "n-access-control",
+  },
+  {
+    anchorSource: {
+      cite: "Bell and La Padula, 1976",
+      url: "https://doi.org/10.21236/ADA023588",
+    },
+    id: "n-blp",
+    parentId: "n-by-model-specific-rules",
+  },
+  {
+    anchorSource: {
+      cite: "Biba, 1977",
+      url: "https://apps.dtic.mil/sti/tr/pdf/ADA039324.pdf",
+    },
+    id: "n-biba",
+    parentId: "n-by-model-specific-rules",
+  },
+  {
+    anchorSource: {
+      cite: "Lipner, 1982",
+      url: "https://doi.org/10.1109/SP.1982.10022",
+    },
+    id: "n-lipner",
+    parentId: "n-by-model-specific-rules",
+  },
+  {
+    anchorSource: {
+      cite: "Clark and Wilson, 1987",
+      url: "https://doi.org/10.1109/SP.1987.10001",
+    },
+    id: "n-clark-wilson",
+    parentId: "n-by-model-specific-rules",
+  },
+  {
+    anchorSource: {
+      cite: "Brewer and Nash, 1989",
+      url: "https://doi.org/10.1109/SECPRI.1989.36295",
+    },
+    id: "n-cw",
+    parentId: "n-by-model-specific-rules",
+  },
+  {
+    anchorSource: {
+      cite: "Keefe et al., 1993",
+      url: "https://doi.org/10.1109/69.250090",
+    },
+    id: "n-mls-database",
+    parentId: "n-by-model-specific-rules",
+  },
+  {
+    anchorSource: {
+      cite: "Saravanan and Umamakeswari, 2021",
+      url: "https://doi.org/10.1016/j.cose.2020.102074",
+    },
+    id: "n-lbac",
+    parentId: "n-by-model-specific-rules",
   },
 ] as const
 
@@ -673,6 +748,20 @@ describe("canonical taxonomy bundle", () => {
     const capacNode = taxonomy.nodes.find((node) => node.id === "n-capac")
     const cocapbacNode = taxonomy.nodes.find((node) => node.id === "n-cocapbac")
     const fedcacNode = taxonomy.nodes.find((node) => node.id === "n-fedcac")
+    const byModelSpecificRulesNode = taxonomy.nodes.find(
+      (node) => node.id === "n-by-model-specific-rules"
+    )
+    const blpNode = taxonomy.nodes.find((node) => node.id === "n-blp")
+    const bibaNode = taxonomy.nodes.find((node) => node.id === "n-biba")
+    const lipnerNode = taxonomy.nodes.find((node) => node.id === "n-lipner")
+    const clarkWilsonNode = taxonomy.nodes.find(
+      (node) => node.id === "n-clark-wilson"
+    )
+    const cwNode = taxonomy.nodes.find((node) => node.id === "n-cw")
+    const mlsDatabaseNode = taxonomy.nodes.find(
+      (node) => node.id === "n-mls-database"
+    )
+    const lbacNode = taxonomy.nodes.find((node) => node.id === "n-lbac")
     const dacNode = taxonomy.nodes.find((node) => node.id === "n-dac")
     const hybridNode = taxonomy.nodes.find((node) => node.id === "n-hybrid")
     const orgconNode = taxonomy.nodes.find((node) => node.id === "n-orgcon")
@@ -692,7 +781,7 @@ describe("canonical taxonomy bundle", () => {
     })
     expect(taxonomy.revision.length).toBeGreaterThan(0)
     expect(Number.isNaN(Date.parse(taxonomy.updatedAt))).toBe(false)
-    expect(taxonomy.nodes).toHaveLength(84)
+    expect(taxonomy.nodes).toHaveLength(92)
     expect(taxonomy.nodes.some((node) => node.id === taxonomy.rootNodeId)).toBe(
       true
     )
@@ -711,6 +800,11 @@ describe("canonical taxonomy bundle", () => {
       ).toMatchObject(expectedNode)
     }
     for (const expectedNode of accessControlExplicitAssignmentBranchNodeExpectations) {
+      expect(
+        taxonomy.nodes.find((node) => node.id === expectedNode.id)
+      ).toMatchObject(expectedNode)
+    }
+    for (const expectedNode of accessControlModelSpecificRulesBranchNodeExpectations) {
       expect(
         taxonomy.nodes.find((node) => node.id === expectedNode.id)
       ).toMatchObject(expectedNode)
@@ -929,6 +1023,91 @@ describe("canonical taxonomy bundle", () => {
     )
     expect(fedcacNode?.description).toContain("capability tokens")
     expect(fedcacNode?.description).toContain("local service-provider")
+    expect(byModelSpecificRulesNode?.supportingSources).toEqual([])
+    expect(blpNode?.supportingSources).toEqual([
+      {
+        cite: "Mohamed et al., 2022",
+        url: "https://doi.org/10.1108/IJWIS-04-2022-0077",
+      },
+      {
+        cite: "Shan et al., 2018",
+        url: "https://doi.org/10.1109/TAFGEN.2018.8580489",
+      },
+      {
+        cite: "Parkinson and Khan, 2023",
+        url: "https://doi.org/10.1145/3533703",
+      },
+      {
+        cite: "Sahafizadeh and Parsa, 2010",
+        url: "https://doi.org/10.1109/ICFCC.2010.5497850",
+      },
+      {
+        cite: "Golightly et al., 2023",
+        url: "https://doi.org/10.1016/j.csa.2023.100015",
+      },
+    ])
+    expect(bibaNode?.supportingSources).toEqual([
+      {
+        cite: "Mohamed et al., 2022",
+        url: "https://doi.org/10.1108/IJWIS-04-2022-0077",
+      },
+      {
+        cite: "Golightly et al., 2023",
+        url: "https://doi.org/10.1016/j.csa.2023.100015",
+      },
+    ])
+    expect(lipnerNode?.supportingSources).toEqual([
+      {
+        cite: "Mohamed et al., 2022",
+        url: "https://doi.org/10.1108/IJWIS-04-2022-0077",
+      },
+    ])
+    expect(clarkWilsonNode?.supportingSources).toEqual([
+      {
+        cite: "Mohamed et al., 2022",
+        url: "https://doi.org/10.1108/IJWIS-04-2022-0077",
+      },
+    ])
+    expect(cwNode?.supportingSources).toEqual([
+      {
+        cite: "Mohamed et al., 2022",
+        url: "https://doi.org/10.1108/IJWIS-04-2022-0077",
+      },
+    ])
+    expect(mlsDatabaseNode?.supportingSources).toEqual([
+      {
+        cite: "Mohamed et al., 2022",
+        url: "https://doi.org/10.1108/IJWIS-04-2022-0077",
+      },
+      {
+        cite: "Sahafizadeh and Parsa, 2010",
+        url: "https://doi.org/10.1109/ICFCC.2010.5497850",
+      },
+    ])
+    expect(lbacNode?.supportingSources).toEqual([
+      {
+        cite: "Golightly et al., 2023",
+        url: "https://doi.org/10.1016/j.csa.2023.100015",
+      },
+    ])
+    expect(byModelSpecificRulesNode?.description).toMatch(/predefined rules/)
+    expect(byModelSpecificRulesNode?.description).toMatch(/grants|denies/)
+    expect(blpNode?.description).toContain("security levels")
+    expect(blpNode?.description).toMatch(/simple security|\*-property/)
+    expect(bibaNode?.description).toContain("integrity")
+    expect(bibaNode?.description).toContain("mandatory integrity policies")
+    expect(lipnerNode?.description).toContain("commercial applications")
+    expect(lipnerNode?.description).toMatch(/lattice|integrity/)
+    expect(clarkWilsonNode?.description).toContain("well-formed transactions")
+    expect(clarkWilsonNode?.description).toContain("constrained data items")
+    expect(clarkWilsonNode?.description).toContain("separation of duty")
+    expect(cwNode?.description).toContain("Chinese Wall security policy")
+    expect(mlsDatabaseNode?.description).toContain(
+      "multilevel-secure database management systems"
+    )
+    expect(lbacNode?.description).toMatch(
+      /lattice-based access-control|lattice-based security/
+    )
     expect(new Set(shortLabels).size).toBe(shortLabels.length)
     expect(new Set(fullLabels).size).toBe(fullLabels.length)
     for (const node of taxonomy.nodes) {

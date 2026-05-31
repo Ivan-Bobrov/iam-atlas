@@ -3,9 +3,9 @@
   "formatVersion": 1,
   "taxonomy": {
     "schemaVersion": 1,
-    "revision": "identity-access-control-explicit-assignment-branch-v1",
+    "revision": "identity-access-control-model-specific-rules-branch-v1",
     "rootNodeId": "n-iam",
-    "updatedAt": "2026-05-31T18:56:50Z",
+    "updatedAt": "2026-05-31T19:24:04Z",
     "nodes": [
       {
         "id": "n-iam",
@@ -1300,6 +1300,161 @@
           {
             "cite": "Wang et al., 2025",
             "url": "https://doi.org/10.1016/j.comnet.2025.111718"
+          }
+        ]
+      },
+      {
+        "id": "n-by-model-specific-rules",
+        "parentId": "n-access-control",
+        "shortLabel": "By Model-Specific Rules",
+        "fullLabel": "Access Control by Model-Specific Rules",
+        "description": "Access control by model-specific rules grants or denies subject access to resources through predefined rules that are built into the access-control model, following Mohamed et al.",
+        "anchorSource": {
+          "cite": "Mohamed et al., 2022",
+          "url": "https://doi.org/10.1108/IJWIS-04-2022-0077"
+        },
+        "supportingSources": []
+      },
+      {
+        "id": "n-blp",
+        "parentId": "n-by-model-specific-rules",
+        "shortLabel": "BLP",
+        "fullLabel": "Bell-LaPadula (BLP) Access Control Model",
+        "description": "BLP is a multilevel security model that uses subject and object security levels and properties such as simple security and the *-property to control information flow, following Bell and La Padula.",
+        "anchorSource": {
+          "cite": "Bell and La Padula, 1976",
+          "url": "https://doi.org/10.21236/ADA023588"
+        },
+        "supportingSources": [
+          {
+            "cite": "Mohamed et al., 2022",
+            "url": "https://doi.org/10.1108/IJWIS-04-2022-0077"
+          },
+          {
+            "cite": "Shan et al., 2018",
+            "url": "https://doi.org/10.1109/TAFGEN.2018.8580489"
+          },
+          {
+            "cite": "Parkinson and Khan, 2023",
+            "url": "https://doi.org/10.1145/3533703"
+          },
+          {
+            "cite": "Sahafizadeh and Parsa, 2010",
+            "url": "https://doi.org/10.1109/ICFCC.2010.5497850"
+          },
+          {
+            "cite": "Golightly et al., 2023",
+            "url": "https://doi.org/10.1016/j.csa.2023.100015"
+          }
+        ]
+      },
+      {
+        "id": "n-biba",
+        "parentId": "n-by-model-specific-rules",
+        "shortLabel": "Biba",
+        "fullLabel": "Biba Access Control Model",
+        "description": "Biba is an integrity-focused secure-system model that defines mandatory integrity policies such as low-water-mark, ring, and strict integrity policies, following Biba.",
+        "anchorSource": {
+          "cite": "Biba, 1977",
+          "url": "https://apps.dtic.mil/sti/tr/pdf/ADA039324.pdf"
+        },
+        "supportingSources": [
+          {
+            "cite": "Mohamed et al., 2022",
+            "url": "https://doi.org/10.1108/IJWIS-04-2022-0077"
+          },
+          {
+            "cite": "Golightly et al., 2023",
+            "url": "https://doi.org/10.1016/j.csa.2023.100015"
+          }
+        ]
+      },
+      {
+        "id": "n-lipner",
+        "parentId": "n-by-model-specific-rules",
+        "shortLabel": "Lipner",
+        "fullLabel": "Lipner Access Control Model",
+        "description": "Lipner adapts non-discretionary lattice controls to commercial applications and combines confidentiality and integrity considerations, following Lipner.",
+        "anchorSource": {
+          "cite": "Lipner, 1982",
+          "url": "https://doi.org/10.1109/SP.1982.10022"
+        },
+        "supportingSources": [
+          {
+            "cite": "Mohamed et al., 2022",
+            "url": "https://doi.org/10.1108/IJWIS-04-2022-0077"
+          }
+        ]
+      },
+      {
+        "id": "n-clark-wilson",
+        "parentId": "n-by-model-specific-rules",
+        "shortLabel": "Clark–Wilson",
+        "fullLabel": "Clark–Wilson Access Control Model",
+        "description": "Clark-Wilson is a commercial integrity model centered on well-formed transactions, constrained data items, and separation of duty, following Clark and Wilson.",
+        "anchorSource": {
+          "cite": "Clark and Wilson, 1987",
+          "url": "https://doi.org/10.1109/SP.1987.10001"
+        },
+        "supportingSources": [
+          {
+            "cite": "Mohamed et al., 2022",
+            "url": "https://doi.org/10.1108/IJWIS-04-2022-0077"
+          }
+        ]
+      },
+      {
+        "id": "n-cw",
+        "parentId": "n-by-model-specific-rules",
+        "shortLabel": "CW",
+        "fullLabel": "Chinese Wall (CW)",
+        "description": "CW is the Chinese Wall security policy for access control introduced by Brewer and Nash.",
+        "anchorSource": {
+          "cite": "Brewer and Nash, 1989",
+          "url": "https://doi.org/10.1109/SECPRI.1989.36295"
+        },
+        "supportingSources": [
+          {
+            "cite": "Mohamed et al., 2022",
+            "url": "https://doi.org/10.1108/IJWIS-04-2022-0077"
+          }
+        ]
+      },
+      {
+        "id": "n-mls-database",
+        "parentId": "n-by-model-specific-rules",
+        "shortLabel": "MLS Database",
+        "fullLabel": "Multi-Level Security (MLS) Database Access Control Model",
+        "description": "MLS Database covers multilevel-secure database management systems where concurrent transactions and contention for data access can affect security, following Keefe et al.",
+        "anchorSource": {
+          "cite": "Keefe et al., 1993",
+          "url": "https://doi.org/10.1109/69.250090"
+        },
+        "supportingSources": [
+          {
+            "cite": "Mohamed et al., 2022",
+            "url": "https://doi.org/10.1108/IJWIS-04-2022-0077"
+          },
+          {
+            "cite": "Sahafizadeh and Parsa, 2010",
+            "url": "https://doi.org/10.1109/ICFCC.2010.5497850"
+          }
+        ]
+      },
+      {
+        "id": "n-lbac",
+        "parentId": "n-by-model-specific-rules",
+        "shortLabel": "LBAC",
+        "fullLabel": "Lattice-Based Access Control (LBAC)",
+        "description": "LBAC uses a lattice-based access-control security technique to protect user data in cloud environments, following Saravanan and Umamakeswari.",
+        "anchorSource": {
+          "cite": "Saravanan and Umamakeswari, 2021",
+          "url": "https://doi.org/10.1016/j.cose.2020.102074"
+        },
+        "supportingSources": [
+          {
+            "cite": "Golightly et al., 2023",
+            "url": "https://doi.org/10.1016/j.csa.2023.100015"
           }
         ]
       },

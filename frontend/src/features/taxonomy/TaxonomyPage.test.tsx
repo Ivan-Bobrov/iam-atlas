@@ -483,6 +483,10 @@ describe("TaxonomyPage", () => {
     ).toBeVisible()
     expect(screen.getByText("Dynamic MFA")).toBeVisible()
     expect(screen.getByText("AuthZ")).toBeVisible()
+    expect(screen.getByText("DAC")).toBeVisible()
+    expect(screen.getByText("Hybrid")).toBeVisible()
+    expect(screen.getByText("ORGCON")).toBeVisible()
+    expect(screen.getByText("MAC")).toBeVisible()
     expect(screen.getByText("Identity Management")).toBeVisible()
     expect(screen.getByText("Identity Deprovisioning")).toBeVisible()
     expect(screen.getByText("Identity Maintenance")).toBeVisible()
@@ -501,12 +505,16 @@ describe("TaxonomyPage", () => {
     expect(collapseIamButton).toHaveAttribute("data-size", "icon-xs")
     expect(collapseIamButton).toHaveClass("!pointer-events-auto")
     expect(screen.getAllByTestId("react-flow-handle-target-top")).toHaveLength(
-      73
+      77
     )
     expect(
       screen.getAllByTestId("react-flow-handle-source-bottom")
-    ).toHaveLength(73)
+    ).toHaveLength(77)
     expect(screen.getByRole("button", { name: "Collapse AuthN" })).toBeVisible()
+    expect(screen.getByRole("button", { name: "Collapse AuthZ" })).toBeVisible()
+    expect(
+      screen.getByRole("button", { name: "Collapse Hybrid" })
+    ).toBeVisible()
     expect(screen.getByRole("button", { name: "Collapse 1FA" })).toBeVisible()
     expect(screen.getByRole("button", { name: "Collapse MFA" })).toBeVisible()
     expect(screen.getByRole("button", { name: "Collapse 2FA" })).toBeVisible()

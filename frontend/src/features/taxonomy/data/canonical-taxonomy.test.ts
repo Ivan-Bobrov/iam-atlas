@@ -60,6 +60,10 @@ const targetCanonicalNodeIds = [
   "n-heartbeats",
   "n-multi-modal-biometrics",
   "n-authz",
+  "n-dac",
+  "n-hybrid",
+  "n-orgcon",
+  "n-mac",
   "n-access-control",
   "n-identity-management",
   "n-identity-provisioning",
@@ -114,6 +118,41 @@ const accessManagementNodeExpectations = [
     },
     id: "n-access-control",
     parentId: "n-access-management",
+  },
+] as const
+
+const authzBranchNodeExpectations = [
+  {
+    anchorSource: {
+      cite: "Jordan, 1987",
+      url: "https://doi.org/10.21236/ADA392813",
+    },
+    id: "n-dac",
+    parentId: "n-authz",
+  },
+  {
+    anchorSource: {
+      cite: "Mohamed et al., 2022",
+      url: "https://doi.org/10.1108/IJWIS-04-2022-0077",
+    },
+    id: "n-hybrid",
+    parentId: "n-authz",
+  },
+  {
+    anchorSource: {
+      cite: "Abrams et al., 1991",
+      url: "https://csrc.nist.gov/files/pubs/conference/1991/10/01/proceedings-14th-national-computer-security-confer/final/docs/1991-14th-ncsc-proceedings-vol-1.pdf",
+    },
+    id: "n-orgcon",
+    parentId: "n-hybrid",
+  },
+  {
+    anchorSource: {
+      cite: "Hu et al., 2011",
+      url: "https://doi.org/10.1142/S021819401100513X",
+    },
+    id: "n-mac",
+    parentId: "n-authz",
   },
 ] as const
 
@@ -557,6 +596,10 @@ describe("canonical taxonomy bundle", () => {
     const accessControlNode = taxonomy.nodes.find(
       (node) => node.id === "n-access-control"
     )
+    const dacNode = taxonomy.nodes.find((node) => node.id === "n-dac")
+    const hybridNode = taxonomy.nodes.find((node) => node.id === "n-hybrid")
+    const orgconNode = taxonomy.nodes.find((node) => node.id === "n-orgcon")
+    const macNode = taxonomy.nodes.find((node) => node.id === "n-mac")
 
     expect(canonicalTaxonomyBundle).toMatchObject({
       format: "iam-atlas-canonical-taxonomy",
@@ -572,7 +615,7 @@ describe("canonical taxonomy bundle", () => {
     })
     expect(taxonomy.revision.length).toBeGreaterThan(0)
     expect(Number.isNaN(Date.parse(taxonomy.updatedAt))).toBe(false)
-    expect(taxonomy.nodes).toHaveLength(73)
+    expect(taxonomy.nodes).toHaveLength(77)
     expect(taxonomy.nodes.some((node) => node.id === taxonomy.rootNodeId)).toBe(
       true
     )
@@ -581,6 +624,11 @@ describe("canonical taxonomy bundle", () => {
       expect(nodeIds).not.toContain(removedNodeId)
     }
     for (const expectedNode of accessManagementNodeExpectations) {
+      expect(
+        taxonomy.nodes.find((node) => node.id === expectedNode.id)
+      ).toMatchObject(expectedNode)
+    }
+    for (const expectedNode of authzBranchNodeExpectations) {
       expect(
         taxonomy.nodes.find((node) => node.id === expectedNode.id)
       ).toMatchObject(expectedNode)
@@ -613,6 +661,90 @@ describe("canonical taxonomy bundle", () => {
         },
       ])
     )
+    expect(dacNode?.supportingSources).toEqual([
+      {
+        cite: "Kayes et al., 2020",
+        url: "https://doi.org/10.3390/s20092464",
+      },
+      {
+        cite: "Mohamed et al., 2022",
+        url: "https://doi.org/10.1108/IJWIS-04-2022-0077",
+      },
+      {
+        cite: "Shan et al., 2018",
+        url: "https://doi.org/10.1109/TAFGEN.2018.8580489",
+      },
+      {
+        cite: "Parkinson and Khan, 2023",
+        url: "https://doi.org/10.1145/3533703",
+      },
+      {
+        cite: "Díaz and Mendoza, 2025",
+        url: "https://doi.org/10.1016/j.iot.2024.101430",
+      },
+      {
+        cite: "Sifou et al., 2017",
+        url: "https://doi.org/10.1145/3141128.3141133",
+      },
+      {
+        cite: "Golightly et al., 2023",
+        url: "https://doi.org/10.1016/j.csa.2023.100015",
+      },
+    ])
+    expect(hybridNode?.supportingSources).toEqual([])
+    expect(orgconNode?.supportingSources).toEqual([
+      {
+        cite: "Mohamed et al., 2022",
+        url: "https://doi.org/10.1108/IJWIS-04-2022-0077",
+      },
+    ])
+    expect(macNode?.supportingSources).toEqual([
+      {
+        cite: "Kayes et al., 2020",
+        url: "https://doi.org/10.3390/s20092464",
+      },
+      {
+        cite: "Mohamed et al., 2022",
+        url: "https://doi.org/10.1108/IJWIS-04-2022-0077",
+      },
+      {
+        cite: "Shan et al., 2018",
+        url: "https://doi.org/10.1109/TAFGEN.2018.8580489",
+      },
+      {
+        cite: "Parkinson and Khan, 2023",
+        url: "https://doi.org/10.1145/3533703",
+      },
+      {
+        cite: "Sahafizadeh and Parsa, 2010",
+        url: "https://doi.org/10.1109/ICFCC.2010.5497850",
+      },
+      {
+        cite: "Díaz and Mendoza, 2025",
+        url: "https://doi.org/10.1016/j.iot.2024.101430",
+      },
+      {
+        cite: "Sifou et al., 2017",
+        url: "https://doi.org/10.1145/3141128.3141133",
+      },
+      {
+        cite: "Golightly et al., 2023",
+        url: "https://doi.org/10.1016/j.csa.2023.100015",
+      },
+    ])
+    expect(dacNode?.description).toMatch(
+      /capabilities|profiles|access control lists|protection bits|owner-controlled permissions/
+    )
+    expect(hybridNode?.description).toMatch(/discretionary|mandatory|hybrid/)
+    expect(hybridNode?.description).toContain("authorization")
+    expect(orgconNode?.description).toContain(
+      "generalized framework for access control"
+    )
+    expect(orgconNode?.description).toContain("ORGCON")
+    expect(macNode?.description).toContain("users or processes")
+    expect(macNode?.description).toContain("resources")
+    expect(macNode?.description).toMatch(/policies|models/)
+    expect(macNode?.description).toContain("security properties")
     expect(new Set(shortLabels).size).toBe(shortLabels.length)
     expect(new Set(fullLabels).size).toBe(fullLabels.length)
     for (const node of taxonomy.nodes) {

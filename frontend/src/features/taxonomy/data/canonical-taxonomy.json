@@ -3,9 +3,9 @@
   "formatVersion": 1,
   "taxonomy": {
     "schemaVersion": 1,
-    "revision": "identity-access-authn-mfa-evidence-cleanup-v1",
+    "revision": "identity-access-authz-branch-v1",
     "rootNodeId": "n-iam",
-    "updatedAt": "2026-05-31T18:15:58Z",
+    "updatedAt": "2026-05-31T18:26:14Z",
     "nodes": [
       {
         "id": "n-iam",
@@ -994,6 +994,121 @@
           {
             "cite": "Habiba et al., 2014",
             "url": "https://doi.org/10.1186/s40294-014-0005-9"
+          }
+        ]
+      },
+      {
+        "id": "n-dac",
+        "parentId": "n-authz",
+        "shortLabel": "DAC",
+        "fullLabel": "Discretionary Access Control (DAC) Authorization Strategy",
+        "description": "Discretionary access control covers trusted-system mechanisms such as capabilities, profiles, access control lists, protection bits, and owner-controlled permissions, following Jordan.",
+        "anchorSource": {
+          "cite": "Jordan, 1987",
+          "url": "https://doi.org/10.21236/ADA392813"
+        },
+        "supportingSources": [
+          {
+            "cite": "Kayes et al., 2020",
+            "url": "https://doi.org/10.3390/s20092464"
+          },
+          {
+            "cite": "Mohamed et al., 2022",
+            "url": "https://doi.org/10.1108/IJWIS-04-2022-0077"
+          },
+          {
+            "cite": "Shan et al., 2018",
+            "url": "https://doi.org/10.1109/TAFGEN.2018.8580489"
+          },
+          {
+            "cite": "Parkinson and Khan, 2023",
+            "url": "https://doi.org/10.1145/3533703"
+          },
+          {
+            "cite": "Díaz and Mendoza, 2025",
+            "url": "https://doi.org/10.1016/j.iot.2024.101430"
+          },
+          {
+            "cite": "Sifou et al., 2017",
+            "url": "https://doi.org/10.1145/3141128.3141133"
+          },
+          {
+            "cite": "Golightly et al., 2023",
+            "url": "https://doi.org/10.1016/j.csa.2023.100015"
+          }
+        ]
+      },
+      {
+        "id": "n-hybrid",
+        "parentId": "n-authz",
+        "shortLabel": "Hybrid",
+        "fullLabel": "Hybrid Authorization Strategy",
+        "description": "Hybrid authorization strategy covers authorization approaches that combine discretionary, mandatory, or other strategy families, following Mohamed et al.'s authorization-strategy classification.",
+        "anchorSource": {
+          "cite": "Mohamed et al., 2022",
+          "url": "https://doi.org/10.1108/IJWIS-04-2022-0077"
+        },
+        "supportingSources": []
+      },
+      {
+        "id": "n-orgcon",
+        "parentId": "n-hybrid",
+        "shortLabel": "ORGCON",
+        "fullLabel": "Organization Controlled (ORGCON) Authorization Policy",
+        "description": "ORGCON is an organization-controlled access-control policy prototyped within the generalized framework for access control, following Abrams et al.",
+        "anchorSource": {
+          "cite": "Abrams et al., 1991",
+          "url": "https://csrc.nist.gov/files/pubs/conference/1991/10/01/proceedings-14th-national-computer-security-confer/final/docs/1991-14th-ncsc-proceedings-vol-1.pdf"
+        },
+        "supportingSources": [
+          {
+            "cite": "Mohamed et al., 2022",
+            "url": "https://doi.org/10.1108/IJWIS-04-2022-0077"
+          }
+        ]
+      },
+      {
+        "id": "n-mac",
+        "parentId": "n-authz",
+        "shortLabel": "MAC",
+        "fullLabel": "Mandatory Access Control (MAC) Authorization Strategy",
+        "description": "Mandatory access control mechanisms control which users or processes have access to resources in a system and use policy models to specify required security properties, following Hu et al.",
+        "anchorSource": {
+          "cite": "Hu et al., 2011",
+          "url": "https://doi.org/10.1142/S021819401100513X"
+        },
+        "supportingSources": [
+          {
+            "cite": "Kayes et al., 2020",
+            "url": "https://doi.org/10.3390/s20092464"
+          },
+          {
+            "cite": "Mohamed et al., 2022",
+            "url": "https://doi.org/10.1108/IJWIS-04-2022-0077"
+          },
+          {
+            "cite": "Shan et al., 2018",
+            "url": "https://doi.org/10.1109/TAFGEN.2018.8580489"
+          },
+          {
+            "cite": "Parkinson and Khan, 2023",
+            "url": "https://doi.org/10.1145/3533703"
+          },
+          {
+            "cite": "Sahafizadeh and Parsa, 2010",
+            "url": "https://doi.org/10.1109/ICFCC.2010.5497850"
+          },
+          {
+            "cite": "Díaz and Mendoza, 2025",
+            "url": "https://doi.org/10.1016/j.iot.2024.101430"
+          },
+          {
+            "cite": "Sifou et al., 2017",
+            "url": "https://doi.org/10.1145/3141128.3141133"
+          },
+          {
+            "cite": "Golightly et al., 2023",
+            "url": "https://doi.org/10.1016/j.csa.2023.100015"
           }
         ]
       },

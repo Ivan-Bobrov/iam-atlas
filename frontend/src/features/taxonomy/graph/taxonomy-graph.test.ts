@@ -75,6 +75,9 @@ describe("deriveTaxonomyGraph", () => {
       "n-identity-provisioning",
       "n-1fa",
       "n-mfa",
+      "n-dac",
+      "n-hybrid",
+      "n-mac",
       "n-identity-revocation",
       "n-identity-retrieval",
       "n-identity-storage",
@@ -89,6 +92,7 @@ describe("deriveTaxonomyGraph", () => {
       "n-2fa",
       "n-3fa",
       "n-dynamic-mfa",
+      "n-orgcon",
       "n-automated-approval",
       "n-conditional-approval",
       "n-group-approval",
@@ -192,6 +196,21 @@ describe("deriveTaxonomyGraph", () => {
         target: "n-mfa",
       },
       {
+        id: "n-authz->n-dac",
+        source: "n-authz",
+        target: "n-dac",
+      },
+      {
+        id: "n-authz->n-hybrid",
+        source: "n-authz",
+        target: "n-hybrid",
+      },
+      {
+        id: "n-authz->n-mac",
+        source: "n-authz",
+        target: "n-mac",
+      },
+      {
         id: "n-identity-deprovisioning->n-identity-revocation",
         source: "n-identity-deprovisioning",
         target: "n-identity-revocation",
@@ -260,6 +279,11 @@ describe("deriveTaxonomyGraph", () => {
         id: "n-mfa->n-dynamic-mfa",
         source: "n-mfa",
         target: "n-dynamic-mfa",
+      },
+      {
+        id: "n-hybrid->n-orgcon",
+        source: "n-hybrid",
+        target: "n-orgcon",
       },
       {
         id: "n-operation-approval->n-automated-approval",
@@ -503,8 +527,8 @@ describe("deriveTaxonomyGraph", () => {
       },
     ])
 
-    expect(graph.nodes).toHaveLength(73)
-    expect(graph.edges).toHaveLength(72)
+    expect(graph.nodes).toHaveLength(77)
+    expect(graph.edges).toHaveLength(76)
     expect(getGraphNode(graph.nodes, "n-iam")).toMatchObject({
       connectable: false,
       data: {
@@ -529,172 +553,188 @@ describe("deriveTaxonomyGraph", () => {
     })
     expect(getGraphNode(graph.nodes, "n-identity-management").position).toEqual(
       {
-        x: 2493.75,
+        x: 2261.875,
         y: 150,
       }
     )
     expect(getGraphNode(graph.nodes, "n-access-management").position).toEqual({
-      x: -2493.75,
+      x: -2261.875,
       y: 150,
     })
     expect(getGraphNode(graph.nodes, "n-access-control").position).toEqual({
-      x: -2773.75,
+      x: -4685.625,
       y: 300,
     })
     expect(getGraphNode(graph.nodes, "n-authn").position).toEqual({
-      x: -2493.75,
+      x: -4405.625,
       y: 300,
     })
     expect(getGraphNode(graph.nodes, "n-authz").position).toEqual({
-      x: -2213.75,
+      x: 161.875,
       y: 300,
     })
+    expect(getGraphNode(graph.nodes, "n-dac").position).toEqual({
+      x: -118.125,
+      y: 450,
+    })
+    expect(getGraphNode(graph.nodes, "n-hybrid").position).toEqual({
+      x: 161.875,
+      y: 450,
+    })
+    expect(getGraphNode(graph.nodes, "n-mac").position).toEqual({
+      x: 441.875,
+      y: 450,
+    })
+    expect(getGraphNode(graph.nodes, "n-orgcon").position).toEqual({
+      x: 161.875,
+      y: 600,
+    })
     expect(getGraphNode(graph.nodes, "n-1fa").position).toEqual({
-      x: -5276.25,
+      x: -7188.125,
       y: 450,
     })
     expect(getGraphNode(graph.nodes, "n-mfa").position).toEqual({
-      x: 288.75,
+      x: -1623.125,
       y: 450,
     })
     expect(
       getGraphNode(graph.nodes, "n-identity-deprovisioning").position
     ).toEqual({
-      x: 1233.75,
+      x: 1001.875,
       y: 300,
     })
     expect(
       getGraphNode(graph.nodes, "n-identity-maintenance").position
     ).toEqual({
-      x: 2493.75,
+      x: 2261.875,
       y: 300,
     })
     expect(
       getGraphNode(graph.nodes, "n-identity-provisioning").position
     ).toEqual({
-      x: 3753.75,
+      x: 3521.875,
       y: 300,
     })
     expect(getGraphNode(graph.nodes, "n-identity-retrieval").position).toEqual({
-      x: 1793.75,
+      x: 1561.875,
       y: 450,
     })
     expect(getGraphNode(graph.nodes, "n-operation-approval").position).toEqual({
-      x: 2633.75,
+      x: 2401.875,
       y: 450,
     })
     expect(
       getGraphNode(graph.nodes, "n-single-level-approval").position
     ).toEqual({
-      x: 3193.75,
+      x: 2961.875,
       y: 600,
     })
     expect(getGraphNode(graph.nodes, "n-by-inherence").position).toEqual({
-      x: -7446.25,
+      x: -9358.125,
       y: 600,
     })
     expect(getGraphNode(graph.nodes, "n-by-knowledge").position).toEqual({
-      x: -4786.25,
+      x: -6698.125,
       y: 600,
     })
     expect(getGraphNode(graph.nodes, "n-by-possession").position).toEqual({
-      x: -3106.25,
+      x: -5018.125,
       y: 600,
     })
     expect(getGraphNode(graph.nodes, "n-2fa").position).toEqual({
-      x: -936.25,
+      x: -2848.125,
       y: 600,
     })
     expect(getGraphNode(graph.nodes, "n-3fa").position).toEqual({
-      x: 1233.75,
+      x: -678.125,
       y: 600,
     })
     expect(getGraphNode(graph.nodes, "n-dynamic-mfa").position).toEqual({
-      x: 1513.75,
+      x: -398.125,
       y: 600,
     })
     expect(
       getGraphNode(graph.nodes, "n-behavioral-biometrics").position
     ).toEqual({
-      x: -8706.25,
+      x: -10618.125,
       y: 750,
     })
     expect(
       getGraphNode(graph.nodes, "n-bio-signal-biometrics").position
     ).toEqual({
-      x: -7586.25,
+      x: -9498.125,
       y: 750,
     })
     expect(
       getGraphNode(graph.nodes, "n-multi-modal-biometrics").position
     ).toEqual({
-      x: -6886.25,
+      x: -8798.125,
       y: 750,
     })
     expect(
       getGraphNode(graph.nodes, "n-physiological-biometrics").position
     ).toEqual({
-      x: -6186.25,
+      x: -8098.125,
       y: 750,
     })
     expect(
       getGraphNode(graph.nodes, "n-cognitive-authentication").position
     ).toEqual({
-      x: -5346.25,
+      x: -7258.125,
       y: 750,
     })
     expect(getGraphNode(graph.nodes, "n-passwords").position).toEqual({
-      x: -4786.25,
+      x: -6698.125,
       y: 750,
     })
     expect(getGraphNode(graph.nodes, "n-certificate-based").position).toEqual({
-      x: -3666.25,
+      x: -5578.125,
       y: 750,
     })
     expect(getGraphNode(graph.nodes, "n-id-based").position).toEqual({
-      x: -3106.25,
+      x: -5018.125,
       y: 750,
     })
     expect(
       getGraphNode(graph.nodes, "n-by-knowledge-and-inherence").position
     ).toEqual({
-      x: -1986.25,
+      x: -3898.125,
       y: 750,
     })
     expect(
       getGraphNode(graph.nodes, "n-by-knowledge-and-possession").position
     ).toEqual({
-      x: -1006.25,
+      x: -2918.125,
       y: 750,
     })
     expect(
       getGraphNode(graph.nodes, "n-by-possession-and-inherence").position
     ).toEqual({
-      x: 113.75,
+      x: -1798.125,
       y: 750,
     })
     expect(
       getGraphNode(graph.nodes, "n-by-knowledge-and-possession-and-inherence")
         .position
     ).toEqual({
-      x: 1233.75,
+      x: -678.125,
       y: 750,
     })
     expect(getGraphNode(graph.nodes, "n-text-passwords").position).toEqual({
-      x: -4646.25,
+      x: -6558.125,
       y: 900,
     })
     expect(
       getGraphNode(graph.nodes, "n-text-passwords-and-id-based").position
     ).toEqual({
-      x: -1286.25,
+      x: -3198.125,
       y: 900,
     })
     expect(graph.nodes.map((node) => node.data.visualState)).toEqual(
-      Array.from({ length: 73 }, () => "default")
+      Array.from({ length: 77 }, () => "default")
     )
     expect(graph.edges.map((edge) => edge.data?.visualState)).toEqual(
-      Array.from({ length: 72 }, () => "default")
+      Array.from({ length: 76 }, () => "default")
     )
   })
 
@@ -772,12 +812,12 @@ describe("deriveTaxonomyGraph", () => {
       graph.nodes
         .filter((node) => node.id !== "n-iam")
         .map((node) => node.data.visualState)
-    ).toEqual(Array.from({ length: 72 }, () => "dimmed"))
+    ).toEqual(Array.from({ length: 76 }, () => "dimmed"))
     expect(graph.edges.map((edge) => edge.data?.visualState)).toEqual(
-      Array.from({ length: 72 }, () => "dimmed")
+      Array.from({ length: 76 }, () => "dimmed")
     )
     expect(graph.edges.map((edge) => edge.style?.opacity)).toEqual(
-      Array.from({ length: 72 }, () => 0.2)
+      Array.from({ length: 76 }, () => 0.2)
     )
   })
 

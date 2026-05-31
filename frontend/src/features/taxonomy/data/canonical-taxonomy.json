@@ -3,9 +3,9 @@
   "formatVersion": 1,
   "taxonomy": {
     "schemaVersion": 1,
-    "revision": "identity-access-authn-1fa-branches-v1",
+    "revision": "identity-access-authn-1fa-inherence-evidence-cleanup-v1",
     "rootNodeId": "n-iam",
-    "updatedAt": "2026-05-31T16:56:22Z",
+    "updatedAt": "2026-05-31T17:35:49Z",
     "nodes": [
       {
         "id": "n-iam",
@@ -359,6 +359,309 @@
             "url": "https://doi.org/10.1016/j.comnet.2025.111718"
           }
         ]
+      },
+      {
+        "id": "n-by-inherence",
+        "parentId": "n-1fa",
+        "shortLabel": "By Inherence",
+        "fullLabel": "Authentication by Inherence",
+        "description": "Inherence-based authentication uses factors based on who the client is, with Velásquez et al. identifying biometrics such as face recognition, fingerprints, and keystroke dynamics as examples.",
+        "anchorSource": {
+          "cite": "Velásquez et al., 2018",
+          "url": "https://doi.org/10.1016/j.infsof.2017.09.012"
+        },
+        "supportingSources": [
+          {
+            "cite": "Huang et al., 2025",
+            "url": "https://doi.org/10.1145/3773365.3773617"
+          },
+          {
+            "cite": "Habiba et al., 2014",
+            "url": "https://doi.org/10.1186/s40294-014-0005-9"
+          }
+        ]
+      },
+      {
+        "id": "n-physiological-biometrics",
+        "parentId": "n-by-inherence",
+        "shortLabel": "Physiological Biometrics",
+        "fullLabel": "Physiological Biometrics",
+        "description": "Physiological biometrics group inherence-factor biometric schemes such as face, fingerprint, iris, palmprint, knuckleprint, and voice-pattern techniques listed by Velásquez et al.",
+        "anchorSource": {
+          "cite": "Velásquez et al., 2018",
+          "url": "https://doi.org/10.1016/j.infsof.2017.09.012"
+        },
+        "supportingSources": [
+          {
+            "cite": "Huang et al., 2025",
+            "url": "https://doi.org/10.1145/3773365.3773617"
+          },
+          {
+            "cite": "Wang et al., 2025",
+            "url": "https://doi.org/10.1016/j.comnet.2025.111718"
+          },
+          {
+            "cite": "Habiba et al., 2014",
+            "url": "https://doi.org/10.1186/s40294-014-0005-9"
+          }
+        ]
+      },
+      {
+        "id": "n-face-biometrics",
+        "parentId": "n-physiological-biometrics",
+        "shortLabel": "Face Biometrics",
+        "fullLabel": "Face Biometrics",
+        "description": "Face biometrics cover recognition of faces by humans or machines, grounded in Chellappa et al.'s survey of face-recognition techniques and applications.",
+        "anchorSource": {
+          "cite": "Chellappa et al., 1995",
+          "url": "https://doi.org/10.1109/5.381842"
+        },
+        "supportingSources": [
+          {
+            "cite": "Velásquez et al., 2018",
+            "url": "https://doi.org/10.1016/j.infsof.2017.09.012"
+          }
+        ]
+      },
+      {
+        "id": "n-fingerprints",
+        "parentId": "n-physiological-biometrics",
+        "shortLabel": "Fingerprints",
+        "fullLabel": "Fingerprints",
+        "description": "Fingerprint biometrics use fingerprint features for identity authentication, following Jain et al.'s fingerprint-based identity-authentication system.",
+        "anchorSource": {
+          "cite": "Jain et al., 1997",
+          "url": "https://doi.org/10.1109/5.628674"
+        },
+        "supportingSources": [
+          {
+            "cite": "Velásquez et al., 2018",
+            "url": "https://doi.org/10.1016/j.infsof.2017.09.012"
+          },
+          {
+            "cite": "Habiba et al., 2014",
+            "url": "https://doi.org/10.1186/s40294-014-0005-9"
+          }
+        ]
+      },
+      {
+        "id": "n-iris-biometrics",
+        "parentId": "n-physiological-biometrics",
+        "shortLabel": "Iris Biometrics",
+        "fullLabel": "Iris Biometrics",
+        "description": "Iris biometrics use visual recognition of persons through iris-pattern statistical independence, following Daugman.",
+        "anchorSource": {
+          "cite": "Daugman, 1993",
+          "url": "https://doi.org/10.1109/34.244676"
+        },
+        "supportingSources": [
+          {
+            "cite": "Velásquez et al., 2018",
+            "url": "https://doi.org/10.1016/j.infsof.2017.09.012"
+          },
+          {
+            "cite": "Habiba et al., 2014",
+            "url": "https://doi.org/10.1186/s40294-014-0005-9"
+          }
+        ]
+      },
+      {
+        "id": "n-palmprint-biometrics",
+        "parentId": "n-physiological-biometrics",
+        "shortLabel": "Palmprint Biometrics",
+        "fullLabel": "Palmprint Biometrics",
+        "description": "Palmprint biometrics use palmprint features for automated personal identification, following Shu's palmprint-identification work.",
+        "anchorSource": {
+          "cite": "Shu, 1998",
+          "url": "https://doi.org/10.1117/1.601756"
+        },
+        "supportingSources": [
+          {
+            "cite": "Velásquez et al., 2018",
+            "url": "https://doi.org/10.1016/j.infsof.2017.09.012"
+          }
+        ]
+      },
+      {
+        "id": "n-knuckleprint-biometrics",
+        "parentId": "n-physiological-biometrics",
+        "shortLabel": "Knuckleprint Biometrics",
+        "fullLabel": "Knuckleprint Biometrics",
+        "description": "Knuckleprint biometrics use finger-knuckle-print patterns as a biometric identifier for personal identity authentication, following Zhang et al.",
+        "anchorSource": {
+          "cite": "Zhang et al., 2009",
+          "url": "https://doi.org/10.1109/ICIP.2009.5413734"
+        },
+        "supportingSources": [
+          {
+            "cite": "Velásquez et al., 2018",
+            "url": "https://doi.org/10.1016/j.infsof.2017.09.012"
+          }
+        ]
+      },
+      {
+        "id": "n-voice-patterns",
+        "parentId": "n-physiological-biometrics",
+        "shortLabel": "Voice Patterns",
+        "fullLabel": "Voice Patterns",
+        "description": "Voice-pattern biometrics use speech processing to confirm or reject a speaker's purported identity, following Das and Mohn's automatic speaker verification work.",
+        "anchorSource": {
+          "cite": "Das and Mohn, 1971",
+          "url": "https://doi.org/10.1109/TAU.1971.1162158"
+        },
+        "supportingSources": [
+          {
+            "cite": "Habiba et al., 2014",
+            "url": "https://doi.org/10.1186/s40294-014-0005-9"
+          }
+        ]
+      },
+      {
+        "id": "n-behavioral-biometrics",
+        "parentId": "n-by-inherence",
+        "shortLabel": "Behavioral Biometrics",
+        "fullLabel": "Behavioral Biometrics",
+        "description": "Behavioral biometrics verify identity by analyzing behavior patterns such as typing speed, mouse movement trajectories, and touch-screen operation habits, following Huang et al.'s behavior-based authentication discussion.",
+        "anchorSource": {
+          "cite": "Huang et al., 2025",
+          "url": "https://doi.org/10.1145/3773365.3773617"
+        },
+        "supportingSources": [
+          {
+            "cite": "Velásquez et al., 2018",
+            "url": "https://doi.org/10.1016/j.infsof.2017.09.012"
+          },
+          {
+            "cite": "Wang et al., 2025",
+            "url": "https://doi.org/10.1016/j.comnet.2025.111718"
+          }
+        ]
+      },
+      {
+        "id": "n-keystroke-biometrics",
+        "parentId": "n-behavioral-biometrics",
+        "shortLabel": "Keystroke Biometrics",
+        "fullLabel": "Keystroke Biometrics",
+        "description": "Keystroke biometrics verify identity from keyboard characteristics and typing patterns, following Umphress and Williams' keyboard-characteristics work.",
+        "anchorSource": {
+          "cite": "Umphress and Williams, 1985",
+          "url": "https://doi.org/10.1016/S0020-7373(85)80036-5"
+        },
+        "supportingSources": [
+          {
+            "cite": "Velásquez et al., 2018",
+            "url": "https://doi.org/10.1016/j.infsof.2017.09.012"
+          }
+        ]
+      },
+      {
+        "id": "n-hand-gestures",
+        "parentId": "n-behavioral-biometrics",
+        "shortLabel": "Hand Gestures",
+        "fullLabel": "Hand Gestures",
+        "description": "Hand-gesture biometrics authenticate people using an arm-sweep action captured by an acceleration sensor, following Okumura et al.",
+        "anchorSource": {
+          "cite": "Okumura et al., 2006",
+          "url": "https://doi.org/10.1109/ISPACS.2006.364871"
+        },
+        "supportingSources": [
+          {
+            "cite": "Velásquez et al., 2018",
+            "url": "https://doi.org/10.1016/j.infsof.2017.09.012"
+          }
+        ]
+      },
+      {
+        "id": "n-touchstroke-biometrics",
+        "parentId": "n-behavioral-biometrics",
+        "shortLabel": "Touchstroke Biometrics",
+        "fullLabel": "Touchstroke Biometrics",
+        "description": "Touchstroke biometrics build a smartphone authentication profile from touchscreen typing patterns and keystroke-style dynamics, following Kambourakis et al.",
+        "anchorSource": {
+          "cite": "Kambourakis et al., 2016",
+          "url": "https://doi.org/10.1002/sec.1061"
+        },
+        "supportingSources": [
+          {
+            "cite": "Velásquez et al., 2018",
+            "url": "https://doi.org/10.1016/j.infsof.2017.09.012"
+          }
+        ]
+      },
+      {
+        "id": "n-gait-biometrics",
+        "parentId": "n-behavioral-biometrics",
+        "shortLabel": "Gait Biometrics",
+        "fullLabel": "Gait Biometrics",
+        "description": "Gait biometrics use a person's walking pattern as a biometric signal, following Cunado et al.'s gait-recognition work.",
+        "anchorSource": {
+          "cite": "Cunado et al., 1997",
+          "url": "https://doi.org/10.1007/BFb0015984"
+        },
+        "supportingSources": [
+          {
+            "cite": "Velásquez et al., 2018",
+            "url": "https://doi.org/10.1016/j.infsof.2017.09.012"
+          }
+        ]
+      },
+      {
+        "id": "n-bio-signal-biometrics",
+        "parentId": "n-by-inherence",
+        "shortLabel": "Bio-signal Biometrics",
+        "fullLabel": "Bio-signal Biometrics",
+        "description": "Bio-signal biometrics group inherence-factor schemes based on signals such as brainwaves and heartbeats in Velásquez et al.'s authentication taxonomy.",
+        "anchorSource": {
+          "cite": "Velásquez et al., 2018",
+          "url": "https://doi.org/10.1016/j.infsof.2017.09.012"
+        },
+        "supportingSources": []
+      },
+      {
+        "id": "n-brainwaves",
+        "parentId": "n-bio-signal-biometrics",
+        "shortLabel": "Brainwaves",
+        "fullLabel": "Brainwaves",
+        "description": "Brainwave biometrics use EEG features for person identification, following Poulos et al.'s computational-geometry approach.",
+        "anchorSource": {
+          "cite": "Poulos et al., 1998",
+          "url": "https://ieeexplore.ieee.org/document/7089590"
+        },
+        "supportingSources": [
+          {
+            "cite": "Velásquez et al., 2018",
+            "url": "https://doi.org/10.1016/j.infsof.2017.09.012"
+          }
+        ]
+      },
+      {
+        "id": "n-heartbeats",
+        "parentId": "n-bio-signal-biometrics",
+        "shortLabel": "Heartbeats",
+        "fullLabel": "Heartbeats",
+        "description": "Heartbeat biometrics use electrocardiogram features for human identification, following Biel et al.",
+        "anchorSource": {
+          "cite": "Biel et al., 2001",
+          "url": "https://doi.org/10.1109/19.930458"
+        },
+        "supportingSources": [
+          {
+            "cite": "Velásquez et al., 2018",
+            "url": "https://doi.org/10.1016/j.infsof.2017.09.012"
+          }
+        ]
+      },
+      {
+        "id": "n-multi-modal-biometrics",
+        "parentId": "n-by-inherence",
+        "shortLabel": "Multi-Modal Biometrics",
+        "fullLabel": "Multi-Modal Biometrics",
+        "description": "Multi-modal biometrics combine multiple biometric modalities within inherence-factor authentication, following Velásquez et al.'s biometric scheme category.",
+        "anchorSource": {
+          "cite": "Velásquez et al., 2018",
+          "url": "https://doi.org/10.1016/j.infsof.2017.09.012"
+        },
+        "supportingSources": []
       },
       {
         "id": "n-authz",

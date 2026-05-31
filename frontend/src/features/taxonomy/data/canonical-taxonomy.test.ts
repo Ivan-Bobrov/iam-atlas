@@ -23,6 +23,23 @@ const targetCanonicalNodeIds = [
   "n-mobile-based",
   "n-certificate-based",
   "n-hardware-based",
+  "n-by-inherence",
+  "n-physiological-biometrics",
+  "n-face-biometrics",
+  "n-fingerprints",
+  "n-iris-biometrics",
+  "n-palmprint-biometrics",
+  "n-knuckleprint-biometrics",
+  "n-voice-patterns",
+  "n-behavioral-biometrics",
+  "n-keystroke-biometrics",
+  "n-hand-gestures",
+  "n-touchstroke-biometrics",
+  "n-gait-biometrics",
+  "n-bio-signal-biometrics",
+  "n-brainwaves",
+  "n-heartbeats",
+  "n-multi-modal-biometrics",
   "n-authz",
   "n-access-control",
   "n-identity-management",
@@ -207,6 +224,145 @@ const authnPossessionBranchNodeExpectations = [
   },
 ] as const
 
+const authnInherenceBranchNodeExpectations = [
+  {
+    anchorSource: {
+      cite: "Velásquez et al., 2018",
+      url: "https://doi.org/10.1016/j.infsof.2017.09.012",
+    },
+    id: "n-by-inherence",
+    parentId: "n-1fa",
+  },
+  {
+    anchorSource: {
+      cite: "Velásquez et al., 2018",
+      url: "https://doi.org/10.1016/j.infsof.2017.09.012",
+    },
+    id: "n-physiological-biometrics",
+    parentId: "n-by-inherence",
+  },
+  {
+    anchorSource: {
+      cite: "Chellappa et al., 1995",
+      url: "https://doi.org/10.1109/5.381842",
+    },
+    id: "n-face-biometrics",
+    parentId: "n-physiological-biometrics",
+  },
+  {
+    anchorSource: {
+      cite: "Jain et al., 1997",
+      url: "https://doi.org/10.1109/5.628674",
+    },
+    id: "n-fingerprints",
+    parentId: "n-physiological-biometrics",
+  },
+  {
+    anchorSource: {
+      cite: "Daugman, 1993",
+      url: "https://doi.org/10.1109/34.244676",
+    },
+    id: "n-iris-biometrics",
+    parentId: "n-physiological-biometrics",
+  },
+  {
+    anchorSource: {
+      cite: "Shu, 1998",
+      url: "https://doi.org/10.1117/1.601756",
+    },
+    id: "n-palmprint-biometrics",
+    parentId: "n-physiological-biometrics",
+  },
+  {
+    anchorSource: {
+      cite: "Zhang et al., 2009",
+      url: "https://doi.org/10.1109/ICIP.2009.5413734",
+    },
+    id: "n-knuckleprint-biometrics",
+    parentId: "n-physiological-biometrics",
+  },
+  {
+    anchorSource: {
+      cite: "Das and Mohn, 1971",
+      url: "https://doi.org/10.1109/TAU.1971.1162158",
+    },
+    id: "n-voice-patterns",
+    parentId: "n-physiological-biometrics",
+  },
+  {
+    anchorSource: {
+      cite: "Huang et al., 2025",
+      url: "https://doi.org/10.1145/3773365.3773617",
+    },
+    id: "n-behavioral-biometrics",
+    parentId: "n-by-inherence",
+  },
+  {
+    anchorSource: {
+      cite: "Umphress and Williams, 1985",
+      url: "https://doi.org/10.1016/S0020-7373(85)80036-5",
+    },
+    id: "n-keystroke-biometrics",
+    parentId: "n-behavioral-biometrics",
+  },
+  {
+    anchorSource: {
+      cite: "Okumura et al., 2006",
+      url: "https://doi.org/10.1109/ISPACS.2006.364871",
+    },
+    id: "n-hand-gestures",
+    parentId: "n-behavioral-biometrics",
+  },
+  {
+    anchorSource: {
+      cite: "Kambourakis et al., 2016",
+      url: "https://doi.org/10.1002/sec.1061",
+    },
+    id: "n-touchstroke-biometrics",
+    parentId: "n-behavioral-biometrics",
+  },
+  {
+    anchorSource: {
+      cite: "Cunado et al., 1997",
+      url: "https://doi.org/10.1007/BFb0015984",
+    },
+    id: "n-gait-biometrics",
+    parentId: "n-behavioral-biometrics",
+  },
+  {
+    anchorSource: {
+      cite: "Velásquez et al., 2018",
+      url: "https://doi.org/10.1016/j.infsof.2017.09.012",
+    },
+    id: "n-bio-signal-biometrics",
+    parentId: "n-by-inherence",
+  },
+  {
+    anchorSource: {
+      cite: "Poulos et al., 1998",
+      url: "https://ieeexplore.ieee.org/document/7089590",
+    },
+    id: "n-brainwaves",
+    parentId: "n-bio-signal-biometrics",
+  },
+  {
+    anchorSource: {
+      cite: "Biel et al., 2001",
+      url: "https://doi.org/10.1109/19.930458",
+    },
+    id: "n-heartbeats",
+    parentId: "n-bio-signal-biometrics",
+  },
+  {
+    anchorSource: {
+      cite: "Velásquez et al., 2018",
+      url: "https://doi.org/10.1016/j.infsof.2017.09.012",
+    },
+    id: "n-multi-modal-biometrics",
+    parentId: "n-by-inherence",
+  },
+] as const
+
 function expectAbsoluteUrl(url: string) {
   expect(() => new URL(url)).not.toThrow()
 }
@@ -242,7 +398,7 @@ describe("canonical taxonomy bundle", () => {
     })
     expect(taxonomy.revision.length).toBeGreaterThan(0)
     expect(Number.isNaN(Date.parse(taxonomy.updatedAt))).toBe(false)
-    expect(taxonomy.nodes).toHaveLength(37)
+    expect(taxonomy.nodes).toHaveLength(54)
     expect(taxonomy.nodes.some((node) => node.id === taxonomy.rootNodeId)).toBe(
       true
     )
@@ -261,6 +417,11 @@ describe("canonical taxonomy bundle", () => {
       ).toMatchObject(expectedNode)
     }
     for (const expectedNode of authnPossessionBranchNodeExpectations) {
+      expect(
+        taxonomy.nodes.find((node) => node.id === expectedNode.id)
+      ).toMatchObject(expectedNode)
+    }
+    for (const expectedNode of authnInherenceBranchNodeExpectations) {
       expect(
         taxonomy.nodes.find((node) => node.id === expectedNode.id)
       ).toMatchObject(expectedNode)
@@ -286,6 +447,17 @@ describe("canonical taxonomy bundle", () => {
       }
     }
     expect(selfServiceNode?.description).toContain("Evidence review pending")
+    const behavioralBiometricsNode = taxonomy.nodes.find(
+      (node) => node.id === "n-behavioral-biometrics"
+    )
+
+    expect(behavioralBiometricsNode?.description).not.toContain(
+      "Evidence review pending"
+    )
+    expect(behavioralBiometricsNode?.description).toContain("behavior patterns")
+    expect(behavioralBiometricsNode?.description).toContain(
+      "touch-screen operation habits"
+    )
     expect(initialTaxonomyNodes).toEqual(taxonomy.nodes)
     expect(initialTaxonomyNodes).toHaveLength(taxonomy.nodes.length)
   })

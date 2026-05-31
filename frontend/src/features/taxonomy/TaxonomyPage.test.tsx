@@ -438,6 +438,23 @@ describe("TaxonomyPage", () => {
     expect(screen.getByText("Mobile-Based")).toBeVisible()
     expect(screen.getByText("Certificate-Based")).toBeVisible()
     expect(screen.getByText("Hardware-Based")).toBeVisible()
+    expect(screen.getByText("By Inherence")).toBeVisible()
+    expect(screen.getByText("Physiological Biometrics")).toBeVisible()
+    expect(screen.getByText("Face Biometrics")).toBeVisible()
+    expect(screen.getByText("Fingerprints")).toBeVisible()
+    expect(screen.getByText("Iris Biometrics")).toBeVisible()
+    expect(screen.getByText("Palmprint Biometrics")).toBeVisible()
+    expect(screen.getByText("Knuckleprint Biometrics")).toBeVisible()
+    expect(screen.getByText("Voice Patterns")).toBeVisible()
+    expect(screen.getByText("Behavioral Biometrics")).toBeVisible()
+    expect(screen.getByText("Keystroke Biometrics")).toBeVisible()
+    expect(screen.getByText("Hand Gestures")).toBeVisible()
+    expect(screen.getByText("Touchstroke Biometrics")).toBeVisible()
+    expect(screen.getByText("Gait Biometrics")).toBeVisible()
+    expect(screen.getByText("Bio-signal Biometrics")).toBeVisible()
+    expect(screen.getByText("Brainwaves")).toBeVisible()
+    expect(screen.getByText("Heartbeats")).toBeVisible()
+    expect(screen.getByText("Multi-Modal Biometrics")).toBeVisible()
     expect(screen.getByText("AuthZ")).toBeVisible()
     expect(screen.getByText("Identity Management")).toBeVisible()
     expect(screen.getByText("Identity Deprovisioning")).toBeVisible()
@@ -457,13 +474,27 @@ describe("TaxonomyPage", () => {
     expect(collapseIamButton).toHaveAttribute("data-size", "icon-xs")
     expect(collapseIamButton).toHaveClass("!pointer-events-auto")
     expect(screen.getAllByTestId("react-flow-handle-target-top")).toHaveLength(
-      37
+      54
     )
     expect(
       screen.getAllByTestId("react-flow-handle-source-bottom")
-    ).toHaveLength(37)
+    ).toHaveLength(54)
     expect(screen.getByRole("button", { name: "Collapse AuthN" })).toBeVisible()
     expect(screen.getByRole("button", { name: "Collapse 1FA" })).toBeVisible()
+    expect(
+      screen.getByRole("button", { name: "Collapse By Inherence" })
+    ).toBeVisible()
+    expect(
+      screen.getByRole("button", {
+        name: "Collapse Physiological Biometrics",
+      })
+    ).toBeVisible()
+    expect(
+      screen.getByRole("button", { name: "Collapse Behavioral Biometrics" })
+    ).toBeVisible()
+    expect(
+      screen.getByRole("button", { name: "Collapse Bio-signal Biometrics" })
+    ).toBeVisible()
     expect(
       screen.getByRole("button", { name: "Collapse By Knowledge" })
     ).toBeVisible()

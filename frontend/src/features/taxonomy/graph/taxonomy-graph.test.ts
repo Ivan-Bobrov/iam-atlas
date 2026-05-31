@@ -82,6 +82,7 @@ describe("deriveTaxonomyGraph", () => {
       "n-password-management",
       "n-self-service",
       "n-identity-registration",
+      "n-by-inherence",
       "n-by-knowledge",
       "n-by-possession",
       "n-automated-approval",
@@ -89,6 +90,10 @@ describe("deriveTaxonomyGraph", () => {
       "n-group-approval",
       "n-multi-level-approval",
       "n-single-level-approval",
+      "n-behavioral-biometrics",
+      "n-bio-signal-biometrics",
+      "n-multi-modal-biometrics",
+      "n-physiological-biometrics",
       "n-cognitive-authentication",
       "n-cryptographic-keys",
       "n-passwords",
@@ -99,6 +104,18 @@ describe("deriveTaxonomyGraph", () => {
       "n-id-based",
       "n-mobile-based",
       "n-otp-tokens",
+      "n-gait-biometrics",
+      "n-hand-gestures",
+      "n-keystroke-biometrics",
+      "n-touchstroke-biometrics",
+      "n-brainwaves",
+      "n-heartbeats",
+      "n-face-biometrics",
+      "n-fingerprints",
+      "n-iris-biometrics",
+      "n-knuckleprint-biometrics",
+      "n-palmprint-biometrics",
+      "n-voice-patterns",
       "n-graphical-passwords",
       "n-text-passwords",
     ])
@@ -191,6 +208,11 @@ describe("deriveTaxonomyGraph", () => {
         target: "n-identity-registration",
       },
       {
+        id: "n-1fa->n-by-inherence",
+        source: "n-1fa",
+        target: "n-by-inherence",
+      },
+      {
         id: "n-1fa->n-by-knowledge",
         source: "n-1fa",
         target: "n-by-knowledge",
@@ -224,6 +246,26 @@ describe("deriveTaxonomyGraph", () => {
         id: "n-operation-approval->n-single-level-approval",
         source: "n-operation-approval",
         target: "n-single-level-approval",
+      },
+      {
+        id: "n-by-inherence->n-behavioral-biometrics",
+        source: "n-by-inherence",
+        target: "n-behavioral-biometrics",
+      },
+      {
+        id: "n-by-inherence->n-bio-signal-biometrics",
+        source: "n-by-inherence",
+        target: "n-bio-signal-biometrics",
+      },
+      {
+        id: "n-by-inherence->n-multi-modal-biometrics",
+        source: "n-by-inherence",
+        target: "n-multi-modal-biometrics",
+      },
+      {
+        id: "n-by-inherence->n-physiological-biometrics",
+        source: "n-by-inherence",
+        target: "n-physiological-biometrics",
       },
       {
         id: "n-by-knowledge->n-cognitive-authentication",
@@ -276,6 +318,66 @@ describe("deriveTaxonomyGraph", () => {
         target: "n-otp-tokens",
       },
       {
+        id: "n-behavioral-biometrics->n-gait-biometrics",
+        source: "n-behavioral-biometrics",
+        target: "n-gait-biometrics",
+      },
+      {
+        id: "n-behavioral-biometrics->n-hand-gestures",
+        source: "n-behavioral-biometrics",
+        target: "n-hand-gestures",
+      },
+      {
+        id: "n-behavioral-biometrics->n-keystroke-biometrics",
+        source: "n-behavioral-biometrics",
+        target: "n-keystroke-biometrics",
+      },
+      {
+        id: "n-behavioral-biometrics->n-touchstroke-biometrics",
+        source: "n-behavioral-biometrics",
+        target: "n-touchstroke-biometrics",
+      },
+      {
+        id: "n-bio-signal-biometrics->n-brainwaves",
+        source: "n-bio-signal-biometrics",
+        target: "n-brainwaves",
+      },
+      {
+        id: "n-bio-signal-biometrics->n-heartbeats",
+        source: "n-bio-signal-biometrics",
+        target: "n-heartbeats",
+      },
+      {
+        id: "n-physiological-biometrics->n-face-biometrics",
+        source: "n-physiological-biometrics",
+        target: "n-face-biometrics",
+      },
+      {
+        id: "n-physiological-biometrics->n-fingerprints",
+        source: "n-physiological-biometrics",
+        target: "n-fingerprints",
+      },
+      {
+        id: "n-physiological-biometrics->n-iris-biometrics",
+        source: "n-physiological-biometrics",
+        target: "n-iris-biometrics",
+      },
+      {
+        id: "n-physiological-biometrics->n-knuckleprint-biometrics",
+        source: "n-physiological-biometrics",
+        target: "n-knuckleprint-biometrics",
+      },
+      {
+        id: "n-physiological-biometrics->n-palmprint-biometrics",
+        source: "n-physiological-biometrics",
+        target: "n-palmprint-biometrics",
+      },
+      {
+        id: "n-physiological-biometrics->n-voice-patterns",
+        source: "n-physiological-biometrics",
+        target: "n-voice-patterns",
+      },
+      {
         id: "n-passwords->n-graphical-passwords",
         source: "n-passwords",
         target: "n-graphical-passwords",
@@ -287,8 +389,8 @@ describe("deriveTaxonomyGraph", () => {
       },
     ])
 
-    expect(graph.nodes).toHaveLength(37)
-    expect(graph.edges).toHaveLength(36)
+    expect(graph.nodes).toHaveLength(54)
+    expect(graph.edges).toHaveLength(53)
     expect(getGraphNode(graph.nodes, "n-iam")).toMatchObject({
       connectable: false,
       data: {
@@ -313,97 +415,125 @@ describe("deriveTaxonomyGraph", () => {
     })
     expect(getGraphNode(graph.nodes, "n-identity-management").position).toEqual(
       {
-        x: 1050,
+        x: 1575,
         y: 150,
       }
     )
     expect(getGraphNode(graph.nodes, "n-access-management").position).toEqual({
-      x: -1050,
+      x: -1575,
       y: 150,
     })
     expect(getGraphNode(graph.nodes, "n-access-control").position).toEqual({
-      x: -1330,
+      x: -1855,
       y: 300,
     })
     expect(getGraphNode(graph.nodes, "n-authn").position).toEqual({
-      x: -1050,
+      x: -1575,
       y: 300,
     })
     expect(getGraphNode(graph.nodes, "n-authz").position).toEqual({
-      x: -770,
+      x: -1295,
       y: 300,
     })
     expect(getGraphNode(graph.nodes, "n-1fa").position).toEqual({
-      x: -1050,
+      x: -1575,
       y: 450,
     })
     expect(
       getGraphNode(graph.nodes, "n-identity-deprovisioning").position
     ).toEqual({
-      x: -210,
+      x: 315,
       y: 300,
     })
     expect(
       getGraphNode(graph.nodes, "n-identity-maintenance").position
     ).toEqual({
-      x: 1050,
+      x: 1575,
       y: 300,
     })
     expect(
       getGraphNode(graph.nodes, "n-identity-provisioning").position
     ).toEqual({
-      x: 2310,
+      x: 2835,
       y: 300,
     })
     expect(getGraphNode(graph.nodes, "n-identity-retrieval").position).toEqual({
-      x: 350,
+      x: 875,
       y: 450,
     })
     expect(getGraphNode(graph.nodes, "n-operation-approval").position).toEqual({
-      x: 1190,
+      x: 1715,
       y: 450,
     })
     expect(
       getGraphNode(graph.nodes, "n-single-level-approval").position
     ).toEqual({
-      x: 1750,
+      x: 2275,
+      y: 600,
+    })
+    expect(getGraphNode(graph.nodes, "n-by-inherence").position).toEqual({
+      x: -3745,
       y: 600,
     })
     expect(getGraphNode(graph.nodes, "n-by-knowledge").position).toEqual({
-      x: -1890,
+      x: -1085,
       y: 600,
     })
     expect(getGraphNode(graph.nodes, "n-by-possession").position).toEqual({
-      x: -210,
+      x: 595,
       y: 600,
+    })
+    expect(
+      getGraphNode(graph.nodes, "n-behavioral-biometrics").position
+    ).toEqual({
+      x: -5005,
+      y: 750,
+    })
+    expect(
+      getGraphNode(graph.nodes, "n-bio-signal-biometrics").position
+    ).toEqual({
+      x: -3885,
+      y: 750,
+    })
+    expect(
+      getGraphNode(graph.nodes, "n-multi-modal-biometrics").position
+    ).toEqual({
+      x: -3185,
+      y: 750,
+    })
+    expect(
+      getGraphNode(graph.nodes, "n-physiological-biometrics").position
+    ).toEqual({
+      x: -2485,
+      y: 750,
     })
     expect(
       getGraphNode(graph.nodes, "n-cognitive-authentication").position
     ).toEqual({
-      x: -2450,
+      x: -1645,
       y: 750,
     })
     expect(getGraphNode(graph.nodes, "n-passwords").position).toEqual({
-      x: -1890,
+      x: -1085,
       y: 750,
     })
     expect(getGraphNode(graph.nodes, "n-certificate-based").position).toEqual({
-      x: -770,
+      x: 35,
       y: 750,
     })
     expect(getGraphNode(graph.nodes, "n-id-based").position).toEqual({
-      x: -210,
+      x: 595,
       y: 750,
     })
     expect(getGraphNode(graph.nodes, "n-text-passwords").position).toEqual({
-      x: -1750,
+      x: -945,
       y: 900,
     })
     expect(graph.nodes.map((node) => node.data.visualState)).toEqual(
-      Array.from({ length: 37 }, () => "default")
+      Array.from({ length: 54 }, () => "default")
     )
     expect(graph.edges.map((edge) => edge.data?.visualState)).toEqual(
-      Array.from({ length: 36 }, () => "default")
+      Array.from({ length: 53 }, () => "default")
     )
   })
 
@@ -481,12 +611,12 @@ describe("deriveTaxonomyGraph", () => {
       graph.nodes
         .filter((node) => node.id !== "n-iam")
         .map((node) => node.data.visualState)
-    ).toEqual(Array.from({ length: 36 }, () => "dimmed"))
+    ).toEqual(Array.from({ length: 53 }, () => "dimmed"))
     expect(graph.edges.map((edge) => edge.data?.visualState)).toEqual(
-      Array.from({ length: 36 }, () => "dimmed")
+      Array.from({ length: 53 }, () => "dimmed")
     )
     expect(graph.edges.map((edge) => edge.style?.opacity)).toEqual(
-      Array.from({ length: 36 }, () => 0.2)
+      Array.from({ length: 53 }, () => 0.2)
     )
   })
 

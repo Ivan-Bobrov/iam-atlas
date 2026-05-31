@@ -3,9 +3,9 @@
   "formatVersion": 1,
   "taxonomy": {
     "schemaVersion": 1,
-    "revision": "identity-and-access-management-branches-v1",
+    "revision": "identity-access-authn-knowledge-branch-v1",
     "rootNodeId": "n-iam",
-    "updatedAt": "2026-05-30T18:19:40Z",
+    "updatedAt": "2026-05-31T16:34:51Z",
     "nodes": [
       {
         "id": "n-iam",
@@ -75,6 +75,166 @@
           {
             "cite": "Habiba et al., 2014",
             "url": "https://doi.org/10.1186/s40294-014-0005-9"
+          }
+        ]
+      },
+      {
+        "id": "n-1fa",
+        "parentId": "n-authn",
+        "shortLabel": "1FA",
+        "fullLabel": "Single-Factor Authentication (1FA)",
+        "description": "Single-factor authentication covers techniques that use one authentication factor, with Velásquez et al.'s review identifying 515 single-factor authentication techniques.",
+        "anchorSource": {
+          "cite": "Velásquez et al., 2018",
+          "url": "https://doi.org/10.1016/j.infsof.2017.09.012"
+        },
+        "supportingSources": []
+      },
+      {
+        "id": "n-by-knowledge",
+        "parentId": "n-1fa",
+        "shortLabel": "By Knowledge",
+        "fullLabel": "Authentication by Knowledge",
+        "description": "Knowledge-based authentication groups text passwords, graphical passwords, cognitive authentication, PINs, questions, and other knowledge-based schemes in Velásquez et al.'s taxonomy.",
+        "anchorSource": {
+          "cite": "Velásquez et al., 2018",
+          "url": "https://doi.org/10.1016/j.infsof.2017.09.012"
+        },
+        "supportingSources": [
+          {
+            "cite": "Habiba et al., 2014",
+            "url": "https://doi.org/10.1186/s40294-014-0005-9"
+          }
+        ]
+      },
+      {
+        "id": "n-passwords",
+        "parentId": "n-by-knowledge",
+        "shortLabel": "Passwords",
+        "fullLabel": "Passwords",
+        "description": "Password-based authentication groups text-password and graphical-password methods within the knowledge category of Velásquez et al.'s authentication taxonomy.",
+        "anchorSource": {
+          "cite": "Velásquez et al., 2018",
+          "url": "https://doi.org/10.1016/j.infsof.2017.09.012"
+        },
+        "supportingSources": [
+          {
+            "cite": "Huang et al., 2025",
+            "url": "https://doi.org/10.1145/3773365.3773617"
+          },
+          {
+            "cite": "Habiba et al., 2014",
+            "url": "https://doi.org/10.1186/s40294-014-0005-9"
+          }
+        ]
+      },
+      {
+        "id": "n-text-passwords",
+        "parentId": "n-passwords",
+        "shortLabel": "Text Passwords",
+        "fullLabel": "Text Passwords",
+        "description": "Text-password authentication covers user password security, guessing resistance, and improvements to password selection, following Klein's password-security survey.",
+        "anchorSource": {
+          "cite": "Klein, 1992",
+          "url": "https://www.osti.gov/biblio/459485"
+        },
+        "supportingSources": [
+          {
+            "cite": "Velásquez et al., 2018",
+            "url": "https://doi.org/10.1016/j.infsof.2017.09.012"
+          },
+          {
+            "cite": "Wang et al., 2025",
+            "url": "https://doi.org/10.1016/j.comnet.2025.111718"
+          }
+        ]
+      },
+      {
+        "id": "n-graphical-passwords",
+        "parentId": "n-passwords",
+        "shortLabel": "Graphical Passwords",
+        "fullLabel": "Graphical Passwords",
+        "description": "Graphical passwords are authentication schemes that use graphical input displays to create larger memorable password spaces, following Jermyn et al.",
+        "anchorSource": {
+          "cite": "Jermyn et al., 1999",
+          "url": "https://doi.org/10.5555/1251421.1251422"
+        },
+        "supportingSources": [
+          {
+            "cite": "Velásquez et al., 2018",
+            "url": "https://doi.org/10.1016/j.infsof.2017.09.012"
+          }
+        ]
+      },
+      {
+        "id": "n-cognitive-authentication",
+        "parentId": "n-by-knowledge",
+        "shortLabel": "Cognitive Authentication",
+        "fullLabel": "Cognitive Authentication",
+        "description": "Cognitive authentication uses challenge-response protocols based on human cognitive functions and shared secret picture sets, following Weinshall.",
+        "anchorSource": {
+          "cite": "Weinshall, 2006",
+          "url": "https://doi.org/10.1109/SP.2006.10"
+        },
+        "supportingSources": [
+          {
+            "cite": "Velásquez et al., 2018",
+            "url": "https://doi.org/10.1016/j.infsof.2017.09.012"
+          }
+        ]
+      },
+      {
+        "id": "n-pin",
+        "parentId": "n-by-knowledge",
+        "shortLabel": "PIN",
+        "fullLabel": "Personal Identification Number (PIN)",
+        "description": "PIN authentication covers human-chosen personal identification numbers as constrained-interface authentication credentials, following Wang et al.",
+        "anchorSource": {
+          "cite": "Wang et al., 2017",
+          "url": "https://doi.org/10.1145/3052973.3053031"
+        },
+        "supportingSources": [
+          {
+            "cite": "Velásquez et al., 2018",
+            "url": "https://doi.org/10.1016/j.infsof.2017.09.012"
+          },
+          {
+            "cite": "Habiba et al., 2014",
+            "url": "https://doi.org/10.1186/s40294-014-0005-9"
+          }
+        ]
+      },
+      {
+        "id": "n-questions",
+        "parentId": "n-by-knowledge",
+        "shortLabel": "Questions",
+        "fullLabel": "Questions",
+        "description": "Question-based authentication uses question-and-answer password techniques, including cognitive or associative passwords, following Haga and Zviran.",
+        "anchorSource": {
+          "cite": "Haga and Zviran, 1991",
+          "url": "https://doi.org/10.1016/0306-4379(91)90005-T"
+        },
+        "supportingSources": [
+          {
+            "cite": "Velásquez et al., 2018",
+            "url": "https://doi.org/10.1016/j.infsof.2017.09.012"
+          }
+        ]
+      },
+      {
+        "id": "n-cryptographic-keys",
+        "parentId": "n-by-knowledge",
+        "shortLabel": "Cryptographic Keys",
+        "fullLabel": "Cryptographic Keys",
+        "description": "Cryptographic-key authentication uses encryption-based protocols to establish authenticated connections and verify signatures or document integrity, following Needham and Schroeder.",
+        "anchorSource": {
+          "cite": "Needham and Schroeder, 1978",
+          "url": "https://doi.org/10.1145/359657.359659"
+        },
+        "supportingSources": [
+          {
+            "cite": "Wang et al., 2025",
+            "url": "https://doi.org/10.1016/j.comnet.2025.111718"
           }
         ]
       },

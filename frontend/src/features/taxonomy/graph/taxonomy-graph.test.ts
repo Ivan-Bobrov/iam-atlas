@@ -73,6 +73,7 @@ describe("deriveTaxonomyGraph", () => {
       "n-identity-deprovisioning",
       "n-identity-maintenance",
       "n-identity-provisioning",
+      "n-1fa",
       "n-identity-revocation",
       "n-identity-retrieval",
       "n-identity-storage",
@@ -81,11 +82,19 @@ describe("deriveTaxonomyGraph", () => {
       "n-password-management",
       "n-self-service",
       "n-identity-registration",
+      "n-by-knowledge",
       "n-automated-approval",
       "n-conditional-approval",
       "n-group-approval",
       "n-multi-level-approval",
       "n-single-level-approval",
+      "n-cognitive-authentication",
+      "n-cryptographic-keys",
+      "n-passwords",
+      "n-pin",
+      "n-questions",
+      "n-graphical-passwords",
+      "n-text-passwords",
     ])
     expect(
       graph.edges.map(({ id, source, target }) => ({ id, source, target }))
@@ -131,6 +140,11 @@ describe("deriveTaxonomyGraph", () => {
         target: "n-identity-provisioning",
       },
       {
+        id: "n-authn->n-1fa",
+        source: "n-authn",
+        target: "n-1fa",
+      },
+      {
         id: "n-identity-deprovisioning->n-identity-revocation",
         source: "n-identity-deprovisioning",
         target: "n-identity-revocation",
@@ -171,6 +185,11 @@ describe("deriveTaxonomyGraph", () => {
         target: "n-identity-registration",
       },
       {
+        id: "n-1fa->n-by-knowledge",
+        source: "n-1fa",
+        target: "n-by-knowledge",
+      },
+      {
         id: "n-operation-approval->n-automated-approval",
         source: "n-operation-approval",
         target: "n-automated-approval",
@@ -195,10 +214,45 @@ describe("deriveTaxonomyGraph", () => {
         source: "n-operation-approval",
         target: "n-single-level-approval",
       },
+      {
+        id: "n-by-knowledge->n-cognitive-authentication",
+        source: "n-by-knowledge",
+        target: "n-cognitive-authentication",
+      },
+      {
+        id: "n-by-knowledge->n-cryptographic-keys",
+        source: "n-by-knowledge",
+        target: "n-cryptographic-keys",
+      },
+      {
+        id: "n-by-knowledge->n-passwords",
+        source: "n-by-knowledge",
+        target: "n-passwords",
+      },
+      {
+        id: "n-by-knowledge->n-pin",
+        source: "n-by-knowledge",
+        target: "n-pin",
+      },
+      {
+        id: "n-by-knowledge->n-questions",
+        source: "n-by-knowledge",
+        target: "n-questions",
+      },
+      {
+        id: "n-passwords->n-graphical-passwords",
+        source: "n-passwords",
+        target: "n-graphical-passwords",
+      },
+      {
+        id: "n-passwords->n-text-passwords",
+        source: "n-passwords",
+        target: "n-text-passwords",
+      },
     ])
 
-    expect(graph.nodes).toHaveLength(22)
-    expect(graph.edges).toHaveLength(21)
+    expect(graph.nodes).toHaveLength(31)
+    expect(graph.edges).toHaveLength(30)
     expect(getGraphNode(graph.nodes, "n-iam")).toMatchObject({
       connectable: false,
       data: {
@@ -243,6 +297,10 @@ describe("deriveTaxonomyGraph", () => {
       x: -770,
       y: 300,
     })
+    expect(getGraphNode(graph.nodes, "n-1fa").position).toEqual({
+      x: -1050,
+      y: 450,
+    })
     expect(
       getGraphNode(graph.nodes, "n-identity-deprovisioning").position
     ).toEqual({
@@ -275,11 +333,29 @@ describe("deriveTaxonomyGraph", () => {
       x: 1750,
       y: 600,
     })
+    expect(getGraphNode(graph.nodes, "n-by-knowledge").position).toEqual({
+      x: -1050,
+      y: 600,
+    })
+    expect(
+      getGraphNode(graph.nodes, "n-cognitive-authentication").position
+    ).toEqual({
+      x: -1610,
+      y: 750,
+    })
+    expect(getGraphNode(graph.nodes, "n-passwords").position).toEqual({
+      x: -1050,
+      y: 750,
+    })
+    expect(getGraphNode(graph.nodes, "n-text-passwords").position).toEqual({
+      x: -910,
+      y: 900,
+    })
     expect(graph.nodes.map((node) => node.data.visualState)).toEqual(
-      Array.from({ length: 22 }, () => "default")
+      Array.from({ length: 31 }, () => "default")
     )
     expect(graph.edges.map((edge) => edge.data?.visualState)).toEqual(
-      Array.from({ length: 21 }, () => "default")
+      Array.from({ length: 30 }, () => "default")
     )
   })
 
@@ -357,12 +433,12 @@ describe("deriveTaxonomyGraph", () => {
       graph.nodes
         .filter((node) => node.id !== "n-iam")
         .map((node) => node.data.visualState)
-    ).toEqual(Array.from({ length: 21 }, () => "dimmed"))
+    ).toEqual(Array.from({ length: 30 }, () => "dimmed"))
     expect(graph.edges.map((edge) => edge.data?.visualState)).toEqual(
-      Array.from({ length: 21 }, () => "dimmed")
+      Array.from({ length: 30 }, () => "dimmed")
     )
     expect(graph.edges.map((edge) => edge.style?.opacity)).toEqual(
-      Array.from({ length: 21 }, () => 0.2)
+      Array.from({ length: 30 }, () => 0.2)
     )
   })
 

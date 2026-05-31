@@ -8,6 +8,15 @@ const targetCanonicalNodeIds = [
   "n-iam",
   "n-access-management",
   "n-authn",
+  "n-1fa",
+  "n-by-knowledge",
+  "n-passwords",
+  "n-text-passwords",
+  "n-graphical-passwords",
+  "n-cognitive-authentication",
+  "n-pin",
+  "n-questions",
+  "n-cryptographic-keys",
   "n-authz",
   "n-access-control",
   "n-identity-management",
@@ -66,6 +75,81 @@ const accessManagementNodeExpectations = [
   },
 ] as const
 
+const authnKnowledgeBranchNodeExpectations = [
+  {
+    anchorSource: {
+      cite: "Velásquez et al., 2018",
+      url: "https://doi.org/10.1016/j.infsof.2017.09.012",
+    },
+    id: "n-1fa",
+    parentId: "n-authn",
+  },
+  {
+    anchorSource: {
+      cite: "Velásquez et al., 2018",
+      url: "https://doi.org/10.1016/j.infsof.2017.09.012",
+    },
+    id: "n-by-knowledge",
+    parentId: "n-1fa",
+  },
+  {
+    anchorSource: {
+      cite: "Velásquez et al., 2018",
+      url: "https://doi.org/10.1016/j.infsof.2017.09.012",
+    },
+    id: "n-passwords",
+    parentId: "n-by-knowledge",
+  },
+  {
+    anchorSource: {
+      cite: "Klein, 1992",
+      url: "https://www.osti.gov/biblio/459485",
+    },
+    id: "n-text-passwords",
+    parentId: "n-passwords",
+  },
+  {
+    anchorSource: {
+      cite: "Jermyn et al., 1999",
+      url: "https://doi.org/10.5555/1251421.1251422",
+    },
+    id: "n-graphical-passwords",
+    parentId: "n-passwords",
+  },
+  {
+    anchorSource: {
+      cite: "Weinshall, 2006",
+      url: "https://doi.org/10.1109/SP.2006.10",
+    },
+    id: "n-cognitive-authentication",
+    parentId: "n-by-knowledge",
+  },
+  {
+    anchorSource: {
+      cite: "Wang et al., 2017",
+      url: "https://doi.org/10.1145/3052973.3053031",
+    },
+    id: "n-pin",
+    parentId: "n-by-knowledge",
+  },
+  {
+    anchorSource: {
+      cite: "Haga and Zviran, 1991",
+      url: "https://doi.org/10.1016/0306-4379(91)90005-T",
+    },
+    id: "n-questions",
+    parentId: "n-by-knowledge",
+  },
+  {
+    anchorSource: {
+      cite: "Needham and Schroeder, 1978",
+      url: "https://doi.org/10.1145/359657.359659",
+    },
+    id: "n-cryptographic-keys",
+    parentId: "n-by-knowledge",
+  },
+] as const
+
 function expectAbsoluteUrl(url: string) {
   expect(() => new URL(url)).not.toThrow()
 }
@@ -101,7 +185,7 @@ describe("canonical taxonomy bundle", () => {
     })
     expect(taxonomy.revision.length).toBeGreaterThan(0)
     expect(Number.isNaN(Date.parse(taxonomy.updatedAt))).toBe(false)
-    expect(taxonomy.nodes).toHaveLength(22)
+    expect(taxonomy.nodes).toHaveLength(31)
     expect(taxonomy.nodes.some((node) => node.id === taxonomy.rootNodeId)).toBe(
       true
     )
@@ -110,6 +194,11 @@ describe("canonical taxonomy bundle", () => {
       expect(nodeIds).not.toContain(removedNodeId)
     }
     for (const expectedNode of accessManagementNodeExpectations) {
+      expect(
+        taxonomy.nodes.find((node) => node.id === expectedNode.id)
+      ).toMatchObject(expectedNode)
+    }
+    for (const expectedNode of authnKnowledgeBranchNodeExpectations) {
       expect(
         taxonomy.nodes.find((node) => node.id === expectedNode.id)
       ).toMatchObject(expectedNode)

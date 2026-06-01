@@ -15,8 +15,8 @@ Modification supports correction and refinement while preserving hierarchy conti
 - **TAX-FEAT-03-REQ-06:** The edit form shall show `-` as the parent value for the root node.
 - **TAX-FEAT-03-REQ-07:** When a node moves, its descendants shall move with it and keep their existing `parentId`
   values.
-- **TAX-FEAT-03-REQ-08:** After a valid modification, the system shall display the modified node in a valid sorted
-  hierarchy position.
+- **TAX-FEAT-03-REQ-08:** After a valid modification, the system shall display the modified node among its siblings
+  in ascending alphabetical order by `shortLabel`.
 - **TAX-FEAT-03-REQ-09:** The system shall confirm successful modification through visible feedback.
 - **TAX-FEAT-03-REQ-10:** The system shall store modified custom taxonomy changes in the active local IndexedDB
   snapshot.
@@ -48,8 +48,10 @@ Modification supports correction and refinement while preserving hierarchy conti
 
 - **Stimulus:** The user moves a node to a parent with 1,000 existing child nodes.
 - **Environment:** The taxonomy is visible and already loaded into memory.
-- **Response:** The system displays the moved node under the correct parent and updates affected sibling positions.
-- **Measure:** The moved node and affected siblings render in correct order within 200 ms after successful modification.
+- **Response:** The system displays the moved node under the correct parent among siblings in ascending alphabetical
+  order by `shortLabel`.
+- **Measure:** The moved node and affected siblings render in ascending alphabetical order by `shortLabel` within
+  200 ms after successful modification.
 
 ## Related Sources
 

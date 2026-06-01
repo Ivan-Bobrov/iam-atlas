@@ -30,7 +30,7 @@ D3 hierarchy `tree` implements the tidy-tree algorithm family for hierarchical d
 That family fits IAM Atlas because the canonical taxonomy has one root and every non-root node has exactly one parent.
 
 The visible tree is built from canonical taxonomy records after collapsed subtrees are removed.
-Children are sorted before layout so sibling order is stable.
+Children are sorted in ascending alphabetical order by `shortLabel` before layout so sibling order is stable.
 D3 then computes compact coordinates for fixed-size taxonomy nodes.
 React Flow receives the resulting node and edge view models.
 

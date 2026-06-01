@@ -41,8 +41,9 @@ Creation supports taxonomy growth while preserving hierarchy validity and local 
 
 - **Stimulus:** The user creates a node under a parent with 1,000 existing child nodes.
 - **Environment:** The taxonomy is visible and already loaded into memory.
-- **Response:** The system displays the new node in the correct sorted position.
-- **Measure:** The new node and shifted siblings render in correct order within 200 ms after successful creation.
+- **Response:** The system displays the new node among its siblings in ascending alphabetical order by `shortLabel`.
+- **Measure:** The new node and shifted siblings render in ascending alphabetical order by `shortLabel` within 200 ms
+  after successful creation.
 
 ## Related Sources
 

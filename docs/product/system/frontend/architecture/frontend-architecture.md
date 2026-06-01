@@ -115,8 +115,8 @@ flowchart LR
     Indexes --> UI
 ```
 
-Derived structures may include node lookups, parent lookups, ancestor paths, sorted children, search matches, visible
-nodes, and graph view models.
+Derived structures may include node lookups, parent lookups, ancestor paths, children sorted in ascending alphabetical
+`shortLabel` order, search matches, visible nodes, and graph view models.
 They should be rebuilt from canonical records after taxonomy-changing commands complete.
 
 ## Persistence Boundary

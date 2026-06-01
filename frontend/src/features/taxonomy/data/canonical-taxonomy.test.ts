@@ -65,6 +65,21 @@ const targetCanonicalNodeIds = [
   "n-orgcon",
   "n-mac",
   "n-access-control",
+  "n-by-content",
+  "n-abac",
+  "n-ngac",
+  "n-pbac",
+  "n-labac",
+  "n-sbac",
+  "n-scbac",
+  "n-blendcac",
+  "n-flownac",
+  "n-vbac",
+  "n-vpd",
+  "n-rebac",
+  "n-ebac",
+  "n-cac",
+  "n-kbac",
   "n-by-explicit-object-subject-assignment",
   "n-acm",
   "n-acl",
@@ -329,6 +344,293 @@ const accessControlModelSpecificRulesBranchNodeExpectations = [
     },
     id: "n-lbac",
     parentId: "n-by-model-specific-rules",
+  },
+] as const
+
+const accessControlContentBranchNodeExpectations = [
+  {
+    anchorSource: {
+      cite: "Mohamed et al., 2022",
+      url: "https://doi.org/10.1108/IJWIS-04-2022-0077",
+    },
+    fullLabel: "Access Control by Content",
+    id: "n-by-content",
+    parentId: "n-access-control",
+    shortLabel: "By Content",
+    supportingSources: [],
+  },
+  {
+    anchorSource: {
+      cite: "Wang et al., 2004",
+      url: "https://doi.org/10.1145/1029133.1029140",
+    },
+    fullLabel: "Attribute-Based Access Control (ABAC)",
+    id: "n-abac",
+    parentId: "n-by-content",
+    shortLabel: "ABAC",
+    supportingSources: [
+      {
+        cite: "Kayes et al., 2020",
+        url: "https://doi.org/10.3390/s20092464",
+      },
+      {
+        cite: "Mohamed et al., 2022",
+        url: "https://doi.org/10.1108/IJWIS-04-2022-0077",
+      },
+      {
+        cite: "Huang et al., 2025",
+        url: "https://doi.org/10.1145/3773365.3773617",
+      },
+      {
+        cite: "Parkinson and Khan, 2023",
+        url: "https://doi.org/10.1145/3533703",
+      },
+      {
+        cite: "Wang et al., 2025",
+        url: "https://doi.org/10.1016/j.comnet.2025.111718",
+      },
+      {
+        cite: "Díaz and Mendoza, 2025",
+        url: "https://doi.org/10.1016/j.iot.2024.101430",
+      },
+      {
+        cite: "Sifou et al., 2017",
+        url: "https://doi.org/10.1145/3141128.3141133",
+      },
+      {
+        cite: "Golightly et al., 2023",
+        url: "https://doi.org/10.1016/j.csa.2023.100015",
+      },
+      {
+        cite: "Habiba et al., 2014",
+        url: "https://doi.org/10.1186/s40294-014-0005-9",
+      },
+    ],
+  },
+  {
+    anchorSource: {
+      cite: "INCITS, 2016",
+      url: "https://webstore.ansi.org/standards/incits/incits5262016?source=blog",
+    },
+    fullLabel: "Next Generation Access Control (NGAC)",
+    id: "n-ngac",
+    parentId: "n-abac",
+    shortLabel: "NGAC",
+    supportingSources: [
+      {
+        cite: "Mohamed et al., 2022",
+        url: "https://doi.org/10.1108/IJWIS-04-2022-0077",
+      },
+    ],
+  },
+  {
+    anchorSource: {
+      cite: "Pal et al., 2019",
+      url: "https://doi.org/10.1016/j.jnca.2019.04.013",
+    },
+    fullLabel: "Policy-Based Access Control (PBAC)",
+    id: "n-pbac",
+    parentId: "n-abac",
+    shortLabel: "PBAC",
+    supportingSources: [
+      {
+        cite: "Huang et al., 2025",
+        url: "https://doi.org/10.1145/3773365.3773617",
+      },
+      {
+        cite: "Golightly et al., 2023",
+        url: "https://doi.org/10.1016/j.csa.2023.100015",
+      },
+    ],
+  },
+  {
+    anchorSource: {
+      cite: "Xue et al., 2016",
+      url: "https://doi.org/10.1109/GLOCOM.2016.7841945",
+    },
+    fullLabel: "Location-Aware ABAC (LABAC)",
+    id: "n-labac",
+    parentId: "n-abac",
+    shortLabel: "LABAC",
+    supportingSources: [
+      {
+        cite: "Golightly et al., 2023",
+        url: "https://doi.org/10.1016/j.csa.2023.100015",
+      },
+    ],
+  },
+  {
+    anchorSource: {
+      cite: "Lyu et al., 2020",
+      url: "https://doi.org/10.1016/j.jnca.2019.102444",
+    },
+    fullLabel: "Secure Blockchain-Based Access Control",
+    id: "n-sbac",
+    parentId: "n-abac",
+    shortLabel: "SBAC",
+    supportingSources: [
+      {
+        cite: "Golightly et al., 2023",
+        url: "https://doi.org/10.1016/j.csa.2023.100015",
+      },
+    ],
+  },
+  {
+    anchorSource: {
+      cite: "Song et al., 2021",
+      url: "https://doi.org/10.1109/IAEAC50856.2021.9390662",
+    },
+    fullLabel: "Smart Contract-Based Access Control (SCBAC)",
+    id: "n-scbac",
+    parentId: "n-abac",
+    shortLabel: "SCBAC",
+    supportingSources: [
+      {
+        cite: "Golightly et al., 2023",
+        url: "https://doi.org/10.1016/j.csa.2023.100015",
+      },
+    ],
+  },
+  {
+    anchorSource: {
+      cite: "Xu et al., 2018",
+      url: "https://doi.org/10.1109/Cybermatics_2018.2018.00191",
+    },
+    fullLabel:
+      "Blockchain-Enabled Decentralized Capability-Based Access Control (BlendCAC)",
+    id: "n-blendcac",
+    parentId: "n-abac",
+    shortLabel: "BlendCAC",
+    supportingSources: [
+      {
+        cite: "Golightly et al., 2023",
+        url: "https://doi.org/10.1016/j.csa.2023.100015",
+      },
+    ],
+  },
+  {
+    anchorSource: {
+      cite: "Matias et al., 2014",
+      url: "https://doi.org/10.1109/EWSDN.2014.39",
+    },
+    fullLabel: "Flow-Based Network Access Control (FlowNAC)",
+    id: "n-flownac",
+    parentId: "n-abac",
+    shortLabel: "FlowNAC",
+    supportingSources: [
+      {
+        cite: "Golightly et al., 2023",
+        url: "https://doi.org/10.1016/j.csa.2023.100015",
+      },
+    ],
+  },
+  {
+    anchorSource: {
+      cite: "Qian, 1996",
+      url: "https://doi.org/10.1109/SECPRI.1996.502672",
+    },
+    fullLabel: "View-Based Access Control (VBAC)",
+    id: "n-vbac",
+    parentId: "n-by-content",
+    shortLabel: "VBAC",
+    supportingSources: [
+      {
+        cite: "Mohamed et al., 2022",
+        url: "https://doi.org/10.1108/IJWIS-04-2022-0077",
+      },
+      {
+        cite: "Sahafizadeh and Parsa, 2010",
+        url: "https://doi.org/10.1109/ICFCC.2010.5497850",
+      },
+    ],
+  },
+  {
+    anchorSource: {
+      cite: "Browder and Davidson, 2002",
+      url: "https://www.cs.purdue.edu/homes/ninghui/readings/AccessControl/VPD9ir2twp.pdf",
+    },
+    fullLabel: "Virtual Private Database (VPD)",
+    id: "n-vpd",
+    parentId: "n-vbac",
+    shortLabel: "VPD",
+    supportingSources: [
+      {
+        cite: "Mohamed et al., 2022",
+        url: "https://doi.org/10.1108/IJWIS-04-2022-0077",
+      },
+    ],
+  },
+  {
+    anchorSource: {
+      cite: "Fong and Siahaan, 2011",
+      url: "https://doi.org/10.1145/1998441.1998450",
+    },
+    fullLabel: "Relationship-Based Access Control (ReBAC)",
+    id: "n-rebac",
+    parentId: "n-by-content",
+    shortLabel: "ReBAC",
+    supportingSources: [
+      {
+        cite: "Kayes et al., 2020",
+        url: "https://doi.org/10.3390/s20092464",
+      },
+      {
+        cite: "Mohamed et al., 2022",
+        url: "https://doi.org/10.1108/IJWIS-04-2022-0077",
+      },
+      {
+        cite: "Golightly et al., 2023",
+        url: "https://doi.org/10.1016/j.csa.2023.100015",
+      },
+    ],
+  },
+  {
+    anchorSource: {
+      cite: "Bogaerts et al., 2015",
+      url: "https://doi.org/10.1145/2818000.2818009",
+    },
+    fullLabel: "Entity-Based Access Control (EBAC)",
+    id: "n-ebac",
+    parentId: "n-by-content",
+    shortLabel: "EBAC",
+    supportingSources: [
+      {
+        cite: "Mohamed et al., 2022",
+        url: "https://doi.org/10.1108/IJWIS-04-2022-0077",
+      },
+    ],
+  },
+  {
+    anchorSource: {
+      cite: "Goyal et al., 2006",
+      url: "https://doi.org/10.1145/1180405.1180418",
+    },
+    fullLabel: "Cryptographic Access Control (CAC)",
+    id: "n-cac",
+    parentId: "n-by-content",
+    shortLabel: "CAC",
+    supportingSources: [
+      {
+        cite: "Kayes et al., 2020",
+        url: "https://doi.org/10.3390/s20092464",
+      },
+    ],
+  },
+  {
+    anchorSource: {
+      cite: "Chen, 2008",
+      url: "https://doi.org/10.1016/j.compind.2007.12.004",
+    },
+    fullLabel: "Knowledge-Based Access Control (KBAC)",
+    id: "n-kbac",
+    parentId: "n-by-content",
+    shortLabel: "KBAC",
+    supportingSources: [
+      {
+        cite: "Golightly et al., 2023",
+        url: "https://doi.org/10.1016/j.csa.2023.100015",
+      },
+    ],
   },
 ] as const
 
@@ -1459,6 +1761,9 @@ describe("canonical taxonomy bundle", () => {
     const hybridNode = taxonomy.nodes.find((node) => node.id === "n-hybrid")
     const orgconNode = taxonomy.nodes.find((node) => node.id === "n-orgcon")
     const macNode = taxonomy.nodes.find((node) => node.id === "n-mac")
+    const contentNodeById = new Map(
+      taxonomy.nodes.map((node) => [node.id, node])
+    )
     const roleNodeById = new Map(taxonomy.nodes.map((node) => [node.id, node]))
 
     expect(canonicalTaxonomyBundle).toMatchObject({
@@ -1475,7 +1780,7 @@ describe("canonical taxonomy bundle", () => {
     })
     expect(taxonomy.revision.length).toBeGreaterThan(0)
     expect(Number.isNaN(Date.parse(taxonomy.updatedAt))).toBe(false)
-    expect(taxonomy.nodes).toHaveLength(127)
+    expect(taxonomy.nodes).toHaveLength(142)
     expect(taxonomy.nodes.some((node) => node.id === taxonomy.rootNodeId)).toBe(
       true
     )
@@ -1492,6 +1797,14 @@ describe("canonical taxonomy bundle", () => {
       expect(
         taxonomy.nodes.find((node) => node.id === expectedNode.id)
       ).toMatchObject(expectedNode)
+    }
+    for (const expectedNode of accessControlContentBranchNodeExpectations) {
+      const contentNode = contentNodeById.get(expectedNode.id)
+
+      expect(contentNode).toMatchObject(expectedNode)
+      expect(contentNode?.supportingSources).toEqual(
+        expectedNode.supportingSources
+      )
     }
     for (const expectedNode of accessControlExplicitAssignmentBranchNodeExpectations) {
       expect(
@@ -1809,6 +2122,37 @@ describe("canonical taxonomy bundle", () => {
     )
     expect(lbacNode?.description).toMatch(
       /lattice-based access-control|lattice-based security/
+    )
+    expect(contentNodeById.get("n-abac")?.description).toContain(
+      "logic-based framework"
+    )
+    expect(contentNodeById.get("n-ngac")?.description).toContain(
+      "generic operations and data structures"
+    )
+    expect(contentNodeById.get("n-pbac")?.description).toContain(
+      "constrained healthcare resources"
+    )
+    expect(contentNodeById.get("n-blendcac")?.description).toContain(
+      "blockchain-enabled decentralized capability-based access-control"
+    )
+    expect(contentNodeById.get("n-vpd")?.description).toContain(
+      "server-enforced fine-grained access control"
+    )
+    expect(contentNodeById.get("n-vpd")?.description).toContain(
+      "secure application context"
+    )
+    expect(contentNodeById.get("n-vpd")?.description).toContain("row level")
+    expect(contentNodeById.get("n-rebac")?.description).toContain(
+      "relationship-based access-control policies"
+    )
+    expect(contentNodeById.get("n-ebac")?.description).toContain(
+      "entity-based access control"
+    )
+    expect(contentNodeById.get("n-cac")?.description).toContain(
+      "fine-grained access control over encrypted data"
+    )
+    expect(contentNodeById.get("n-kbac")?.description).toContain(
+      "ontology-based access-control"
     )
     expect(roleNodeById.get("n-rbac")?.description).toContain(
       "permissions through roles"

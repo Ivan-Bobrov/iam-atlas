@@ -422,6 +422,25 @@ describe("TaxonomyPage", () => {
     expect(screen.getByText("IAM")).toBeVisible()
     expect(screen.getByText("Access Management")).toBeVisible()
     expect(screen.getByText("Access Control")).toBeVisible()
+    for (const contentBranchLabel of [
+      "By Content",
+      "ABAC",
+      "NGAC",
+      "PBAC",
+      "LABAC",
+      "SBAC",
+      "SCBAC",
+      "BlendCAC",
+      "FlowNAC",
+      "VBAC",
+      "VPD",
+      "ReBAC",
+      "EBAC",
+      "CAC",
+      "KBAC",
+    ]) {
+      expect(screen.getByText(contentBranchLabel)).toBeVisible()
+    }
     expect(
       screen.getByText("By Explicit Object-Subject Assignment")
     ).toBeVisible()
@@ -561,11 +580,11 @@ describe("TaxonomyPage", () => {
     expect(collapseIamButton).toHaveAttribute("data-size", "icon-xs")
     expect(collapseIamButton).toHaveClass("!pointer-events-auto")
     expect(screen.getAllByTestId("react-flow-handle-target-top")).toHaveLength(
-      127
+      142
     )
     expect(
       screen.getAllByTestId("react-flow-handle-source-bottom")
-    ).toHaveLength(127)
+    ).toHaveLength(142)
     expect(screen.getByRole("button", { name: "Collapse AuthN" })).toBeVisible()
     expect(screen.getByRole("button", { name: "Collapse AuthZ" })).toBeVisible()
     expect(
@@ -579,6 +598,17 @@ describe("TaxonomyPage", () => {
     expect(
       screen.getByRole("button", { name: "Collapse By Model-Specific Rules" })
     ).toBeVisible()
+    for (const contentBranchCollapseButtonName of [
+      "Collapse By Content",
+      "Collapse ABAC",
+      "Collapse VBAC",
+    ]) {
+      expect(
+        screen.getByRole("button", {
+          name: contentBranchCollapseButtonName,
+        })
+      ).toBeVisible()
+    }
     for (const roleBranchCollapseButtonName of [
       "Collapse By Roles",
       "Collapse RBAC",

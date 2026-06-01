@@ -3,9 +3,9 @@
   "formatVersion": 1,
   "taxonomy": {
     "schemaVersion": 1,
-    "revision": "identity-access-control-roles-branch-v1",
+    "revision": "identity-access-control-content-evidence-cleanup-v1",
     "rootNodeId": "n-iam",
-    "updatedAt": "2026-06-01T12:11:22Z",
+    "updatedAt": "2026-06-01T13:37:56Z",
     "nodes": [
       {
         "id": "n-iam",
@@ -1146,6 +1146,304 @@
           {
             "cite": "Habiba et al., 2014",
             "url": "https://doi.org/10.1186/s40294-014-0005-9"
+          }
+        ]
+      },
+      {
+        "id": "n-by-content",
+        "parentId": "n-access-control",
+        "shortLabel": "By Content",
+        "fullLabel": "Access Control by Content",
+        "description": "Access control by content groups content-centered access-control models and strategies, following Mohamed et al.",
+        "anchorSource": {
+          "cite": "Mohamed et al., 2022",
+          "url": "https://doi.org/10.1108/IJWIS-04-2022-0077"
+        },
+        "supportingSources": []
+      },
+      {
+        "id": "n-abac",
+        "parentId": "n-by-content",
+        "shortLabel": "ABAC",
+        "fullLabel": "Attribute-Based Access Control (ABAC)",
+        "description": "ABAC uses a logic-based framework for attribute-based access control, following Wang et al.",
+        "anchorSource": {
+          "cite": "Wang et al., 2004",
+          "url": "https://doi.org/10.1145/1029133.1029140"
+        },
+        "supportingSources": [
+          {
+            "cite": "Kayes et al., 2020",
+            "url": "https://doi.org/10.3390/s20092464"
+          },
+          {
+            "cite": "Mohamed et al., 2022",
+            "url": "https://doi.org/10.1108/IJWIS-04-2022-0077"
+          },
+          {
+            "cite": "Huang et al., 2025",
+            "url": "https://doi.org/10.1145/3773365.3773617"
+          },
+          {
+            "cite": "Parkinson and Khan, 2023",
+            "url": "https://doi.org/10.1145/3533703"
+          },
+          {
+            "cite": "Wang et al., 2025",
+            "url": "https://doi.org/10.1016/j.comnet.2025.111718"
+          },
+          {
+            "cite": "Díaz and Mendoza, 2025",
+            "url": "https://doi.org/10.1016/j.iot.2024.101430"
+          },
+          {
+            "cite": "Sifou et al., 2017",
+            "url": "https://doi.org/10.1145/3141128.3141133"
+          },
+          {
+            "cite": "Golightly et al., 2023",
+            "url": "https://doi.org/10.1016/j.csa.2023.100015"
+          },
+          {
+            "cite": "Habiba et al., 2014",
+            "url": "https://doi.org/10.1186/s40294-014-0005-9"
+          }
+        ]
+      },
+      {
+        "id": "n-ngac",
+        "parentId": "n-abac",
+        "shortLabel": "NGAC",
+        "fullLabel": "Next Generation Access Control (NGAC)",
+        "description": "NGAC defines generic operations and data structures for next-generation access control, following INCITS.",
+        "anchorSource": {
+          "cite": "INCITS, 2016",
+          "url": "https://webstore.ansi.org/standards/incits/incits5262016?source=blog"
+        },
+        "supportingSources": [
+          {
+            "cite": "Mohamed et al., 2022",
+            "url": "https://doi.org/10.1108/IJWIS-04-2022-0077"
+          }
+        ]
+      },
+      {
+        "id": "n-pbac",
+        "parentId": "n-abac",
+        "shortLabel": "PBAC",
+        "fullLabel": "Policy-Based Access Control (PBAC)",
+        "description": "PBAC applies policy-based access control to constrained healthcare resources in IoT contexts, following Pal et al.",
+        "anchorSource": {
+          "cite": "Pal et al., 2019",
+          "url": "https://doi.org/10.1016/j.jnca.2019.04.013"
+        },
+        "supportingSources": [
+          {
+            "cite": "Huang et al., 2025",
+            "url": "https://doi.org/10.1145/3773365.3773617"
+          },
+          {
+            "cite": "Golightly et al., 2023",
+            "url": "https://doi.org/10.1016/j.csa.2023.100015"
+          }
+        ]
+      },
+      {
+        "id": "n-labac",
+        "parentId": "n-abac",
+        "shortLabel": "LABAC",
+        "fullLabel": "Location-Aware ABAC (LABAC)",
+        "description": "LABAC is a location-aware attribute-based access-control scheme for cloud storage, following Xue et al.",
+        "anchorSource": {
+          "cite": "Xue et al., 2016",
+          "url": "https://doi.org/10.1109/GLOCOM.2016.7841945"
+        },
+        "supportingSources": [
+          {
+            "cite": "Golightly et al., 2023",
+            "url": "https://doi.org/10.1016/j.csa.2023.100015"
+          }
+        ]
+      },
+      {
+        "id": "n-sbac",
+        "parentId": "n-abac",
+        "shortLabel": "SBAC",
+        "fullLabel": "Secure Blockchain-Based Access Control",
+        "description": "SBAC is a secure blockchain-based access-control framework for information-centric networking, following Lyu et al.",
+        "anchorSource": {
+          "cite": "Lyu et al., 2020",
+          "url": "https://doi.org/10.1016/j.jnca.2019.102444"
+        },
+        "supportingSources": [
+          {
+            "cite": "Golightly et al., 2023",
+            "url": "https://doi.org/10.1016/j.csa.2023.100015"
+          }
+        ]
+      },
+      {
+        "id": "n-scbac",
+        "parentId": "n-abac",
+        "shortLabel": "SCBAC",
+        "fullLabel": "Smart Contract-Based Access Control (SCBAC)",
+        "description": "SCBAC uses blockchain smart contracts for IoT access control, following Song et al.",
+        "anchorSource": {
+          "cite": "Song et al., 2021",
+          "url": "https://doi.org/10.1109/IAEAC50856.2021.9390662"
+        },
+        "supportingSources": [
+          {
+            "cite": "Golightly et al., 2023",
+            "url": "https://doi.org/10.1016/j.csa.2023.100015"
+          }
+        ]
+      },
+      {
+        "id": "n-blendcac",
+        "parentId": "n-abac",
+        "shortLabel": "BlendCAC",
+        "fullLabel": "Blockchain-Enabled Decentralized Capability-Based Access Control (BlendCAC)",
+        "description": "BlendCAC is a blockchain-enabled decentralized capability-based access-control model for IoT, following Xu et al.",
+        "anchorSource": {
+          "cite": "Xu et al., 2018",
+          "url": "https://doi.org/10.1109/Cybermatics_2018.2018.00191"
+        },
+        "supportingSources": [
+          {
+            "cite": "Golightly et al., 2023",
+            "url": "https://doi.org/10.1016/j.csa.2023.100015"
+          }
+        ]
+      },
+      {
+        "id": "n-flownac",
+        "parentId": "n-abac",
+        "shortLabel": "FlowNAC",
+        "fullLabel": "Flow-Based Network Access Control (FlowNAC)",
+        "description": "FlowNAC applies flow-based network access control, following Matias et al.",
+        "anchorSource": {
+          "cite": "Matias et al., 2014",
+          "url": "https://doi.org/10.1109/EWSDN.2014.39"
+        },
+        "supportingSources": [
+          {
+            "cite": "Golightly et al., 2023",
+            "url": "https://doi.org/10.1016/j.csa.2023.100015"
+          }
+        ]
+      },
+      {
+        "id": "n-vbac",
+        "parentId": "n-by-content",
+        "shortLabel": "VBAC",
+        "fullLabel": "View-Based Access Control (VBAC)",
+        "description": "VBAC provides view-based access control with high assurance, following Qian.",
+        "anchorSource": {
+          "cite": "Qian, 1996",
+          "url": "https://doi.org/10.1109/SECPRI.1996.502672"
+        },
+        "supportingSources": [
+          {
+            "cite": "Mohamed et al., 2022",
+            "url": "https://doi.org/10.1108/IJWIS-04-2022-0077"
+          },
+          {
+            "cite": "Sahafizadeh and Parsa, 2010",
+            "url": "https://doi.org/10.1109/ICFCC.2010.5497850"
+          }
+        ]
+      },
+      {
+        "id": "n-vpd",
+        "parentId": "n-vbac",
+        "shortLabel": "VPD",
+        "fullLabel": "Virtual Private Database (VPD)",
+        "description": "VPD combines server-enforced fine-grained access control with secure application context in Oracle9i, dynamically appending predicates to SQL statements to limit data access at the row level, following Browder and Davidson.",
+        "anchorSource": {
+          "cite": "Browder and Davidson, 2002",
+          "url": "https://www.cs.purdue.edu/homes/ninghui/readings/AccessControl/VPD9ir2twp.pdf"
+        },
+        "supportingSources": [
+          {
+            "cite": "Mohamed et al., 2022",
+            "url": "https://doi.org/10.1108/IJWIS-04-2022-0077"
+          }
+        ]
+      },
+      {
+        "id": "n-rebac",
+        "parentId": "n-by-content",
+        "shortLabel": "ReBAC",
+        "fullLabel": "Relationship-Based Access Control (ReBAC)",
+        "description": "ReBAC defines relationship-based access-control policies and policy languages, following Fong and Siahaan.",
+        "anchorSource": {
+          "cite": "Fong and Siahaan, 2011",
+          "url": "https://doi.org/10.1145/1998441.1998450"
+        },
+        "supportingSources": [
+          {
+            "cite": "Kayes et al., 2020",
+            "url": "https://doi.org/10.3390/s20092464"
+          },
+          {
+            "cite": "Mohamed et al., 2022",
+            "url": "https://doi.org/10.1108/IJWIS-04-2022-0077"
+          },
+          {
+            "cite": "Golightly et al., 2023",
+            "url": "https://doi.org/10.1016/j.csa.2023.100015"
+          }
+        ]
+      },
+      {
+        "id": "n-ebac",
+        "parentId": "n-by-content",
+        "shortLabel": "EBAC",
+        "fullLabel": "Entity-Based Access Control (EBAC)",
+        "description": "EBAC supports more expressive access-control policies through entity-based access control, following Bogaerts et al.",
+        "anchorSource": {
+          "cite": "Bogaerts et al., 2015",
+          "url": "https://doi.org/10.1145/2818000.2818009"
+        },
+        "supportingSources": [
+          {
+            "cite": "Mohamed et al., 2022",
+            "url": "https://doi.org/10.1108/IJWIS-04-2022-0077"
+          }
+        ]
+      },
+      {
+        "id": "n-cac",
+        "parentId": "n-by-content",
+        "shortLabel": "CAC",
+        "fullLabel": "Cryptographic Access Control (CAC)",
+        "description": "CAC uses attribute-based encryption to provide fine-grained access control over encrypted data, following Goyal et al.",
+        "anchorSource": {
+          "cite": "Goyal et al., 2006",
+          "url": "https://doi.org/10.1145/1180405.1180418"
+        },
+        "supportingSources": [
+          {
+            "cite": "Kayes et al., 2020",
+            "url": "https://doi.org/10.3390/s20092464"
+          }
+        ]
+      },
+      {
+        "id": "n-kbac",
+        "parentId": "n-by-content",
+        "shortLabel": "KBAC",
+        "fullLabel": "Knowledge-Based Access Control (KBAC)",
+        "description": "KBAC supports knowledge sharing in virtual enterprises through an ontology-based access-control approach, following Chen.",
+        "anchorSource": {
+          "cite": "Chen, 2008",
+          "url": "https://doi.org/10.1016/j.compind.2007.12.004"
+        },
+        "supportingSources": [
+          {
+            "cite": "Golightly et al., 2023",
+            "url": "https://doi.org/10.1016/j.csa.2023.100015"
           }
         ]
       },

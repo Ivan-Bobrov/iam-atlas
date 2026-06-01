@@ -15,11 +15,12 @@ Use [Local Development](local-development.md) for setup steps and commands.
 | Runtime management | fnm | Manages the local Node.js version used by the frontend workspace. |
 | Package-manager activation | Corepack | Uses the pnpm version pinned by the frontend package. |
 | Package management | pnpm | Installs frontend dependencies and runs frontend scripts. |
-| Development environment | IntelliJ IDEA | Supports code navigation, editing, and refactoring. |
+| Code editor | Visual Studio Code | Supports source editing, code navigation, debugging, task running, and version control. |
 | Inline AI assistance | GitHub Copilot | Supports short ideation and inline help. |
 | Agentic AI assistance | Codex | Supports larger documentation and implementation tasks. |
 | Design and prototyping | Figma | Stores design-system artifacts, screen mockups, and prototypes. |
 | Version control | git | Tracks local history and scoped changes. |
+| GitHub command-line interface | gh | Supports terminal and script access to GitHub pull requests, issues, repositories, and GitHub Actions workflows. |
 | Repository hosting | GitHub | Hosts source control, pull-request review, and repository settings. |
 | Continuous integration | GitHub Actions | Runs the tracked frontend CI workflow. |
 | Dependency update support | GitHub Dependabot | Supports GitHub-managed dependency update review. |

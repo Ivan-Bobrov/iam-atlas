@@ -1,6 +1,7 @@
 # Figma Mockup Implementation
 
-Use this prompt to implement a new IAM Atlas page or view, or update an existing one, from a Figma mockup.
+> [!NOTE]
+> Use this prompt to implement a new IAM Atlas page or view, or update an existing one, from a Figma mockup.
 
 Requested action: [implement-new-page | update-existing-page]
 Target page: [page-name]

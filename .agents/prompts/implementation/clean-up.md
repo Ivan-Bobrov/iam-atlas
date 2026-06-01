@@ -1,6 +1,7 @@
 # Clean Up Implementation Changes
 
-Use this prompt to clean up recent implementation changes in the IAM Atlas repository.
+> [!NOTE]
+> Use this prompt to clean up recent implementation changes in the IAM Atlas repository.
 
 Review the recent implementation changes and perform a cleanup pass.
 Focus on making the changes feel naturally integrated into the existing codebase rather than merely added on top of it.

@@ -3,9 +3,9 @@
   "formatVersion": 1,
   "taxonomy": {
     "schemaVersion": 1,
-    "revision": "identity-access-control-content-evidence-cleanup-v1",
+    "revision": "identity-access-canonical-evidence-cleanup-v1",
     "rootNodeId": "n-iam",
-    "updatedAt": "2026-06-01T13:37:56Z",
+    "updatedAt": "2026-06-01T14:00:15Z",
     "nodes": [
       {
         "id": "n-iam",
@@ -2656,12 +2656,12 @@
         },
         "supportingSources": [
           {
-            "cite": "Wang et al., 2025",
-            "url": "https://doi.org/10.1016/j.comnet.2025.111718"
-          },
-          {
             "cite": "Habiba et al., 2014",
             "url": "https://doi.org/10.1186/s40294-014-0005-9"
+          },
+          {
+            "cite": "Wang et al., 2025",
+            "url": "https://doi.org/10.1016/j.comnet.2025.111718"
           }
         ]
       },

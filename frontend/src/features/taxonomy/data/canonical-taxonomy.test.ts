@@ -200,6 +200,7 @@ const authzBranchNodeExpectations = [
       cite: "Mohamed et al., 2022",
       url: "https://doi.org/10.1108/IJWIS-04-2022-0077",
     },
+    fullLabel: "Hybrid Authorization Strategy",
     id: "n-hybrid",
     parentId: "n-authz",
   },
@@ -1761,6 +1762,12 @@ describe("canonical taxonomy bundle", () => {
     const hybridNode = taxonomy.nodes.find((node) => node.id === "n-hybrid")
     const orgconNode = taxonomy.nodes.find((node) => node.id === "n-orgcon")
     const macNode = taxonomy.nodes.find((node) => node.id === "n-mac")
+    const identityDeprovisioningNode = taxonomy.nodes.find(
+      (node) => node.id === "n-identity-deprovisioning"
+    )
+    const identityRevocationNode = taxonomy.nodes.find(
+      (node) => node.id === "n-identity-revocation"
+    )
     const contentNodeById = new Map(
       taxonomy.nodes.map((node) => [node.id, node])
     )
@@ -1936,6 +1943,17 @@ describe("canonical taxonomy bundle", () => {
     expect(macNode?.description).toContain("resources")
     expect(macNode?.description).toMatch(/policies|models/)
     expect(macNode?.description).toContain("security properties")
+    expect(identityDeprovisioningNode?.supportingSources).toEqual([
+      {
+        cite: "Habiba et al., 2014",
+        url: "https://doi.org/10.1186/s40294-014-0005-9",
+      },
+      {
+        cite: "Wang et al., 2025",
+        url: "https://doi.org/10.1016/j.comnet.2025.111718",
+      },
+    ])
+    expect(identityRevocationNode?.fullLabel).toBe("Identity Revocation")
     expect(byExplicitAssignmentNode?.supportingSources).toEqual([])
     expect(acmNode?.supportingSources).toEqual([
       {
@@ -2216,6 +2234,12 @@ describe("canonical taxonomy bundle", () => {
     expect(roleNodeById.get("n-ca-rbac")?.description).toContain(
       "Evidence review pending"
     )
+    expect(
+      taxonomy.nodes
+        .filter((node) => node.description.includes("Evidence review pending"))
+        .map((node) => node.id)
+        .sort()
+    ).toEqual(["n-ca-rbac", "n-cocapbac", "n-self-service"])
     const behavioralBiometricsNode = taxonomy.nodes.find(
       (node) => node.id === "n-behavioral-biometrics"
     )

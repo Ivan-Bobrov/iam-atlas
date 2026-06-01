@@ -283,9 +283,9 @@ test("creates and edits a taxonomy node through the rendered UI", async ({
 
   await createChildNodeFromSidebar({
     fields: {
-      description: "Uses more than one authentication factor.",
-      fullLabel: "Multi-Factor Authentication",
-      shortLabel: "MFA",
+      description: "Created through the browser UI test flow.",
+      fullLabel: "Browser Test Node",
+      shortLabel: "Browser Test Node",
     },
     page,
     sidebar: detailsSidebar,
@@ -293,10 +293,10 @@ test("creates and edits a taxonomy node through the rendered UI", async ({
 
   const createdDetailsSidebar = getNodeDetailsSidebar(page)
 
-  await expect(page.getByRole("status")).toContainText("Created node MFA.")
-  await expect(createdDetailsSidebar).toContainText(
-    "Multi-Factor Authentication"
+  await expect(page.getByRole("status")).toContainText(
+    "Created node Browser Test Node."
   )
+  await expect(createdDetailsSidebar).toContainText("Browser Test Node")
 
   await createdDetailsSidebar
     .getByRole("button", { name: taxonomyActions.editNode })
@@ -304,18 +304,18 @@ test("creates and edits a taxonomy node through the rendered UI", async ({
   await expect(
     page.getByRole("complementary", { name: "Edit node" })
   ).toBeVisible()
-  await page.getByLabel("Short Label").fill("MFA Method")
-  await page.getByLabel("Full Label").fill("Multi-Factor Authentication Method")
+  await page.getByLabel("Short Label").fill("Updated Browser Test Node")
+  await page.getByLabel("Full Label").fill("Updated Browser Test Node")
   await page
     .getByLabel("Description")
-    .fill("Uses multiple authentication factors in a single sign-in flow.")
+    .fill("Updated through the browser UI test flow.")
   await page.getByRole("button", { name: "Save changes" }).click()
 
   await expect(page.getByRole("status")).toContainText(
-    "Updated node MFA Method."
+    "Updated node Updated Browser Test Node."
   )
   await expect(getNodeDetailsSidebar(page)).toContainText(
-    "Multi-Factor Authentication Method"
+    "Updated Browser Test Node"
   )
 })
 

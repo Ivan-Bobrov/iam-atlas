@@ -80,6 +80,14 @@ const targetCanonicalNodeIds = [
   "n-ebac",
   "n-cac",
   "n-kbac",
+  "n-by-context",
+  "n-embac",
+  "n-hbac",
+  "n-ribac",
+  "n-adribac",
+  "n-seqbac",
+  "n-hybrid-access-control",
+  "n-par-ac",
   "n-by-explicit-object-subject-assignment",
   "n-acm",
   "n-acl",
@@ -626,6 +634,127 @@ const accessControlContentBranchNodeExpectations = [
     id: "n-kbac",
     parentId: "n-by-content",
     shortLabel: "KBAC",
+    supportingSources: [
+      {
+        cite: "Golightly et al., 2023",
+        url: "https://doi.org/10.1016/j.csa.2023.100015",
+      },
+    ],
+  },
+] as const
+
+const accessControlContextAndHybridBranchNodeExpectations = [
+  {
+    anchorSource: {
+      cite: "Mohamed et al., 2022",
+      url: "https://doi.org/10.1108/IJWIS-04-2022-0077",
+    },
+    fullLabel: "Access Control by Context",
+    id: "n-by-context",
+    parentId: "n-access-control",
+    shortLabel: "By Context",
+    supportingSources: [],
+  },
+  {
+    anchorSource: {
+      cite: "Almehmadi and El-Khatib, 2013",
+      url: "https://doi.org/10.1145/2523514.2523612",
+    },
+    fullLabel: "Emotion-Based Access Control (EmBAC)",
+    id: "n-embac",
+    parentId: "n-by-context",
+    shortLabel: "EmBAC",
+    supportingSources: [
+      {
+        cite: "Mohamed et al., 2022",
+        url: "https://doi.org/10.1108/IJWIS-04-2022-0077",
+      },
+    ],
+  },
+  {
+    anchorSource: {
+      cite: "Edjlali et al., 1998",
+      url: "https://doi.org/10.1145/288090.288102",
+    },
+    fullLabel: "History-Based Access Control (HBAC)",
+    id: "n-hbac",
+    parentId: "n-by-context",
+    shortLabel: "HBAC",
+    supportingSources: [
+      {
+        cite: "Mohamed et al., 2022",
+        url: "https://doi.org/10.1108/IJWIS-04-2022-0077",
+      },
+    ],
+  },
+  {
+    anchorSource: {
+      cite: "Cheng et al., 2007",
+      url: "https://doi.org/10.1109/SP.2007.21",
+    },
+    fullLabel: "Risk-Based Access Control (RiBAC)",
+    id: "n-ribac",
+    parentId: "n-by-context",
+    shortLabel: "RiBAC",
+    supportingSources: [
+      {
+        cite: "Mohamed et al., 2022",
+        url: "https://doi.org/10.1108/IJWIS-04-2022-0077",
+      },
+    ],
+  },
+  {
+    anchorSource: {
+      cite: "Atlam et al., 2017",
+      url: "https://doi.org/10.1109/iThings-GreenCom-CPSCom-SmartData.2017.103",
+    },
+    fullLabel: "Adaptive RiBAC",
+    id: "n-adribac",
+    parentId: "n-ribac",
+    shortLabel: "AdRiBAC",
+    supportingSources: [
+      {
+        cite: "Díaz and Mendoza, 2025",
+        url: "https://doi.org/10.1016/j.iot.2024.101430",
+      },
+    ],
+  },
+  {
+    anchorSource: {
+      cite: "Regateiro et al., 2018",
+      url: "https://doi.org/10.18293/SEKE2018-099",
+    },
+    fullLabel: "Sequence-Based Access Control (SeqBAC)",
+    id: "n-seqbac",
+    parentId: "n-by-context",
+    shortLabel: "SeqBAC",
+    supportingSources: [
+      {
+        cite: "Mohamed et al., 2022",
+        url: "https://doi.org/10.1108/IJWIS-04-2022-0077",
+      },
+    ],
+  },
+  {
+    anchorSource: {
+      cite: "Golightly et al., 2023",
+      url: "https://doi.org/10.1016/j.csa.2023.100015",
+    },
+    fullLabel: "Hybrid Access Control",
+    id: "n-hybrid-access-control",
+    parentId: "n-access-control",
+    shortLabel: "Hybrid",
+    supportingSources: [],
+  },
+  {
+    anchorSource: {
+      cite: "Mahajan et al., 2018",
+      url: "https://doi.org/10.14419/ijet.v7i3.13228",
+    },
+    fullLabel: "Policy-/Attribute-/Role-Based Access Control (PAR-AC)",
+    id: "n-par-ac",
+    parentId: "n-hybrid-access-control",
+    shortLabel: "PAR-AC",
     supportingSources: [
       {
         cite: "Golightly et al., 2023",
@@ -1697,26 +1826,44 @@ describe("canonical taxonomy bundle", () => {
   it("bundles the versioned canonical IAM taxonomy data", () => {
     const { taxonomy } = canonicalTaxonomyBundle
     const nodeIds = taxonomy.nodes.map((node) => node.id)
-    const exactShortLabels = taxonomy.nodes.map((node) => node.shortLabel)
+    const exactShortLabelGroups = new Map<
+      string,
+      (typeof taxonomy.nodes)[number][]
+    >()
     const normalizedShortLabelGroups = new Map<
       string,
       (typeof taxonomy.nodes)[number][]
     >()
 
     for (const node of taxonomy.nodes) {
+      const exactShortLabel = node.shortLabel.trim()
       const normalizedShortLabel = node.shortLabel.toLocaleLowerCase()
+      const exactMatchingNodes =
+        exactShortLabelGroups.get(exactShortLabel) ?? []
       const matchingNodes =
         normalizedShortLabelGroups.get(normalizedShortLabel) ?? []
 
+      exactMatchingNodes.push(node)
+      exactShortLabelGroups.set(exactShortLabel, exactMatchingNodes)
       matchingNodes.push(node)
       normalizedShortLabelGroups.set(normalizedShortLabel, matchingNodes)
     }
 
+    const exactShortLabelCollisions = [...exactShortLabelGroups.entries()]
+      .filter(([, nodes]) => nodes.length > 1)
+      .map(([shortLabel, nodes]) => ({
+        nodeIds: nodes.map((node) => node.id).sort(),
+        shortLabel,
+      }))
+      .sort((firstCollision, secondCollision) =>
+        firstCollision.shortLabel.localeCompare(secondCollision.shortLabel)
+      )
     const caseInsensitiveShortLabelCollisions = [
       ...normalizedShortLabelGroups.entries(),
     ]
       .filter(([, nodes]) => nodes.length > 1)
       .map(([normalizedShortLabel, nodes]) => ({
+        nodeIds: nodes.map((node) => node.id).sort(),
         normalizedShortLabel,
         shortLabels: nodes
           .map((node) => node.shortLabel)
@@ -1724,6 +1871,11 @@ describe("canonical taxonomy bundle", () => {
             firstLabel.localeCompare(secondLabel)
           ),
       }))
+      .sort((firstCollision, secondCollision) =>
+        firstCollision.normalizedShortLabel.localeCompare(
+          secondCollision.normalizedShortLabel
+        )
+      )
     const fullLabels = taxonomy.nodes.map((node) =>
       node.fullLabel.toLocaleLowerCase()
     )
@@ -1787,7 +1939,7 @@ describe("canonical taxonomy bundle", () => {
     })
     expect(taxonomy.revision.length).toBeGreaterThan(0)
     expect(Number.isNaN(Date.parse(taxonomy.updatedAt))).toBe(false)
-    expect(taxonomy.nodes).toHaveLength(142)
+    expect(taxonomy.nodes).toHaveLength(150)
     expect(taxonomy.nodes.some((node) => node.id === taxonomy.rootNodeId)).toBe(
       true
     )
@@ -1810,6 +1962,14 @@ describe("canonical taxonomy bundle", () => {
 
       expect(contentNode).toMatchObject(expectedNode)
       expect(contentNode?.supportingSources).toEqual(
+        expectedNode.supportingSources
+      )
+    }
+    for (const expectedNode of accessControlContextAndHybridBranchNodeExpectations) {
+      const contextOrHybridNode = contentNodeById.get(expectedNode.id)
+
+      expect(contextOrHybridNode).toMatchObject(expectedNode)
+      expect(contextOrHybridNode?.supportingSources).toEqual(
         expectedNode.supportingSources
       )
     }
@@ -2172,6 +2332,39 @@ describe("canonical taxonomy bundle", () => {
     expect(contentNodeById.get("n-kbac")?.description).toContain(
       "ontology-based access-control"
     )
+    expect(contentNodeById.get("n-embac")?.description).toContain(
+      "detected user emotion"
+    )
+    expect(contentNodeById.get("n-embac")?.description).toContain(
+      "brain signals"
+    )
+    expect(contentNodeById.get("n-ribac")?.description).toContain(
+      "quantifying risk"
+    )
+    expect(contentNodeById.get("n-ribac")?.description).toContain(
+      "balancing access benefits"
+    )
+    expect(contentNodeById.get("n-adribac")?.description).toContain(
+      "dynamically estimates the risk"
+    )
+    expect(contentNodeById.get("n-adribac")?.description).toContain(
+      "user behavior"
+    )
+    expect(contentNodeById.get("n-seqbac")?.description).toContain(
+      "ordered sequences of actions"
+    )
+    expect(
+      contentNodeById.get("n-hybrid-access-control")?.description
+    ).toContain("combine multiple access-control models or technologies")
+    expect(
+      contentNodeById.get("n-hybrid-access-control")?.description
+    ).toContain("PBAC, ABAC, and RBAC combinations")
+    expect(contentNodeById.get("n-par-ac")?.description).toContain(
+      "policy-based, attribute-based, and role-based"
+    )
+    expect(contentNodeById.get("n-par-ac")?.description).toContain(
+      "fine-grained cloud access control"
+    )
     expect(roleNodeById.get("n-rbac")?.description).toContain(
       "permissions through roles"
     )
@@ -2211,11 +2404,22 @@ describe("canonical taxonomy bundle", () => {
     expect(roleNodeById.get("n-sdn-rbac")?.description).toContain(
       "SDN controller applications"
     )
-    expect(new Set(exactShortLabels).size).toBe(exactShortLabels.length)
+    expect(exactShortLabelCollisions).toEqual([
+      {
+        nodeIds: ["n-hybrid", "n-hybrid-access-control"],
+        shortLabel: "Hybrid",
+      },
+    ])
     expect(caseInsensitiveShortLabelCollisions).toEqual([
       {
+        nodeIds: ["n-dirbac", "n-drbac"],
         normalizedShortLabel: "drbac",
         shortLabels: ["dRBAC", "DRBAC"],
+      },
+      {
+        nodeIds: ["n-hybrid", "n-hybrid-access-control"],
+        normalizedShortLabel: "hybrid",
+        shortLabels: ["Hybrid", "Hybrid"],
       },
     ])
     expect(new Set(fullLabels).size).toBe(fullLabels.length)

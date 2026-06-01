@@ -438,6 +438,13 @@ describe("TaxonomyPage", () => {
       "EBAC",
       "CAC",
       "KBAC",
+      "By Context",
+      "EmBAC",
+      "HBAC",
+      "RiBAC",
+      "AdRiBAC",
+      "SeqBAC",
+      "PAR-AC",
     ]) {
       expect(screen.getByText(contentBranchLabel)).toBeVisible()
     }
@@ -559,7 +566,10 @@ describe("TaxonomyPage", () => {
     expect(screen.getByText("Dynamic MFA")).toBeVisible()
     expect(screen.getByText("AuthZ")).toBeVisible()
     expect(screen.getByText("DAC")).toBeVisible()
-    expect(screen.getByText("Hybrid")).toBeVisible()
+    expect(screen.getAllByText("Hybrid")).toHaveLength(2)
+    for (const hybridNode of screen.getAllByText("Hybrid")) {
+      expect(hybridNode).toBeVisible()
+    }
     expect(screen.getByText("ORGCON")).toBeVisible()
     expect(screen.getByText("MAC")).toBeVisible()
     expect(screen.getByText("Identity Management")).toBeVisible()
@@ -580,11 +590,11 @@ describe("TaxonomyPage", () => {
     expect(collapseIamButton).toHaveAttribute("data-size", "icon-xs")
     expect(collapseIamButton).toHaveClass("!pointer-events-auto")
     expect(screen.getAllByTestId("react-flow-handle-target-top")).toHaveLength(
-      142
+      150
     )
     expect(
       screen.getAllByTestId("react-flow-handle-source-bottom")
-    ).toHaveLength(142)
+    ).toHaveLength(150)
     expect(screen.getByRole("button", { name: "Collapse AuthN" })).toBeVisible()
     expect(screen.getByRole("button", { name: "Collapse AuthZ" })).toBeVisible()
     expect(
@@ -602,6 +612,8 @@ describe("TaxonomyPage", () => {
       "Collapse By Content",
       "Collapse ABAC",
       "Collapse VBAC",
+      "Collapse By Context",
+      "Collapse RiBAC",
     ]) {
       expect(
         screen.getByRole("button", {
@@ -626,8 +638,8 @@ describe("TaxonomyPage", () => {
     expect(screen.getByRole("button", { name: "Collapse ACM" })).toBeVisible()
     expect(screen.getByRole("button", { name: "Collapse CapAC" })).toBeVisible()
     expect(
-      screen.getByRole("button", { name: "Collapse Hybrid" })
-    ).toBeVisible()
+      screen.getAllByRole("button", { name: "Collapse Hybrid" })
+    ).toHaveLength(2)
     expect(screen.getByRole("button", { name: "Collapse 1FA" })).toBeVisible()
     expect(screen.getByRole("button", { name: "Collapse MFA" })).toBeVisible()
     expect(screen.getByRole("button", { name: "Collapse 2FA" })).toBeVisible()

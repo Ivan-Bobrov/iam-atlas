@@ -3,9 +3,9 @@
   "formatVersion": 1,
   "taxonomy": {
     "schemaVersion": 1,
-    "revision": "identity-access-canonical-evidence-cleanup-v1",
+    "revision": "identity-access-control-context-hybrid-branch-v1",
     "rootNodeId": "n-iam",
-    "updatedAt": "2026-06-01T14:00:15Z",
+    "updatedAt": "2026-06-01T14:44:22Z",
     "nodes": [
       {
         "id": "n-iam",
@@ -1439,6 +1439,132 @@
         "anchorSource": {
           "cite": "Chen, 2008",
           "url": "https://doi.org/10.1016/j.compind.2007.12.004"
+        },
+        "supportingSources": [
+          {
+            "cite": "Golightly et al., 2023",
+            "url": "https://doi.org/10.1016/j.csa.2023.100015"
+          }
+        ]
+      },
+      {
+        "id": "n-by-context",
+        "parentId": "n-access-control",
+        "shortLabel": "By Context",
+        "fullLabel": "Access Control by Context",
+        "description": "Access control by context uses contextual parameters such as history, location, time, and response or event sequences to inform access decisions, following Mohamed et al.",
+        "anchorSource": {
+          "cite": "Mohamed et al., 2022",
+          "url": "https://doi.org/10.1108/IJWIS-04-2022-0077"
+        },
+        "supportingSources": []
+      },
+      {
+        "id": "n-embac",
+        "parentId": "n-by-context",
+        "shortLabel": "EmBAC",
+        "fullLabel": "Emotion-Based Access Control (EmBAC)",
+        "description": "EmBAC uses detected user emotion or feelings, such as emotion inferred from brain signals, as context for granting or denying access, following Almehmadi and El-Khatib.",
+        "anchorSource": {
+          "cite": "Almehmadi and El-Khatib, 2013",
+          "url": "https://doi.org/10.1145/2523514.2523612"
+        },
+        "supportingSources": [
+          {
+            "cite": "Mohamed et al., 2022",
+            "url": "https://doi.org/10.1108/IJWIS-04-2022-0077"
+          }
+        ]
+      },
+      {
+        "id": "n-hbac",
+        "parentId": "n-by-context",
+        "shortLabel": "HBAC",
+        "fullLabel": "History-Based Access Control (HBAC)",
+        "description": "HBAC uses a selective history of previous access requests to protect mobile-code or software-execution environments and identify malicious requests, following Edjlali et al.",
+        "anchorSource": {
+          "cite": "Edjlali et al., 1998",
+          "url": "https://doi.org/10.1145/288090.288102"
+        },
+        "supportingSources": [
+          {
+            "cite": "Mohamed et al., 2022",
+            "url": "https://doi.org/10.1108/IJWIS-04-2022-0077"
+          }
+        ]
+      },
+      {
+        "id": "n-ribac",
+        "parentId": "n-by-context",
+        "shortLabel": "RiBAC",
+        "fullLabel": "Risk-Based Access Control (RiBAC)",
+        "description": "RiBAC makes adaptive access-control decisions by quantifying risk and balancing access benefits against potential security risk, following Cheng et al.",
+        "anchorSource": {
+          "cite": "Cheng et al., 2007",
+          "url": "https://doi.org/10.1109/SP.2007.21"
+        },
+        "supportingSources": [
+          {
+            "cite": "Mohamed et al., 2022",
+            "url": "https://doi.org/10.1108/IJWIS-04-2022-0077"
+          }
+        ]
+      },
+      {
+        "id": "n-adribac",
+        "parentId": "n-ribac",
+        "shortLabel": "AdRiBAC",
+        "fullLabel": "Adaptive RiBAC",
+        "description": "AdRiBAC dynamically estimates the risk of each IoT access request from context such as user behavior, resource sensitivity, action severity, and risk history, following Atlam et al.",
+        "anchorSource": {
+          "cite": "Atlam et al., 2017",
+          "url": "https://doi.org/10.1109/iThings-GreenCom-CPSCom-SmartData.2017.103"
+        },
+        "supportingSources": [
+          {
+            "cite": "Díaz and Mendoza, 2025",
+            "url": "https://doi.org/10.1016/j.iot.2024.101430"
+          }
+        ]
+      },
+      {
+        "id": "n-seqbac",
+        "parentId": "n-by-context",
+        "shortLabel": "SeqBAC",
+        "fullLabel": "Sequence-Based Access Control (SeqBAC)",
+        "description": "SeqBAC enforces access control over ordered sequences of actions when action-by-action authorization cannot express order relations, following Regateiro et al.",
+        "anchorSource": {
+          "cite": "Regateiro et al., 2018",
+          "url": "https://doi.org/10.18293/SEKE2018-099"
+        },
+        "supportingSources": [
+          {
+            "cite": "Mohamed et al., 2022",
+            "url": "https://doi.org/10.1108/IJWIS-04-2022-0077"
+          }
+        ]
+      },
+      {
+        "id": "n-hybrid-access-control",
+        "parentId": "n-access-control",
+        "shortLabel": "Hybrid",
+        "fullLabel": "Hybrid Access Control",
+        "description": "Hybrid Access Control covers techniques that combine multiple access-control models or technologies, such as hybrid ABAC models and PBAC, ABAC, and RBAC combinations, following Golightly et al.",
+        "anchorSource": {
+          "cite": "Golightly et al., 2023",
+          "url": "https://doi.org/10.1016/j.csa.2023.100015"
+        },
+        "supportingSources": []
+      },
+      {
+        "id": "n-par-ac",
+        "parentId": "n-hybrid-access-control",
+        "shortLabel": "PAR-AC",
+        "fullLabel": "Policy-/Attribute-/Role-Based Access Control (PAR-AC)",
+        "description": "PAR-AC combines policy-based, attribute-based, and role-based access-control ideas for fine-grained cloud access control, following Mahajan et al.",
+        "anchorSource": {
+          "cite": "Mahajan et al., 2018",
+          "url": "https://doi.org/10.14419/ijet.v7i3.13228"
         },
         "supportingSources": [
           {

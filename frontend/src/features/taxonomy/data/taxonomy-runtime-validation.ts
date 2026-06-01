@@ -2,6 +2,10 @@ import type {
   TaxonomyNode,
   TaxonomySource,
 } from "@/features/taxonomy/model/taxonomy-node"
+import {
+  isAllowedDuplicateTaxonomyShortLabelGroup,
+  normalizeTaxonomyShortLabel,
+} from "@/features/taxonomy/model/taxonomy-short-label-policy"
 
 export const canonicalTaxonomyBundleFormat = "iam-atlas-canonical-taxonomy"
 export const canonicalTaxonomyBundleFormatVersion = 1
@@ -79,10 +83,6 @@ function isAbsoluteUrl(value: string) {
 function normalizeUniqueLabel(value: string) {
   return value.trim().toLowerCase()
 }
-
-const allowedCaseVariantShortLabelGroups = new Map([
-  ["drbac", new Set(["DRBAC", "dRBAC"])],
-])
 
 function invalid(message: string): { message: string; status: "invalid" } {
   return {
@@ -190,42 +190,24 @@ function validateUniqueValues({
   return null
 }
 
-function validateUniqueShortLabels(values: readonly string[]) {
-  const exactValues = new Set<string>()
-  const valuesByNormalizedLabel = new Map<string, Set<string>>()
+function validateUniqueShortLabels(nodes: readonly TaxonomyNode[]) {
+  const nodesByNormalizedLabel = new Map<string, TaxonomyNode[]>()
 
-  for (const value of values) {
-    const exactValue = value.trim()
-    const normalizedValue = normalizeUniqueLabel(value)
+  for (const node of nodes) {
+    const normalizedValue = normalizeTaxonomyShortLabel(node.shortLabel)
+    const nodesWithShortLabel =
+      nodesByNormalizedLabel.get(normalizedValue) ?? []
 
-    if (exactValues.has(exactValue)) {
-      return "Taxonomy node short labels must be unique."
-    }
-
-    exactValues.add(exactValue)
-    valuesByNormalizedLabel.set(
-      normalizedValue,
-      (valuesByNormalizedLabel.get(normalizedValue) ?? new Set()).add(
-        exactValue
-      )
-    )
+    nodesWithShortLabel.push(node)
+    nodesByNormalizedLabel.set(normalizedValue, nodesWithShortLabel)
   }
 
-  for (const [normalizedValue, caseVariants] of valuesByNormalizedLabel) {
-    if (caseVariants.size <= 1) {
+  for (const duplicateLabelNodes of nodesByNormalizedLabel.values()) {
+    if (duplicateLabelNodes.length <= 1) {
       continue
     }
 
-    const allowedCaseVariants =
-      allowedCaseVariantShortLabelGroups.get(normalizedValue)
-    const hasOnlyAllowedCaseVariants =
-      allowedCaseVariants &&
-      caseVariants.size === allowedCaseVariants.size &&
-      [...caseVariants].every((caseVariant) =>
-        allowedCaseVariants.has(caseVariant)
-      )
-
-    if (!hasOnlyAllowedCaseVariants) {
+    if (!isAllowedDuplicateTaxonomyShortLabelGroup(duplicateLabelNodes)) {
       return "Taxonomy node short labels must be unique."
     }
   }
@@ -250,9 +232,7 @@ function validateTaxonomyHierarchy({
     nodeIds.add(node.id)
   }
 
-  const shortLabelError = validateUniqueShortLabels(
-    nodes.map((node) => node.shortLabel)
-  )
+  const shortLabelError = validateUniqueShortLabels(nodes)
   const fullLabelError = validateUniqueValues({
     label: "Taxonomy node full labels",
     values: nodes.map((node) => node.fullLabel),

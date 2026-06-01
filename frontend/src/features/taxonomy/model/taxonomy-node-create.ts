@@ -9,6 +9,7 @@ import {
   isTaxonomyNodeAncestor,
 } from "@/features/taxonomy/model/taxonomy-node-hierarchy"
 import { joinTaxonomyPath } from "@/features/taxonomy/model/taxonomy-path"
+import { isTaxonomyShortLabelConflict } from "@/features/taxonomy/model/taxonomy-short-label-policy"
 
 export type TaxonomyNodeFormMode = "create" | "edit"
 
@@ -87,9 +88,6 @@ export type TaxonomyNodeParentOption = {
 }
 
 const defaultMaxNodeIdGenerationAttempts = 100
-const allowedCaseVariantShortLabelGroups = new Map([
-  ["drbac", new Set(["DRBAC", "dRBAC"])],
-])
 
 function createDefaultTaxonomyNodeId() {
   return crypto.randomUUID()
@@ -115,30 +113,6 @@ function isAbsoluteUrl(value: string) {
 
 function normalizeComparableLabel(value: string) {
   return trimValue(value).toLocaleLowerCase()
-}
-
-function isDuplicateShortLabel(
-  firstShortLabel: string,
-  secondShortLabel: string
-) {
-  const normalizedFirstLabel = normalizeComparableLabel(firstShortLabel)
-  const normalizedSecondLabel = normalizeComparableLabel(secondShortLabel)
-
-  if (normalizedFirstLabel !== normalizedSecondLabel) {
-    return false
-  }
-
-  if (trimValue(firstShortLabel) === trimValue(secondShortLabel)) {
-    return true
-  }
-
-  const allowedCaseVariants =
-    allowedCaseVariantShortLabelGroups.get(normalizedFirstLabel)
-
-  return !(
-    allowedCaseVariants?.has(trimValue(firstShortLabel)) &&
-    allowedCaseVariants.has(trimValue(secondShortLabel))
-  )
 }
 
 function createNodeId(generateNodeId: () => string) {
@@ -360,7 +334,10 @@ export function validateCreateTaxonomyNodeForm({
   if (
     sanitizedValue.shortLabel &&
     nodes.some((node) =>
-      isDuplicateShortLabel(node.shortLabel, sanitizedValue.shortLabel)
+      isTaxonomyShortLabelConflict({
+        candidateShortLabel: sanitizedValue.shortLabel,
+        existingNode: node,
+      })
     )
   ) {
     errors.shortLabel = "Short label must be unique."
@@ -468,7 +445,11 @@ export function validateUpdateTaxonomyNodeForm({
     nodes.some(
       (currentNode) =>
         currentNode.id !== nodeId &&
-        isDuplicateShortLabel(currentNode.shortLabel, sanitizedValue.shortLabel)
+        isTaxonomyShortLabelConflict({
+          candidateNodeId: nodeId,
+          candidateShortLabel: sanitizedValue.shortLabel,
+          existingNode: currentNode,
+        })
     )
   ) {
     errors.shortLabel = "Short label must be unique."

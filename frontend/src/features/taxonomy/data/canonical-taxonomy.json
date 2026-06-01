@@ -3,9 +3,9 @@
   "formatVersion": 1,
   "taxonomy": {
     "schemaVersion": 1,
-    "revision": "identity-access-control-model-specific-rules-branch-v1",
+    "revision": "identity-access-control-roles-branch-v1",
     "rootNodeId": "n-iam",
-    "updatedAt": "2026-05-31T19:24:04Z",
+    "updatedAt": "2026-06-01T12:11:22Z",
     "nodes": [
       {
         "id": "n-iam",
@@ -1450,6 +1450,671 @@
         "anchorSource": {
           "cite": "Saravanan and Umamakeswari, 2021",
           "url": "https://doi.org/10.1016/j.cose.2020.102074"
+        },
+        "supportingSources": [
+          {
+            "cite": "Golightly et al., 2023",
+            "url": "https://doi.org/10.1016/j.csa.2023.100015"
+          }
+        ]
+      },
+      {
+        "id": "n-by-roles",
+        "parentId": "n-access-control",
+        "shortLabel": "By Roles",
+        "fullLabel": "Access Control by Roles",
+        "description": "Access control by roles groups role-based access-control models where access rights are organized around roles, following Mohamed et al.",
+        "anchorSource": {
+          "cite": "Mohamed et al., 2022",
+          "url": "https://doi.org/10.1108/IJWIS-04-2022-0077"
+        },
+        "supportingSources": []
+      },
+      {
+        "id": "n-rbac",
+        "parentId": "n-by-roles",
+        "shortLabel": "RBAC",
+        "fullLabel": "Role-Based Access Control (RBAC)",
+        "description": "RBAC assigns permissions through roles that users assume, following Ferraiolo and Kuhn's role-based access controls.",
+        "anchorSource": {
+          "cite": "Ferraiolo and Kuhn, 1992",
+          "url": "https://doi.org/10.48550/arXiv.0903.2171"
+        },
+        "supportingSources": [
+          {
+            "cite": "Kayes et al., 2020",
+            "url": "https://doi.org/10.3390/s20092464"
+          },
+          {
+            "cite": "Mohamed et al., 2022",
+            "url": "https://doi.org/10.1108/IJWIS-04-2022-0077"
+          },
+          {
+            "cite": "Huang et al., 2025",
+            "url": "https://doi.org/10.1145/3773365.3773617"
+          },
+          {
+            "cite": "Shan et al., 2018",
+            "url": "https://doi.org/10.1109/TAFGEN.2018.8580489"
+          },
+          {
+            "cite": "Parkinson and Khan, 2023",
+            "url": "https://doi.org/10.1145/3533703"
+          },
+          {
+            "cite": "Wang et al., 2025",
+            "url": "https://doi.org/10.1016/j.comnet.2025.111718"
+          },
+          {
+            "cite": "Sahafizadeh and Parsa, 2010",
+            "url": "https://doi.org/10.1109/ICFCC.2010.5497850"
+          },
+          {
+            "cite": "Díaz and Mendoza, 2025",
+            "url": "https://doi.org/10.1016/j.iot.2024.101430"
+          },
+          {
+            "cite": "Sifou et al., 2017",
+            "url": "https://doi.org/10.1145/3141128.3141133"
+          },
+          {
+            "cite": "Golightly et al., 2023",
+            "url": "https://doi.org/10.1016/j.csa.2023.100015"
+          },
+          {
+            "cite": "Habiba et al., 2014",
+            "url": "https://doi.org/10.1186/s40294-014-0005-9"
+          }
+        ]
+      },
+      {
+        "id": "n-arbac97",
+        "parentId": "n-rbac",
+        "shortLabel": "ARBAC97",
+        "fullLabel": "Administration of RBAC (ARBAC97)",
+        "description": "ARBAC97 models role-based administration of roles, following Sandhu et al.",
+        "anchorSource": {
+          "cite": "Sandhu et al., 1999",
+          "url": "https://doi.org/10.1145/300830.300839"
+        },
+        "supportingSources": [
+          {
+            "cite": "Mohamed et al., 2022",
+            "url": "https://doi.org/10.1108/IJWIS-04-2022-0077"
+          },
+          {
+            "cite": "Shan et al., 2018",
+            "url": "https://doi.org/10.1109/TAFGEN.2018.8580489"
+          },
+          {
+            "cite": "Parkinson and Khan, 2023",
+            "url": "https://doi.org/10.1145/3533703"
+          }
+        ]
+      },
+      {
+        "id": "n-sarbac",
+        "parentId": "n-rbac",
+        "shortLabel": "SARBAC",
+        "fullLabel": "Scoped Administration of RBAC (SARBAC)",
+        "description": "SARBAC grounds role-based administrative models in administrative scope, following Crampton and Loizou.",
+        "anchorSource": {
+          "cite": "Crampton and Loizou, 2003",
+          "url": "https://doi.org/10.1145/762476.762478"
+        },
+        "supportingSources": [
+          {
+            "cite": "Mohamed et al., 2022",
+            "url": "https://doi.org/10.1108/IJWIS-04-2022-0077"
+          }
+        ]
+      },
+      {
+        "id": "n-orbac",
+        "parentId": "n-rbac",
+        "shortLabel": "OrBAC",
+        "fullLabel": "Organization-Based Access Control (OrBAC)",
+        "description": "OrBAC is organization-based access control, following Kalam et al.",
+        "anchorSource": {
+          "cite": "Kalam et al., 2003",
+          "url": "https://doi.org/10.1109/POLICY.2003.1206966"
+        },
+        "supportingSources": [
+          {
+            "cite": "Mohamed et al., 2022",
+            "url": "https://doi.org/10.1108/IJWIS-04-2022-0077"
+          },
+          {
+            "cite": "Sifou et al., 2017",
+            "url": "https://doi.org/10.1145/3141128.3141133"
+          }
+        ]
+      },
+      {
+        "id": "n-adorbac",
+        "parentId": "n-orbac",
+        "shortLabel": "AdOrBAC",
+        "fullLabel": "Administration Model for OrBAC (AdOrBAC)",
+        "description": "AdOrBAC covers an administration model for OrBAC, following Cuppens and Miège.",
+        "anchorSource": {
+          "cite": "Cuppens and Miège, 2003",
+          "url": "https://doi.org/10.1007/978-3-540-39962-9_76"
+        },
+        "supportingSources": [
+          {
+            "cite": "Mohamed et al., 2022",
+            "url": "https://doi.org/10.1108/IJWIS-04-2022-0077"
+          }
+        ]
+      },
+      {
+        "id": "n-tie-rbac",
+        "parentId": "n-rbac",
+        "shortLabel": "Tie-RBAC",
+        "fullLabel": "Tie-RBAC",
+        "description": "Tie-RBAC applies RBAC to social networks, following Tapiador et al.",
+        "anchorSource": {
+          "cite": "Tapiador et al., 2012",
+          "url": "https://doi.org/10.48550/ARXIV.1205.5720"
+        },
+        "supportingSources": [
+          {
+            "cite": "Mohamed et al., 2022",
+            "url": "https://doi.org/10.1108/IJWIS-04-2022-0077"
+          }
+        ]
+      },
+      {
+        "id": "n-trbac",
+        "parentId": "n-rbac",
+        "shortLabel": "TRBAC",
+        "fullLabel": "Temporal RBAC (TRBAC)",
+        "description": "TRBAC is a temporal role-based access control model, following Bertino et al.",
+        "anchorSource": {
+          "cite": "Bertino et al., 2001",
+          "url": "https://doi.org/10.1145/501978.50197"
+        },
+        "supportingSources": [
+          {
+            "cite": "Kayes et al., 2020",
+            "url": "https://doi.org/10.3390/s20092464"
+          },
+          {
+            "cite": "Mohamed et al., 2022",
+            "url": "https://doi.org/10.1108/IJWIS-04-2022-0077"
+          },
+          {
+            "cite": "Parkinson and Khan, 2023",
+            "url": "https://doi.org/10.1145/3533703"
+          }
+        ]
+      },
+      {
+        "id": "n-gtrbac",
+        "parentId": "n-trbac",
+        "shortLabel": "GTRBAC",
+        "fullLabel": "Generalized Temporal RBAC (GTRBAC)",
+        "description": "GTRBAC generalizes temporal role-based access control, following Joshi et al.",
+        "anchorSource": {
+          "cite": "Joshi et al., 2005",
+          "url": "https://doi.org/10.1109/TKDE.2005.1"
+        },
+        "supportingSources": [
+          {
+            "cite": "Kayes et al., 2020",
+            "url": "https://doi.org/10.3390/s20092464"
+          },
+          {
+            "cite": "Parkinson and Khan, 2023",
+            "url": "https://doi.org/10.1145/3533703"
+          }
+        ]
+      },
+      {
+        "id": "n-lot-rbac",
+        "parentId": "n-gtrbac",
+        "shortLabel": "LoT-RBAC",
+        "fullLabel": "Location and Time-Based RBAC (LoT-RBAC)",
+        "description": "LoT-RBAC combines location and time constraints in RBAC, following Chandran et al.",
+        "anchorSource": {
+          "cite": "Chandran et al., 2005",
+          "url": "https://doi.org/10.1007/11581062_27"
+        },
+        "supportingSources": [
+          {
+            "cite": "Kayes et al., 2020",
+            "url": "https://doi.org/10.3390/s20092464"
+          }
+        ]
+      },
+      {
+        "id": "n-x-gtrbac",
+        "parentId": "n-gtrbac",
+        "shortLabel": "X-GTRBAC",
+        "fullLabel": "XML-Based GTRBAC (X-GTRBAC)",
+        "description": "X-GTRBAC specifies GTRBAC policies in XML for enterprise-wide access control, following Bhatti et al.",
+        "anchorSource": {
+          "cite": "Bhatti et al., 2005",
+          "url": "https://doi.org/10.1145/1065545.1065547"
+        },
+        "supportingSources": [
+          {
+            "cite": "Kayes et al., 2020",
+            "url": "https://doi.org/10.3390/s20092464"
+          }
+        ]
+      },
+      {
+        "id": "n-hrbac",
+        "parentId": "n-rbac",
+        "shortLabel": "HRBAC",
+        "fullLabel": "Historical RBAC (HRBAC)",
+        "description": "HRBAC is historical role-based access control, following Hosseini and Azgomi.",
+        "anchorSource": {
+          "cite": "Hosseini and Azgomi, 2010",
+          "url": "https://www.mirlabs.org/jias/vol5-issue1.html"
+        },
+        "supportingSources": [
+          {
+            "cite": "Mohamed et al., 2022",
+            "url": "https://doi.org/10.1108/IJWIS-04-2022-0077"
+          }
+        ]
+      },
+      {
+        "id": "n-drbac",
+        "parentId": "n-rbac",
+        "shortLabel": "DRBAC",
+        "fullLabel": "Dynamic RBAC (DRBAC)",
+        "description": "DRBAC is a dynamic role-based access control model, following Zheng et al.",
+        "anchorSource": {
+          "cite": "Zheng et al., 2011",
+          "url": "https://doi.org/10.4304/jsw.6.6.1096-1102"
+        },
+        "supportingSources": [
+          {
+            "cite": "Kayes et al., 2020",
+            "url": "https://doi.org/10.3390/s20092464"
+          }
+        ]
+      },
+      {
+        "id": "n-rb-rbac",
+        "parentId": "n-rbac",
+        "shortLabel": "RB-RBAC",
+        "fullLabel": "Rule-based RBAC (RB-RBAC)",
+        "description": "RB-RBAC uses attribute-based user-role assignment as a rule-driven role-assignment model, following Al-Kahtani and Sandhu.",
+        "anchorSource": {
+          "cite": "Al-Kahtani and Sandhu, 2002",
+          "url": "https://doi.org/10.1109/CSAC.2002.1176307"
+        },
+        "supportingSources": [
+          {
+            "cite": "Kayes et al., 2020",
+            "url": "https://doi.org/10.3390/s20092464"
+          }
+        ]
+      },
+      {
+        "id": "n-geo-rbac",
+        "parentId": "n-rbac",
+        "shortLabel": "GEO-RBAC",
+        "fullLabel": "Geometric RBAC (GEO-RBAC)",
+        "description": "GEO-RBAC is a spatially aware RBAC model, following Bertino et al.",
+        "anchorSource": {
+          "cite": "Bertino et al., 2005",
+          "url": "https://doi.org/10.1145/1063979.1063985"
+        },
+        "supportingSources": [
+          {
+            "cite": "Kayes et al., 2020",
+            "url": "https://doi.org/10.3390/s20092464"
+          },
+          {
+            "cite": "Mohamed et al., 2022",
+            "url": "https://doi.org/10.1108/IJWIS-04-2022-0077"
+          },
+          {
+            "cite": "Parkinson and Khan, 2023",
+            "url": "https://doi.org/10.1145/3533703"
+          }
+        ]
+      },
+      {
+        "id": "n-lrbac",
+        "parentId": "n-rbac",
+        "shortLabel": "LRBAC",
+        "fullLabel": "Location-Aware RBAC (LRBAC)",
+        "description": "LRBAC uses spatial context in role-based access control as a location-aware RBAC variant, following Zhang et al.",
+        "anchorSource": {
+          "cite": "Zhang et al., 2006",
+          "url": "https://doi.org/10.1007/11927587_15"
+        },
+        "supportingSources": [
+          {
+            "cite": "Kayes et al., 2020",
+            "url": "https://doi.org/10.3390/s20092464"
+          }
+        ]
+      },
+      {
+        "id": "n-caac",
+        "parentId": "n-rbac",
+        "shortLabel": "CAAC",
+        "fullLabel": "Context-Aware Access Control (CAAC)",
+        "description": "CAAC is a context-aware framework for access control, following Kayes et al.",
+        "anchorSource": {
+          "cite": "Kayes et al., 2012",
+          "url": "https://doi.org/10.1007/978-3-642-31448-3_34"
+        },
+        "supportingSources": [
+          {
+            "cite": "Kayes et al., 2020",
+            "url": "https://doi.org/10.3390/s20092464"
+          }
+        ]
+      },
+      {
+        "id": "n-raac",
+        "parentId": "n-caac",
+        "shortLabel": "RAAC",
+        "fullLabel": "Relationship-Aware Access Control (RAAC)",
+        "description": "RAAC is relationship-aware access control for software services, following Kayes et al.",
+        "anchorSource": {
+          "cite": "Kayes et al., 2014",
+          "url": "https://doi.org/10.1007/978-3-662-45563-0_15"
+        },
+        "supportingSources": [
+          {
+            "cite": "Kayes et al., 2020",
+            "url": "https://doi.org/10.3390/s20092464"
+          }
+        ]
+      },
+      {
+        "id": "n-relbac",
+        "parentId": "n-caac",
+        "shortLabel": "RelBAC",
+        "fullLabel": "Relation-Based Access Control (RelBAC)",
+        "description": "RelBAC is relation-based access control for context-aware computing environments, following Zhang et al.",
+        "anchorSource": {
+          "cite": "Zhang et al., 2010",
+          "url": "https://doi.org/10.1007/s11277-009-9782-4"
+        },
+        "supportingSources": [
+          {
+            "cite": "Kayes et al., 2020",
+            "url": "https://doi.org/10.3390/s20092464"
+          }
+        ]
+      },
+      {
+        "id": "n-caacm",
+        "parentId": "n-caac",
+        "shortLabel": "CAACM",
+        "fullLabel": "Context-Aware Access Control Model for Cloud Computing (CAACM)",
+        "description": "CAACM is a context-aware access control model for cloud computing, following Zhou et al.",
+        "anchorSource": {
+          "cite": "Zhou et al., 2013",
+          "url": "https://doi.org/10.14257/ijgdc.2013.6.6.01"
+        },
+        "supportingSources": [
+          {
+            "cite": "Kayes et al., 2020",
+            "url": "https://doi.org/10.3390/s20092464"
+          }
+        ]
+      },
+      {
+        "id": "n-fb-caac",
+        "parentId": "n-caac",
+        "shortLabel": "FB-CAAC",
+        "fullLabel": "Fog-Based CAAC (FB-CAAC)",
+        "description": "FB-CAAC supports security scalability and flexibility through fog-based context-aware access control, following Kayes et al.",
+        "anchorSource": {
+          "cite": "Kayes et al., 2020",
+          "url": "https://doi.org/10.1016/j.future.2020.02.001"
+        },
+        "supportingSources": []
+      },
+      {
+        "id": "n-ca-rbac",
+        "parentId": "n-caac",
+        "shortLabel": "CA-RBAC",
+        "fullLabel": "Context-Aware RBAC (CA-RBAC)",
+        "description": "Evidence review pending: the Lucid node lists Saravanan and Umamakeswari, 2021 as anchor source, but the available metadata and full text support lattice-based access control with role and responsibility checks rather than Context-Aware RBAC.",
+        "anchorSource": {
+          "cite": "Saravanan and Umamakeswari, 2021",
+          "url": "https://doi.org/10.1016/j.cose.2020.102074"
+        },
+        "supportingSources": [
+          {
+            "cite": "Golightly et al., 2023",
+            "url": "https://doi.org/10.1016/j.csa.2023.100015"
+          }
+        ]
+      },
+      {
+        "id": "n-sa-rbac",
+        "parentId": "n-rbac",
+        "shortLabel": "SA-RBAC",
+        "fullLabel": "Situation-Aware RBAC (SA-RBAC)",
+        "description": "SA-RBAC dynamically activates roles using situation information such as location, time, and system resources for ubiquitous applications, following Kim and Lim.",
+        "anchorSource": {
+          "cite": "Kim and Lim, 2007",
+          "url": "https://doi.org/10.1109/ICCIT.2007.301"
+        },
+        "supportingSources": [
+          {
+            "cite": "Kayes et al., 2020",
+            "url": "https://doi.org/10.3390/s20092464"
+          }
+        ]
+      },
+      {
+        "id": "n-sa-ac",
+        "parentId": "n-rbac",
+        "shortLabel": "SA-AC",
+        "fullLabel": "Situation-Aware Access Control (SA-AC)",
+        "description": "SA-AC is situation-aware access control for privacy-preserving service matchmaking in service-oriented architecture, following Yau and Liu.",
+        "anchorSource": {
+          "cite": "Yau and Liu, 2007",
+          "url": "https://doi.org/10.1109/ICWS.2007.22"
+        },
+        "supportingSources": [
+          {
+            "cite": "Kayes et al., 2020",
+            "url": "https://doi.org/10.3390/s20092464"
+          }
+        ]
+      },
+      {
+        "id": "n-po-saac",
+        "parentId": "n-rbac",
+        "shortLabel": "PO-SAAC",
+        "fullLabel": "Purpose-Oriented Situation-Aware Access Control (PO-SAAC)",
+        "description": "PO-SAAC is purpose-oriented situation-aware access control for software services, following Kayes et al.",
+        "anchorSource": {
+          "cite": "Kayes et al., 2014",
+          "url": "https://doi.org/10.1007/978-3-319-07881-6_5"
+        },
+        "supportingSources": [
+          {
+            "cite": "Kayes et al., 2020",
+            "url": "https://doi.org/10.3390/s20092464"
+          }
+        ]
+      },
+      {
+        "id": "n-trustac",
+        "parentId": "n-rbac",
+        "shortLabel": "TrustAC",
+        "fullLabel": "Trust-Based Access Control (TrustAC)",
+        "description": "TrustAC uses trust-based access control for pervasive devices, following Almenárez et al.",
+        "anchorSource": {
+          "cite": "Almenárez et al., 2005",
+          "url": "https://doi.org/10.1007/11414360_22"
+        },
+        "supportingSources": [
+          {
+            "cite": "Kayes et al., 2020",
+            "url": "https://doi.org/10.3390/s20092464"
+          },
+          {
+            "cite": "Díaz and Mendoza, 2025",
+            "url": "https://doi.org/10.1016/j.iot.2024.101430"
+          }
+        ]
+      },
+      {
+        "id": "n-frbac",
+        "parentId": "n-rbac",
+        "shortLabel": "FRBAC",
+        "fullLabel": "Fuzzy Role-Based Access Control (FRBAC)",
+        "description": "FRBAC is fuzzy role-based access control, following Martínez-García et al.",
+        "anchorSource": {
+          "cite": "Martínez-García et al., 2011",
+          "url": "https://doi.org/10.1016/j.ipl.2011.02.010"
+        },
+        "supportingSources": [
+          {
+            "cite": "Kayes et al., 2020",
+            "url": "https://doi.org/10.3390/s20092464"
+          }
+        ]
+      },
+      {
+        "id": "n-grbac",
+        "parentId": "n-rbac",
+        "shortLabel": "GRBAC",
+        "fullLabel": "Generalized Role-Based Access Control (GRBAC)",
+        "description": "GRBAC is generalized role-based access control for securing future applications, following Covington et al.",
+        "anchorSource": {
+          "cite": "Covington et al., 2000",
+          "url": "https://csrc.nist.gov/files/pubs/conference/2000/10/19/proceedings-of-the-23rd-nissc-2000/final/docs/papers/040.pdf"
+        },
+        "supportingSources": [
+          {
+            "cite": "Kayes et al., 2020",
+            "url": "https://doi.org/10.3390/s20092464"
+          }
+        ]
+      },
+      {
+        "id": "n-sc-rbac",
+        "parentId": "n-rbac",
+        "shortLabel": "SC-RBAC",
+        "fullLabel": "Spatial Context Role-Based Access Control",
+        "description": "SC-RBAC models access control with spatial context, following Zhang et al.",
+        "anchorSource": {
+          "cite": "Zhang et al., 2007",
+          "url": "https://doi.org/10.1007/s11432-007-0033-6"
+        },
+        "supportingSources": [
+          {
+            "cite": "Kayes et al., 2020",
+            "url": "https://doi.org/10.3390/s20092464"
+          }
+        ]
+      },
+      {
+        "id": "n-task-rbac",
+        "parentId": "n-rbac",
+        "shortLabel": "Task-RBAC",
+        "fullLabel": "Task-RBAC",
+        "description": "Task-RBAC is task-role-based access control and implementation, following Sainan.",
+        "anchorSource": {
+          "cite": "Sainan, 2010",
+          "url": "https://doi.org/10.1109/ICETC.2010.5529541"
+        },
+        "supportingSources": [
+          {
+            "cite": "Shan et al., 2018",
+            "url": "https://doi.org/10.1109/TAFGEN.2018.8580489"
+          },
+          {
+            "cite": "Golightly et al., 2023",
+            "url": "https://doi.org/10.1016/j.csa.2023.100015"
+          }
+        ]
+      },
+      {
+        "id": "n-dirbac",
+        "parentId": "n-rbac",
+        "shortLabel": "dRBAC",
+        "fullLabel": "Distributed RBAC (dRBAC)",
+        "description": "dRBAC is distributed role-based access control for dynamic coalition environments, following Freudenthal et al.",
+        "anchorSource": {
+          "cite": "Freudenthal et al., 2002",
+          "url": "https://doi.org/10.1109/ICDCS.2002.1022279"
+        },
+        "supportingSources": [
+          {
+            "cite": "Shan et al., 2018",
+            "url": "https://doi.org/10.1109/TAFGEN.2018.8580489"
+          }
+        ]
+      },
+      {
+        "id": "n-carbac",
+        "parentId": "n-rbac",
+        "shortLabel": "CARBAC",
+        "fullLabel": "RBAC for Cloud Computing (CARBAC)",
+        "description": "CARBAC is an RBAC-based access control model for cloud computing, following Tang et al.",
+        "anchorSource": {
+          "cite": "Tang et al., 2012",
+          "url": "https://doi.org/10.1007/978-3-642-30767-6_24"
+        },
+        "supportingSources": [
+          {
+            "cite": "Shan et al., 2018",
+            "url": "https://doi.org/10.1109/TAFGEN.2018.8580489"
+          }
+        ]
+      },
+      {
+        "id": "n-msac",
+        "parentId": "n-rbac",
+        "shortLabel": "MSAC",
+        "fullLabel": "Multi-granularity Spatial Access Control (MSAC)",
+        "description": "MSAC supports conflict analysis and detection for multi-granularity spatial access control policy, following Zhang et al.",
+        "anchorSource": {
+          "cite": "Zhang et al., 2017",
+          "url": "https://doi.org/10.23919/TST.2017.8030537"
+        },
+        "supportingSources": [
+          {
+            "cite": "Parkinson and Khan, 2023",
+            "url": "https://doi.org/10.1145/3533703"
+          }
+        ]
+      },
+      {
+        "id": "n-iacac",
+        "parentId": "n-rbac",
+        "shortLabel": "IACAC",
+        "fullLabel": "Identity Authentication and Capability Based Access Control (IACAC)",
+        "description": "IACAC combines identity authentication and capability-based access control for the Internet of Things, following Mahalle et al.",
+        "anchorSource": {
+          "cite": "Mahalle et al., 2013",
+          "url": "https://doi.org/10.13052/jcsm2245-1439.142"
+        },
+        "supportingSources": [
+          {
+            "cite": "Golightly et al., 2023",
+            "url": "https://doi.org/10.1016/j.csa.2023.100015"
+          }
+        ]
+      },
+      {
+        "id": "n-sdn-rbac",
+        "parentId": "n-rbac",
+        "shortLabel": "SDN-RBAC",
+        "fullLabel": "RBAC for SDN Applications (SDN-RBAC)",
+        "description": "SDN-RBAC is an access-control model for SDN controller applications, following Al-Alaj et al.",
+        "anchorSource": {
+          "cite": "Al-Alaj et al., 2019",
+          "url": "https://doi.org/10.1109/CCCS.2019.8888031"
         },
         "supportingSources": [
           {

@@ -439,6 +439,45 @@ describe("TaxonomyPage", () => {
     expect(screen.getByText("CW")).toBeVisible()
     expect(screen.getByText("MLS Database")).toBeVisible()
     expect(screen.getByText("LBAC")).toBeVisible()
+    for (const roleBranchLabel of [
+      "By Roles",
+      "RBAC",
+      "ARBAC97",
+      "SARBAC",
+      "OrBAC",
+      "AdOrBAC",
+      "Tie-RBAC",
+      "TRBAC",
+      "GTRBAC",
+      "LoT-RBAC",
+      "X-GTRBAC",
+      "HRBAC",
+      "DRBAC",
+      "RB-RBAC",
+      "GEO-RBAC",
+      "LRBAC",
+      "CAAC",
+      "RAAC",
+      "RelBAC",
+      "CAACM",
+      "FB-CAAC",
+      "CA-RBAC",
+      "SA-RBAC",
+      "SA-AC",
+      "PO-SAAC",
+      "TrustAC",
+      "FRBAC",
+      "GRBAC",
+      "SC-RBAC",
+      "Task-RBAC",
+      "dRBAC",
+      "CARBAC",
+      "MSAC",
+      "IACAC",
+      "SDN-RBAC",
+    ]) {
+      expect(screen.getByText(roleBranchLabel)).toBeVisible()
+    }
     expect(screen.getByText("AuthN")).toBeVisible()
     expect(screen.getByText("1FA")).toBeVisible()
     expect(screen.getByText("By Knowledge")).toBeVisible()
@@ -522,11 +561,11 @@ describe("TaxonomyPage", () => {
     expect(collapseIamButton).toHaveAttribute("data-size", "icon-xs")
     expect(collapseIamButton).toHaveClass("!pointer-events-auto")
     expect(screen.getAllByTestId("react-flow-handle-target-top")).toHaveLength(
-      92
+      127
     )
     expect(
       screen.getAllByTestId("react-flow-handle-source-bottom")
-    ).toHaveLength(92)
+    ).toHaveLength(127)
     expect(screen.getByRole("button", { name: "Collapse AuthN" })).toBeVisible()
     expect(screen.getByRole("button", { name: "Collapse AuthZ" })).toBeVisible()
     expect(
@@ -540,6 +579,20 @@ describe("TaxonomyPage", () => {
     expect(
       screen.getByRole("button", { name: "Collapse By Model-Specific Rules" })
     ).toBeVisible()
+    for (const roleBranchCollapseButtonName of [
+      "Collapse By Roles",
+      "Collapse RBAC",
+      "Collapse CAAC",
+      "Collapse OrBAC",
+      "Collapse TRBAC",
+      "Collapse GTRBAC",
+    ]) {
+      expect(
+        screen.getByRole("button", {
+          name: roleBranchCollapseButtonName,
+        })
+      ).toBeVisible()
+    }
     expect(screen.getByRole("button", { name: "Collapse ACM" })).toBeVisible()
     expect(screen.getByRole("button", { name: "Collapse CapAC" })).toBeVisible()
     expect(

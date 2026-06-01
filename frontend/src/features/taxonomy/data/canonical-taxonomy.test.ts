@@ -80,6 +80,41 @@ const targetCanonicalNodeIds = [
   "n-cw",
   "n-mls-database",
   "n-lbac",
+  "n-by-roles",
+  "n-rbac",
+  "n-arbac97",
+  "n-sarbac",
+  "n-orbac",
+  "n-adorbac",
+  "n-tie-rbac",
+  "n-trbac",
+  "n-gtrbac",
+  "n-lot-rbac",
+  "n-x-gtrbac",
+  "n-hrbac",
+  "n-drbac",
+  "n-rb-rbac",
+  "n-geo-rbac",
+  "n-lrbac",
+  "n-caac",
+  "n-raac",
+  "n-relbac",
+  "n-caacm",
+  "n-fb-caac",
+  "n-ca-rbac",
+  "n-sa-rbac",
+  "n-sa-ac",
+  "n-po-saac",
+  "n-trustac",
+  "n-frbac",
+  "n-grbac",
+  "n-sc-rbac",
+  "n-task-rbac",
+  "n-dirbac",
+  "n-carbac",
+  "n-msac",
+  "n-iacac",
+  "n-sdn-rbac",
   "n-identity-management",
   "n-identity-provisioning",
   "n-identity-registration",
@@ -294,6 +329,640 @@ const accessControlModelSpecificRulesBranchNodeExpectations = [
     },
     id: "n-lbac",
     parentId: "n-by-model-specific-rules",
+  },
+] as const
+
+const accessControlRolesBranchNodeExpectations = [
+  {
+    anchorSource: {
+      cite: "Mohamed et al., 2022",
+      url: "https://doi.org/10.1108/IJWIS-04-2022-0077",
+    },
+    fullLabel: "Access Control by Roles",
+    id: "n-by-roles",
+    parentId: "n-access-control",
+    shortLabel: "By Roles",
+    supportingSources: [],
+  },
+  {
+    anchorSource: {
+      cite: "Ferraiolo and Kuhn, 1992",
+      url: "https://doi.org/10.48550/arXiv.0903.2171",
+    },
+    fullLabel: "Role-Based Access Control (RBAC)",
+    id: "n-rbac",
+    parentId: "n-by-roles",
+    shortLabel: "RBAC",
+    supportingSources: [
+      {
+        cite: "Kayes et al., 2020",
+        url: "https://doi.org/10.3390/s20092464",
+      },
+      {
+        cite: "Mohamed et al., 2022",
+        url: "https://doi.org/10.1108/IJWIS-04-2022-0077",
+      },
+      {
+        cite: "Huang et al., 2025",
+        url: "https://doi.org/10.1145/3773365.3773617",
+      },
+      {
+        cite: "Shan et al., 2018",
+        url: "https://doi.org/10.1109/TAFGEN.2018.8580489",
+      },
+      {
+        cite: "Parkinson and Khan, 2023",
+        url: "https://doi.org/10.1145/3533703",
+      },
+      {
+        cite: "Wang et al., 2025",
+        url: "https://doi.org/10.1016/j.comnet.2025.111718",
+      },
+      {
+        cite: "Sahafizadeh and Parsa, 2010",
+        url: "https://doi.org/10.1109/ICFCC.2010.5497850",
+      },
+      {
+        cite: "Díaz and Mendoza, 2025",
+        url: "https://doi.org/10.1016/j.iot.2024.101430",
+      },
+      {
+        cite: "Sifou et al., 2017",
+        url: "https://doi.org/10.1145/3141128.3141133",
+      },
+      {
+        cite: "Golightly et al., 2023",
+        url: "https://doi.org/10.1016/j.csa.2023.100015",
+      },
+      {
+        cite: "Habiba et al., 2014",
+        url: "https://doi.org/10.1186/s40294-014-0005-9",
+      },
+    ],
+  },
+  {
+    anchorSource: {
+      cite: "Sandhu et al., 1999",
+      url: "https://doi.org/10.1145/300830.300839",
+    },
+    fullLabel: "Administration of RBAC (ARBAC97)",
+    id: "n-arbac97",
+    parentId: "n-rbac",
+    shortLabel: "ARBAC97",
+    supportingSources: [
+      {
+        cite: "Mohamed et al., 2022",
+        url: "https://doi.org/10.1108/IJWIS-04-2022-0077",
+      },
+      {
+        cite: "Shan et al., 2018",
+        url: "https://doi.org/10.1109/TAFGEN.2018.8580489",
+      },
+      {
+        cite: "Parkinson and Khan, 2023",
+        url: "https://doi.org/10.1145/3533703",
+      },
+    ],
+  },
+  {
+    anchorSource: {
+      cite: "Crampton and Loizou, 2003",
+      url: "https://doi.org/10.1145/762476.762478",
+    },
+    fullLabel: "Scoped Administration of RBAC (SARBAC)",
+    id: "n-sarbac",
+    parentId: "n-rbac",
+    shortLabel: "SARBAC",
+    supportingSources: [
+      {
+        cite: "Mohamed et al., 2022",
+        url: "https://doi.org/10.1108/IJWIS-04-2022-0077",
+      },
+    ],
+  },
+  {
+    anchorSource: {
+      cite: "Kalam et al., 2003",
+      url: "https://doi.org/10.1109/POLICY.2003.1206966",
+    },
+    fullLabel: "Organization-Based Access Control (OrBAC)",
+    id: "n-orbac",
+    parentId: "n-rbac",
+    shortLabel: "OrBAC",
+    supportingSources: [
+      {
+        cite: "Mohamed et al., 2022",
+        url: "https://doi.org/10.1108/IJWIS-04-2022-0077",
+      },
+      {
+        cite: "Sifou et al., 2017",
+        url: "https://doi.org/10.1145/3141128.3141133",
+      },
+    ],
+  },
+  {
+    anchorSource: {
+      cite: "Cuppens and Miège, 2003",
+      url: "https://doi.org/10.1007/978-3-540-39962-9_76",
+    },
+    fullLabel: "Administration Model for OrBAC (AdOrBAC)",
+    id: "n-adorbac",
+    parentId: "n-orbac",
+    shortLabel: "AdOrBAC",
+    supportingSources: [
+      {
+        cite: "Mohamed et al., 2022",
+        url: "https://doi.org/10.1108/IJWIS-04-2022-0077",
+      },
+    ],
+  },
+  {
+    anchorSource: {
+      cite: "Tapiador et al., 2012",
+      url: "https://doi.org/10.48550/ARXIV.1205.5720",
+    },
+    fullLabel: "Tie-RBAC",
+    id: "n-tie-rbac",
+    parentId: "n-rbac",
+    shortLabel: "Tie-RBAC",
+    supportingSources: [
+      {
+        cite: "Mohamed et al., 2022",
+        url: "https://doi.org/10.1108/IJWIS-04-2022-0077",
+      },
+    ],
+  },
+  {
+    anchorSource: {
+      cite: "Bertino et al., 2001",
+      url: "https://doi.org/10.1145/501978.50197",
+    },
+    fullLabel: "Temporal RBAC (TRBAC)",
+    id: "n-trbac",
+    parentId: "n-rbac",
+    shortLabel: "TRBAC",
+    supportingSources: [
+      {
+        cite: "Kayes et al., 2020",
+        url: "https://doi.org/10.3390/s20092464",
+      },
+      {
+        cite: "Mohamed et al., 2022",
+        url: "https://doi.org/10.1108/IJWIS-04-2022-0077",
+      },
+      {
+        cite: "Parkinson and Khan, 2023",
+        url: "https://doi.org/10.1145/3533703",
+      },
+    ],
+  },
+  {
+    anchorSource: {
+      cite: "Joshi et al., 2005",
+      url: "https://doi.org/10.1109/TKDE.2005.1",
+    },
+    fullLabel: "Generalized Temporal RBAC (GTRBAC)",
+    id: "n-gtrbac",
+    parentId: "n-trbac",
+    shortLabel: "GTRBAC",
+    supportingSources: [
+      {
+        cite: "Kayes et al., 2020",
+        url: "https://doi.org/10.3390/s20092464",
+      },
+      {
+        cite: "Parkinson and Khan, 2023",
+        url: "https://doi.org/10.1145/3533703",
+      },
+    ],
+  },
+  {
+    anchorSource: {
+      cite: "Chandran et al., 2005",
+      url: "https://doi.org/10.1007/11581062_27",
+    },
+    fullLabel: "Location and Time-Based RBAC (LoT-RBAC)",
+    id: "n-lot-rbac",
+    parentId: "n-gtrbac",
+    shortLabel: "LoT-RBAC",
+    supportingSources: [
+      {
+        cite: "Kayes et al., 2020",
+        url: "https://doi.org/10.3390/s20092464",
+      },
+    ],
+  },
+  {
+    anchorSource: {
+      cite: "Bhatti et al., 2005",
+      url: "https://doi.org/10.1145/1065545.1065547",
+    },
+    fullLabel: "XML-Based GTRBAC (X-GTRBAC)",
+    id: "n-x-gtrbac",
+    parentId: "n-gtrbac",
+    shortLabel: "X-GTRBAC",
+    supportingSources: [
+      {
+        cite: "Kayes et al., 2020",
+        url: "https://doi.org/10.3390/s20092464",
+      },
+    ],
+  },
+  {
+    anchorSource: {
+      cite: "Hosseini and Azgomi, 2010",
+      url: "https://www.mirlabs.org/jias/vol5-issue1.html",
+    },
+    fullLabel: "Historical RBAC (HRBAC)",
+    id: "n-hrbac",
+    parentId: "n-rbac",
+    shortLabel: "HRBAC",
+    supportingSources: [
+      {
+        cite: "Mohamed et al., 2022",
+        url: "https://doi.org/10.1108/IJWIS-04-2022-0077",
+      },
+    ],
+  },
+  {
+    anchorSource: {
+      cite: "Zheng et al., 2011",
+      url: "https://doi.org/10.4304/jsw.6.6.1096-1102",
+    },
+    fullLabel: "Dynamic RBAC (DRBAC)",
+    id: "n-drbac",
+    parentId: "n-rbac",
+    shortLabel: "DRBAC",
+    supportingSources: [
+      {
+        cite: "Kayes et al., 2020",
+        url: "https://doi.org/10.3390/s20092464",
+      },
+    ],
+  },
+  {
+    anchorSource: {
+      cite: "Al-Kahtani and Sandhu, 2002",
+      url: "https://doi.org/10.1109/CSAC.2002.1176307",
+    },
+    fullLabel: "Rule-based RBAC (RB-RBAC)",
+    id: "n-rb-rbac",
+    parentId: "n-rbac",
+    shortLabel: "RB-RBAC",
+    supportingSources: [
+      {
+        cite: "Kayes et al., 2020",
+        url: "https://doi.org/10.3390/s20092464",
+      },
+    ],
+  },
+  {
+    anchorSource: {
+      cite: "Bertino et al., 2005",
+      url: "https://doi.org/10.1145/1063979.1063985",
+    },
+    fullLabel: "Geometric RBAC (GEO-RBAC)",
+    id: "n-geo-rbac",
+    parentId: "n-rbac",
+    shortLabel: "GEO-RBAC",
+    supportingSources: [
+      {
+        cite: "Kayes et al., 2020",
+        url: "https://doi.org/10.3390/s20092464",
+      },
+      {
+        cite: "Mohamed et al., 2022",
+        url: "https://doi.org/10.1108/IJWIS-04-2022-0077",
+      },
+      {
+        cite: "Parkinson and Khan, 2023",
+        url: "https://doi.org/10.1145/3533703",
+      },
+    ],
+  },
+  {
+    anchorSource: {
+      cite: "Zhang et al., 2006",
+      url: "https://doi.org/10.1007/11927587_15",
+    },
+    fullLabel: "Location-Aware RBAC (LRBAC)",
+    id: "n-lrbac",
+    parentId: "n-rbac",
+    shortLabel: "LRBAC",
+    supportingSources: [
+      {
+        cite: "Kayes et al., 2020",
+        url: "https://doi.org/10.3390/s20092464",
+      },
+    ],
+  },
+  {
+    anchorSource: {
+      cite: "Kayes et al., 2012",
+      url: "https://doi.org/10.1007/978-3-642-31448-3_34",
+    },
+    fullLabel: "Context-Aware Access Control (CAAC)",
+    id: "n-caac",
+    parentId: "n-rbac",
+    shortLabel: "CAAC",
+    supportingSources: [
+      {
+        cite: "Kayes et al., 2020",
+        url: "https://doi.org/10.3390/s20092464",
+      },
+    ],
+  },
+  {
+    anchorSource: {
+      cite: "Kayes et al., 2014",
+      url: "https://doi.org/10.1007/978-3-662-45563-0_15",
+    },
+    fullLabel: "Relationship-Aware Access Control (RAAC)",
+    id: "n-raac",
+    parentId: "n-caac",
+    shortLabel: "RAAC",
+    supportingSources: [
+      {
+        cite: "Kayes et al., 2020",
+        url: "https://doi.org/10.3390/s20092464",
+      },
+    ],
+  },
+  {
+    anchorSource: {
+      cite: "Zhang et al., 2010",
+      url: "https://doi.org/10.1007/s11277-009-9782-4",
+    },
+    fullLabel: "Relation-Based Access Control (RelBAC)",
+    id: "n-relbac",
+    parentId: "n-caac",
+    shortLabel: "RelBAC",
+    supportingSources: [
+      {
+        cite: "Kayes et al., 2020",
+        url: "https://doi.org/10.3390/s20092464",
+      },
+    ],
+  },
+  {
+    anchorSource: {
+      cite: "Zhou et al., 2013",
+      url: "https://doi.org/10.14257/ijgdc.2013.6.6.01",
+    },
+    fullLabel: "Context-Aware Access Control Model for Cloud Computing (CAACM)",
+    id: "n-caacm",
+    parentId: "n-caac",
+    shortLabel: "CAACM",
+    supportingSources: [
+      {
+        cite: "Kayes et al., 2020",
+        url: "https://doi.org/10.3390/s20092464",
+      },
+    ],
+  },
+  {
+    anchorSource: {
+      cite: "Kayes et al., 2020",
+      url: "https://doi.org/10.1016/j.future.2020.02.001",
+    },
+    fullLabel: "Fog-Based CAAC (FB-CAAC)",
+    id: "n-fb-caac",
+    parentId: "n-caac",
+    shortLabel: "FB-CAAC",
+    supportingSources: [],
+  },
+  {
+    anchorSource: {
+      cite: "Saravanan and Umamakeswari, 2021",
+      url: "https://doi.org/10.1016/j.cose.2020.102074",
+    },
+    fullLabel: "Context-Aware RBAC (CA-RBAC)",
+    id: "n-ca-rbac",
+    parentId: "n-caac",
+    shortLabel: "CA-RBAC",
+    supportingSources: [
+      {
+        cite: "Golightly et al., 2023",
+        url: "https://doi.org/10.1016/j.csa.2023.100015",
+      },
+    ],
+  },
+  {
+    anchorSource: {
+      cite: "Kim and Lim, 2007",
+      url: "https://doi.org/10.1109/ICCIT.2007.301",
+    },
+    fullLabel: "Situation-Aware RBAC (SA-RBAC)",
+    id: "n-sa-rbac",
+    parentId: "n-rbac",
+    shortLabel: "SA-RBAC",
+    supportingSources: [
+      {
+        cite: "Kayes et al., 2020",
+        url: "https://doi.org/10.3390/s20092464",
+      },
+    ],
+  },
+  {
+    anchorSource: {
+      cite: "Yau and Liu, 2007",
+      url: "https://doi.org/10.1109/ICWS.2007.22",
+    },
+    fullLabel: "Situation-Aware Access Control (SA-AC)",
+    id: "n-sa-ac",
+    parentId: "n-rbac",
+    shortLabel: "SA-AC",
+    supportingSources: [
+      {
+        cite: "Kayes et al., 2020",
+        url: "https://doi.org/10.3390/s20092464",
+      },
+    ],
+  },
+  {
+    anchorSource: {
+      cite: "Kayes et al., 2014",
+      url: "https://doi.org/10.1007/978-3-319-07881-6_5",
+    },
+    fullLabel: "Purpose-Oriented Situation-Aware Access Control (PO-SAAC)",
+    id: "n-po-saac",
+    parentId: "n-rbac",
+    shortLabel: "PO-SAAC",
+    supportingSources: [
+      {
+        cite: "Kayes et al., 2020",
+        url: "https://doi.org/10.3390/s20092464",
+      },
+    ],
+  },
+  {
+    anchorSource: {
+      cite: "Almenárez et al., 2005",
+      url: "https://doi.org/10.1007/11414360_22",
+    },
+    fullLabel: "Trust-Based Access Control (TrustAC)",
+    id: "n-trustac",
+    parentId: "n-rbac",
+    shortLabel: "TrustAC",
+    supportingSources: [
+      {
+        cite: "Kayes et al., 2020",
+        url: "https://doi.org/10.3390/s20092464",
+      },
+      {
+        cite: "Díaz and Mendoza, 2025",
+        url: "https://doi.org/10.1016/j.iot.2024.101430",
+      },
+    ],
+  },
+  {
+    anchorSource: {
+      cite: "Martínez-García et al., 2011",
+      url: "https://doi.org/10.1016/j.ipl.2011.02.010",
+    },
+    fullLabel: "Fuzzy Role-Based Access Control (FRBAC)",
+    id: "n-frbac",
+    parentId: "n-rbac",
+    shortLabel: "FRBAC",
+    supportingSources: [
+      {
+        cite: "Kayes et al., 2020",
+        url: "https://doi.org/10.3390/s20092464",
+      },
+    ],
+  },
+  {
+    anchorSource: {
+      cite: "Covington et al., 2000",
+      url: "https://csrc.nist.gov/files/pubs/conference/2000/10/19/proceedings-of-the-23rd-nissc-2000/final/docs/papers/040.pdf",
+    },
+    fullLabel: "Generalized Role-Based Access Control (GRBAC)",
+    id: "n-grbac",
+    parentId: "n-rbac",
+    shortLabel: "GRBAC",
+    supportingSources: [
+      {
+        cite: "Kayes et al., 2020",
+        url: "https://doi.org/10.3390/s20092464",
+      },
+    ],
+  },
+  {
+    anchorSource: {
+      cite: "Zhang et al., 2007",
+      url: "https://doi.org/10.1007/s11432-007-0033-6",
+    },
+    fullLabel: "Spatial Context Role-Based Access Control",
+    id: "n-sc-rbac",
+    parentId: "n-rbac",
+    shortLabel: "SC-RBAC",
+    supportingSources: [
+      {
+        cite: "Kayes et al., 2020",
+        url: "https://doi.org/10.3390/s20092464",
+      },
+    ],
+  },
+  {
+    anchorSource: {
+      cite: "Sainan, 2010",
+      url: "https://doi.org/10.1109/ICETC.2010.5529541",
+    },
+    fullLabel: "Task-RBAC",
+    id: "n-task-rbac",
+    parentId: "n-rbac",
+    shortLabel: "Task-RBAC",
+    supportingSources: [
+      {
+        cite: "Shan et al., 2018",
+        url: "https://doi.org/10.1109/TAFGEN.2018.8580489",
+      },
+      {
+        cite: "Golightly et al., 2023",
+        url: "https://doi.org/10.1016/j.csa.2023.100015",
+      },
+    ],
+  },
+  {
+    anchorSource: {
+      cite: "Freudenthal et al., 2002",
+      url: "https://doi.org/10.1109/ICDCS.2002.1022279",
+    },
+    fullLabel: "Distributed RBAC (dRBAC)",
+    id: "n-dirbac",
+    parentId: "n-rbac",
+    shortLabel: "dRBAC",
+    supportingSources: [
+      {
+        cite: "Shan et al., 2018",
+        url: "https://doi.org/10.1109/TAFGEN.2018.8580489",
+      },
+    ],
+  },
+  {
+    anchorSource: {
+      cite: "Tang et al., 2012",
+      url: "https://doi.org/10.1007/978-3-642-30767-6_24",
+    },
+    fullLabel: "RBAC for Cloud Computing (CARBAC)",
+    id: "n-carbac",
+    parentId: "n-rbac",
+    shortLabel: "CARBAC",
+    supportingSources: [
+      {
+        cite: "Shan et al., 2018",
+        url: "https://doi.org/10.1109/TAFGEN.2018.8580489",
+      },
+    ],
+  },
+  {
+    anchorSource: {
+      cite: "Zhang et al., 2017",
+      url: "https://doi.org/10.23919/TST.2017.8030537",
+    },
+    fullLabel: "Multi-granularity Spatial Access Control (MSAC)",
+    id: "n-msac",
+    parentId: "n-rbac",
+    shortLabel: "MSAC",
+    supportingSources: [
+      {
+        cite: "Parkinson and Khan, 2023",
+        url: "https://doi.org/10.1145/3533703",
+      },
+    ],
+  },
+  {
+    anchorSource: {
+      cite: "Mahalle et al., 2013",
+      url: "https://doi.org/10.13052/jcsm2245-1439.142",
+    },
+    fullLabel:
+      "Identity Authentication and Capability Based Access Control (IACAC)",
+    id: "n-iacac",
+    parentId: "n-rbac",
+    shortLabel: "IACAC",
+    supportingSources: [
+      {
+        cite: "Golightly et al., 2023",
+        url: "https://doi.org/10.1016/j.csa.2023.100015",
+      },
+    ],
+  },
+  {
+    anchorSource: {
+      cite: "Al-Alaj et al., 2019",
+      url: "https://doi.org/10.1109/CCCS.2019.8888031",
+    },
+    fullLabel: "RBAC for SDN Applications (SDN-RBAC)",
+    id: "n-sdn-rbac",
+    parentId: "n-rbac",
+    shortLabel: "SDN-RBAC",
+    supportingSources: [
+      {
+        cite: "Golightly et al., 2023",
+        url: "https://doi.org/10.1016/j.csa.2023.100015",
+      },
+    ],
   },
 ] as const
 
@@ -725,9 +1394,33 @@ describe("canonical taxonomy bundle", () => {
   it("bundles the versioned canonical IAM taxonomy data", () => {
     const { taxonomy } = canonicalTaxonomyBundle
     const nodeIds = taxonomy.nodes.map((node) => node.id)
-    const shortLabels = taxonomy.nodes.map((node) =>
-      node.shortLabel.toLocaleLowerCase()
-    )
+    const exactShortLabels = taxonomy.nodes.map((node) => node.shortLabel)
+    const normalizedShortLabelGroups = new Map<
+      string,
+      (typeof taxonomy.nodes)[number][]
+    >()
+
+    for (const node of taxonomy.nodes) {
+      const normalizedShortLabel = node.shortLabel.toLocaleLowerCase()
+      const matchingNodes =
+        normalizedShortLabelGroups.get(normalizedShortLabel) ?? []
+
+      matchingNodes.push(node)
+      normalizedShortLabelGroups.set(normalizedShortLabel, matchingNodes)
+    }
+
+    const caseInsensitiveShortLabelCollisions = [
+      ...normalizedShortLabelGroups.entries(),
+    ]
+      .filter(([, nodes]) => nodes.length > 1)
+      .map(([normalizedShortLabel, nodes]) => ({
+        normalizedShortLabel,
+        shortLabels: nodes
+          .map((node) => node.shortLabel)
+          .sort((firstLabel, secondLabel) =>
+            firstLabel.localeCompare(secondLabel)
+          ),
+      }))
     const fullLabels = taxonomy.nodes.map((node) =>
       node.fullLabel.toLocaleLowerCase()
     )
@@ -766,6 +1459,7 @@ describe("canonical taxonomy bundle", () => {
     const hybridNode = taxonomy.nodes.find((node) => node.id === "n-hybrid")
     const orgconNode = taxonomy.nodes.find((node) => node.id === "n-orgcon")
     const macNode = taxonomy.nodes.find((node) => node.id === "n-mac")
+    const roleNodeById = new Map(taxonomy.nodes.map((node) => [node.id, node]))
 
     expect(canonicalTaxonomyBundle).toMatchObject({
       format: "iam-atlas-canonical-taxonomy",
@@ -781,7 +1475,7 @@ describe("canonical taxonomy bundle", () => {
     })
     expect(taxonomy.revision.length).toBeGreaterThan(0)
     expect(Number.isNaN(Date.parse(taxonomy.updatedAt))).toBe(false)
-    expect(taxonomy.nodes).toHaveLength(92)
+    expect(taxonomy.nodes).toHaveLength(127)
     expect(taxonomy.nodes.some((node) => node.id === taxonomy.rootNodeId)).toBe(
       true
     )
@@ -808,6 +1502,14 @@ describe("canonical taxonomy bundle", () => {
       expect(
         taxonomy.nodes.find((node) => node.id === expectedNode.id)
       ).toMatchObject(expectedNode)
+    }
+    for (const expectedNode of accessControlRolesBranchNodeExpectations) {
+      const roleNode = roleNodeById.get(expectedNode.id)
+
+      expect(roleNode).toMatchObject(expectedNode)
+      expect(roleNode?.supportingSources).toEqual(
+        expectedNode.supportingSources
+      )
     }
     for (const expectedNode of authnKnowledgeBranchNodeExpectations) {
       expect(
@@ -1108,7 +1810,52 @@ describe("canonical taxonomy bundle", () => {
     expect(lbacNode?.description).toMatch(
       /lattice-based access-control|lattice-based security/
     )
-    expect(new Set(shortLabels).size).toBe(shortLabels.length)
+    expect(roleNodeById.get("n-rbac")?.description).toContain(
+      "permissions through roles"
+    )
+    expect(roleNodeById.get("n-trbac")?.description).toContain(
+      "temporal role-based access control"
+    )
+    expect(roleNodeById.get("n-gtrbac")?.description).toContain(
+      "generalizes temporal role-based access control"
+    )
+    expect(roleNodeById.get("n-caac")?.description).toContain(
+      "context-aware framework for access control"
+    )
+    expect(roleNodeById.get("n-raac")?.description).toContain(
+      "relationship-aware access control"
+    )
+    expect(roleNodeById.get("n-fb-caac")?.description).toContain(
+      "fog-based context-aware access control"
+    )
+    expect(roleNodeById.get("n-ca-rbac")?.description).toContain(
+      "Evidence review pending"
+    )
+    expect(roleNodeById.get("n-ca-rbac")?.description).toContain(
+      "Context-Aware RBAC"
+    )
+    expect(roleNodeById.get("n-orbac")?.description).toContain(
+      "organization-based access control"
+    )
+    expect(roleNodeById.get("n-adorbac")?.description).toContain(
+      "administration model for OrBAC"
+    )
+    expect(roleNodeById.get("n-dirbac")?.description).toContain(
+      "distributed role-based access control"
+    )
+    expect(roleNodeById.get("n-drbac")?.description).toContain(
+      "dynamic role-based access control"
+    )
+    expect(roleNodeById.get("n-sdn-rbac")?.description).toContain(
+      "SDN controller applications"
+    )
+    expect(new Set(exactShortLabels).size).toBe(exactShortLabels.length)
+    expect(caseInsensitiveShortLabelCollisions).toEqual([
+      {
+        normalizedShortLabel: "drbac",
+        shortLabels: ["dRBAC", "DRBAC"],
+      },
+    ])
     expect(new Set(fullLabels).size).toBe(fullLabels.length)
     for (const node of taxonomy.nodes) {
       expect(node.description.trim().length).toBeGreaterThan(0)
@@ -1122,6 +1869,9 @@ describe("canonical taxonomy bundle", () => {
     }
     expect(selfServiceNode?.description).toContain("Evidence review pending")
     expect(cocapbacNode?.description).toContain("Evidence review pending")
+    expect(roleNodeById.get("n-ca-rbac")?.description).toContain(
+      "Evidence review pending"
+    )
     const behavioralBiometricsNode = taxonomy.nodes.find(
       (node) => node.id === "n-behavioral-biometrics"
     )

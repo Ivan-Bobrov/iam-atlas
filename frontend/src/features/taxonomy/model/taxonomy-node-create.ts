@@ -87,6 +87,9 @@ export type TaxonomyNodeParentOption = {
 }
 
 const defaultMaxNodeIdGenerationAttempts = 100
+const allowedCaseVariantShortLabelGroups = new Map([
+  ["drbac", new Set(["DRBAC", "dRBAC"])],
+])
 
 function createDefaultTaxonomyNodeId() {
   return crypto.randomUUID()
@@ -112,6 +115,30 @@ function isAbsoluteUrl(value: string) {
 
 function normalizeComparableLabel(value: string) {
   return trimValue(value).toLocaleLowerCase()
+}
+
+function isDuplicateShortLabel(
+  firstShortLabel: string,
+  secondShortLabel: string
+) {
+  const normalizedFirstLabel = normalizeComparableLabel(firstShortLabel)
+  const normalizedSecondLabel = normalizeComparableLabel(secondShortLabel)
+
+  if (normalizedFirstLabel !== normalizedSecondLabel) {
+    return false
+  }
+
+  if (trimValue(firstShortLabel) === trimValue(secondShortLabel)) {
+    return true
+  }
+
+  const allowedCaseVariants =
+    allowedCaseVariantShortLabelGroups.get(normalizedFirstLabel)
+
+  return !(
+    allowedCaseVariants?.has(trimValue(firstShortLabel)) &&
+    allowedCaseVariants.has(trimValue(secondShortLabel))
+  )
 }
 
 function createNodeId(generateNodeId: () => string) {
@@ -332,10 +359,8 @@ export function validateCreateTaxonomyNodeForm({
 
   if (
     sanitizedValue.shortLabel &&
-    nodes.some(
-      (node) =>
-        normalizeComparableLabel(node.shortLabel) ===
-        normalizeComparableLabel(sanitizedValue.shortLabel)
+    nodes.some((node) =>
+      isDuplicateShortLabel(node.shortLabel, sanitizedValue.shortLabel)
     )
   ) {
     errors.shortLabel = "Short label must be unique."
@@ -443,8 +468,7 @@ export function validateUpdateTaxonomyNodeForm({
     nodes.some(
       (currentNode) =>
         currentNode.id !== nodeId &&
-        normalizeComparableLabel(currentNode.shortLabel) ===
-          normalizeComparableLabel(sanitizedValue.shortLabel)
+        isDuplicateShortLabel(currentNode.shortLabel, sanitizedValue.shortLabel)
     )
   ) {
     errors.shortLabel = "Short label must be unique."

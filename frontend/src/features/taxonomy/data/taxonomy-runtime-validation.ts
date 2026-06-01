@@ -80,6 +80,10 @@ function normalizeUniqueLabel(value: string) {
   return value.trim().toLowerCase()
 }
 
+const allowedCaseVariantShortLabelGroups = new Map([
+  ["drbac", new Set(["DRBAC", "dRBAC"])],
+])
+
 function invalid(message: string): { message: string; status: "invalid" } {
   return {
     message,
@@ -186,6 +190,49 @@ function validateUniqueValues({
   return null
 }
 
+function validateUniqueShortLabels(values: readonly string[]) {
+  const exactValues = new Set<string>()
+  const valuesByNormalizedLabel = new Map<string, Set<string>>()
+
+  for (const value of values) {
+    const exactValue = value.trim()
+    const normalizedValue = normalizeUniqueLabel(value)
+
+    if (exactValues.has(exactValue)) {
+      return "Taxonomy node short labels must be unique."
+    }
+
+    exactValues.add(exactValue)
+    valuesByNormalizedLabel.set(
+      normalizedValue,
+      (valuesByNormalizedLabel.get(normalizedValue) ?? new Set()).add(
+        exactValue
+      )
+    )
+  }
+
+  for (const [normalizedValue, caseVariants] of valuesByNormalizedLabel) {
+    if (caseVariants.size <= 1) {
+      continue
+    }
+
+    const allowedCaseVariants =
+      allowedCaseVariantShortLabelGroups.get(normalizedValue)
+    const hasOnlyAllowedCaseVariants =
+      allowedCaseVariants &&
+      caseVariants.size === allowedCaseVariants.size &&
+      [...caseVariants].every((caseVariant) =>
+        allowedCaseVariants.has(caseVariant)
+      )
+
+    if (!hasOnlyAllowedCaseVariants) {
+      return "Taxonomy node short labels must be unique."
+    }
+  }
+
+  return null
+}
+
 function validateTaxonomyHierarchy({
   nodes,
   rootNodeId,
@@ -203,10 +250,9 @@ function validateTaxonomyHierarchy({
     nodeIds.add(node.id)
   }
 
-  const shortLabelError = validateUniqueValues({
-    label: "Taxonomy node short labels",
-    values: nodes.map((node) => node.shortLabel),
-  })
+  const shortLabelError = validateUniqueShortLabels(
+    nodes.map((node) => node.shortLabel)
+  )
   const fullLabelError = validateUniqueValues({
     label: "Taxonomy node full labels",
     values: nodes.map((node) => node.fullLabel),

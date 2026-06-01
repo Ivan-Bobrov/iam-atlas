@@ -122,6 +122,11 @@ describe("taxonomy runtime validation", () => {
       parentId: rootNode.id,
       shortLabel: "Root",
     })
+    const duplicateCaseVariantShortLabelNode = createTaxonomyNodeFixture({
+      id: "n-duplicate-case-variant-short-label",
+      parentId: rootNode.id,
+      shortLabel: "root",
+    })
     const duplicateFullLabelNode = createTaxonomyNodeFixture({
       fullLabel: rootNode.fullLabel,
       id: "n-duplicate-full-label",
@@ -145,11 +150,47 @@ describe("taxonomy runtime validation", () => {
     )
     expectInvalidCanonicalBundle(
       createBundle({
+        nodes: [rootNode, duplicateCaseVariantShortLabelNode],
+        rootNodeId: rootNode.id,
+      }),
+      "Taxonomy node short labels must be unique."
+    )
+    expectInvalidCanonicalBundle(
+      createBundle({
         nodes: [rootNode, duplicateFullLabelNode],
         rootNodeId: rootNode.id,
       }),
       "Taxonomy node full labels must be unique."
     )
+  })
+
+  it("accepts the documented DRBAC and dRBAC short-label case variant", () => {
+    const rootNode = createTaxonomyNodeFixture({
+      id: "n-root",
+      parentId: null,
+      shortLabel: "Root",
+    })
+    const dynamicRbacNode = createTaxonomyNodeFixture({
+      fullLabel: "Dynamic RBAC (DRBAC)",
+      id: "n-drbac",
+      parentId: rootNode.id,
+      shortLabel: "DRBAC",
+    })
+    const distributedRbacNode = createTaxonomyNodeFixture({
+      fullLabel: "Distributed RBAC (dRBAC)",
+      id: "n-dirbac",
+      parentId: rootNode.id,
+      shortLabel: "dRBAC",
+    })
+    const bundle = createBundle({
+      nodes: [rootNode, dynamicRbacNode, distributedRbacNode],
+      rootNodeId: rootNode.id,
+    })
+
+    expect(validateCanonicalTaxonomyBundle(bundle)).toEqual({
+      bundle,
+      status: "valid",
+    })
   })
 
   it("rejects invalid hierarchy structures", () => {

@@ -374,13 +374,22 @@ describe("taxonomy node creation and modification", () => {
     const identityMaintenanceNode = initialTaxonomyNodes.find(
       (node) => node.id === "n-identity-maintenance"
     )
+    const dynamicRbacNode = initialTaxonomyNodes.find(
+      (node) => node.id === "n-drbac"
+    )
     const rootNode = initialTaxonomyNodes.find((node) => node.parentId === null)
 
     expect(identityRetrievalNode).toBeDefined()
     expect(identityMaintenanceNode).toBeDefined()
+    expect(dynamicRbacNode).toBeDefined()
     expect(rootNode).toBeDefined()
 
-    if (!identityRetrievalNode || !identityMaintenanceNode || !rootNode) {
+    if (
+      !identityRetrievalNode ||
+      !identityMaintenanceNode ||
+      !dynamicRbacNode ||
+      !rootNode
+    ) {
       return
     }
 
@@ -400,6 +409,14 @@ describe("taxonomy node creation and modification", () => {
         ...createTaxonomyNodeFormValueFromNode(identityRetrievalNode),
         fullLabel: " identity retrieval ",
         shortLabel: " identity retrieval ",
+      },
+    })
+    const allowedCaseVariantShortLabelResult = updateTaxonomyNodeFromForm({
+      nodeId: dynamicRbacNode.id,
+      nodes: initialTaxonomyNodes,
+      value: {
+        ...createTaxonomyNodeFormValueFromNode(dynamicRbacNode),
+        description: "Updated DRBAC description.",
       },
     })
     const missingTargetResult = updateTaxonomyNodeFromForm({
@@ -442,6 +459,7 @@ describe("taxonomy node creation and modification", () => {
 
     expect(duplicateResult.status).toBe("invalid")
     expect(unchangedLabelResult.status).toBe("updated")
+    expect(allowedCaseVariantShortLabelResult.status).toBe("updated")
     expect(missingTargetResult.status).toBe("invalid")
     expect(missingParentResult.status).toBe("invalid")
     expect(rootReassignmentResult.status).toBe("invalid")

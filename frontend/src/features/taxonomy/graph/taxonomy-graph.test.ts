@@ -75,6 +75,7 @@ describe("deriveTaxonomyGraph", () => {
       "n-identity-provisioning",
       "n-by-explicit-object-subject-assignment",
       "n-by-model-specific-rules",
+      "n-by-roles",
       "n-1fa",
       "n-mfa",
       "n-dac",
@@ -96,6 +97,7 @@ describe("deriveTaxonomyGraph", () => {
       "n-lbac",
       "n-lipner",
       "n-mls-database",
+      "n-rbac",
       "n-by-inherence",
       "n-by-knowledge",
       "n-by-possession",
@@ -111,6 +113,30 @@ describe("deriveTaxonomyGraph", () => {
       "n-acl",
       "n-authorization-table",
       "n-capac",
+      "n-arbac97",
+      "n-caac",
+      "n-carbac",
+      "n-dirbac",
+      "n-drbac",
+      "n-frbac",
+      "n-geo-rbac",
+      "n-grbac",
+      "n-hrbac",
+      "n-iacac",
+      "n-lrbac",
+      "n-msac",
+      "n-orbac",
+      "n-po-saac",
+      "n-rb-rbac",
+      "n-sa-ac",
+      "n-sa-rbac",
+      "n-sarbac",
+      "n-sc-rbac",
+      "n-sdn-rbac",
+      "n-task-rbac",
+      "n-tie-rbac",
+      "n-trbac",
+      "n-trustac",
       "n-behavioral-biometrics",
       "n-bio-signal-biometrics",
       "n-multi-modal-biometrics",
@@ -131,6 +157,13 @@ describe("deriveTaxonomyGraph", () => {
       "n-by-knowledge-and-possession-and-inherence",
       "n-cocapbac",
       "n-fedcac",
+      "n-ca-rbac",
+      "n-caacm",
+      "n-fb-caac",
+      "n-raac",
+      "n-relbac",
+      "n-adorbac",
+      "n-gtrbac",
       "n-gait-biometrics",
       "n-hand-gestures",
       "n-keystroke-biometrics",
@@ -156,6 +189,8 @@ describe("deriveTaxonomyGraph", () => {
       "n-text-passwords-and-id-based-and-biometrics",
       "n-text-passwords-and-mobile-based-and-biometrics",
       "n-text-passwords-and-otp-tokens-and-biometrics",
+      "n-lot-rbac",
+      "n-x-gtrbac",
     ])
     expect(
       graph.edges.map(({ id, source, target }) => ({ id, source, target }))
@@ -209,6 +244,11 @@ describe("deriveTaxonomyGraph", () => {
         id: "n-access-control->n-by-model-specific-rules",
         source: "n-access-control",
         target: "n-by-model-specific-rules",
+      },
+      {
+        id: "n-access-control->n-by-roles",
+        source: "n-access-control",
+        target: "n-by-roles",
       },
       {
         id: "n-authn->n-1fa",
@@ -316,6 +356,11 @@ describe("deriveTaxonomyGraph", () => {
         target: "n-mls-database",
       },
       {
+        id: "n-by-roles->n-rbac",
+        source: "n-by-roles",
+        target: "n-rbac",
+      },
+      {
         id: "n-1fa->n-by-inherence",
         source: "n-1fa",
         target: "n-by-inherence",
@@ -389,6 +434,126 @@ describe("deriveTaxonomyGraph", () => {
         id: "n-acm->n-capac",
         source: "n-acm",
         target: "n-capac",
+      },
+      {
+        id: "n-rbac->n-arbac97",
+        source: "n-rbac",
+        target: "n-arbac97",
+      },
+      {
+        id: "n-rbac->n-caac",
+        source: "n-rbac",
+        target: "n-caac",
+      },
+      {
+        id: "n-rbac->n-carbac",
+        source: "n-rbac",
+        target: "n-carbac",
+      },
+      {
+        id: "n-rbac->n-dirbac",
+        source: "n-rbac",
+        target: "n-dirbac",
+      },
+      {
+        id: "n-rbac->n-drbac",
+        source: "n-rbac",
+        target: "n-drbac",
+      },
+      {
+        id: "n-rbac->n-frbac",
+        source: "n-rbac",
+        target: "n-frbac",
+      },
+      {
+        id: "n-rbac->n-geo-rbac",
+        source: "n-rbac",
+        target: "n-geo-rbac",
+      },
+      {
+        id: "n-rbac->n-grbac",
+        source: "n-rbac",
+        target: "n-grbac",
+      },
+      {
+        id: "n-rbac->n-hrbac",
+        source: "n-rbac",
+        target: "n-hrbac",
+      },
+      {
+        id: "n-rbac->n-iacac",
+        source: "n-rbac",
+        target: "n-iacac",
+      },
+      {
+        id: "n-rbac->n-lrbac",
+        source: "n-rbac",
+        target: "n-lrbac",
+      },
+      {
+        id: "n-rbac->n-msac",
+        source: "n-rbac",
+        target: "n-msac",
+      },
+      {
+        id: "n-rbac->n-orbac",
+        source: "n-rbac",
+        target: "n-orbac",
+      },
+      {
+        id: "n-rbac->n-po-saac",
+        source: "n-rbac",
+        target: "n-po-saac",
+      },
+      {
+        id: "n-rbac->n-rb-rbac",
+        source: "n-rbac",
+        target: "n-rb-rbac",
+      },
+      {
+        id: "n-rbac->n-sa-ac",
+        source: "n-rbac",
+        target: "n-sa-ac",
+      },
+      {
+        id: "n-rbac->n-sa-rbac",
+        source: "n-rbac",
+        target: "n-sa-rbac",
+      },
+      {
+        id: "n-rbac->n-sarbac",
+        source: "n-rbac",
+        target: "n-sarbac",
+      },
+      {
+        id: "n-rbac->n-sc-rbac",
+        source: "n-rbac",
+        target: "n-sc-rbac",
+      },
+      {
+        id: "n-rbac->n-sdn-rbac",
+        source: "n-rbac",
+        target: "n-sdn-rbac",
+      },
+      {
+        id: "n-rbac->n-task-rbac",
+        source: "n-rbac",
+        target: "n-task-rbac",
+      },
+      {
+        id: "n-rbac->n-tie-rbac",
+        source: "n-rbac",
+        target: "n-tie-rbac",
+      },
+      {
+        id: "n-rbac->n-trbac",
+        source: "n-rbac",
+        target: "n-trbac",
+      },
+      {
+        id: "n-rbac->n-trustac",
+        source: "n-rbac",
+        target: "n-trustac",
       },
       {
         id: "n-by-inherence->n-behavioral-biometrics",
@@ -489,6 +654,41 @@ describe("deriveTaxonomyGraph", () => {
         id: "n-capac->n-fedcac",
         source: "n-capac",
         target: "n-fedcac",
+      },
+      {
+        id: "n-caac->n-ca-rbac",
+        source: "n-caac",
+        target: "n-ca-rbac",
+      },
+      {
+        id: "n-caac->n-caacm",
+        source: "n-caac",
+        target: "n-caacm",
+      },
+      {
+        id: "n-caac->n-fb-caac",
+        source: "n-caac",
+        target: "n-fb-caac",
+      },
+      {
+        id: "n-caac->n-raac",
+        source: "n-caac",
+        target: "n-raac",
+      },
+      {
+        id: "n-caac->n-relbac",
+        source: "n-caac",
+        target: "n-relbac",
+      },
+      {
+        id: "n-orbac->n-adorbac",
+        source: "n-orbac",
+        target: "n-adorbac",
+      },
+      {
+        id: "n-trbac->n-gtrbac",
+        source: "n-trbac",
+        target: "n-gtrbac",
       },
       {
         id: "n-behavioral-biometrics->n-gait-biometrics",
@@ -615,10 +815,20 @@ describe("deriveTaxonomyGraph", () => {
         source: "n-by-knowledge-and-possession-and-inherence",
         target: "n-text-passwords-and-otp-tokens-and-biometrics",
       },
+      {
+        id: "n-gtrbac->n-lot-rbac",
+        source: "n-gtrbac",
+        target: "n-lot-rbac",
+      },
+      {
+        id: "n-gtrbac->n-x-gtrbac",
+        source: "n-gtrbac",
+        target: "n-x-gtrbac",
+      },
     ])
 
-    expect(graph.nodes).toHaveLength(92)
-    expect(graph.edges).toHaveLength(91)
+    expect(graph.nodes).toHaveLength(127)
+    expect(graph.edges).toHaveLength(126)
     expect(getGraphNode(graph.nodes, "n-iam")).toMatchObject({
       connectable: false,
       data: {
@@ -643,255 +853,255 @@ describe("deriveTaxonomyGraph", () => {
     })
     expect(getGraphNode(graph.nodes, "n-identity-management").position).toEqual(
       {
-        x: 3955,
+        x: 5285,
         y: 150,
       }
     )
     expect(getGraphNode(graph.nodes, "n-access-management").position).toEqual({
-      x: -3955,
+      x: -5285,
       y: 150,
     })
     expect(getGraphNode(graph.nodes, "n-access-control").position).toEqual({
-      x: -9765,
+      x: -13755,
       y: 300,
     })
     expect(
       getGraphNode(graph.nodes, "n-by-explicit-object-subject-assignment")
         .position
     ).toEqual({
-      x: -10465,
+      x: -15995,
       y: 450,
     })
     expect(
       getGraphNode(graph.nodes, "n-by-model-specific-rules").position
     ).toEqual({
-      x: -9065,
+      x: -13755,
       y: 450,
     })
     expect(getGraphNode(graph.nodes, "n-acm").position).toEqual({
-      x: -10465,
+      x: -15995,
       y: 600,
     })
     expect(getGraphNode(graph.nodes, "n-acl").position).toEqual({
-      x: -10745,
+      x: -16275,
       y: 750,
     })
     expect(getGraphNode(graph.nodes, "n-authorization-table").position).toEqual(
       {
-        x: -10465,
+        x: -15995,
         y: 750,
       }
     )
     expect(getGraphNode(graph.nodes, "n-capac").position).toEqual({
-      x: -10185,
+      x: -15715,
       y: 750,
     })
     expect(getGraphNode(graph.nodes, "n-cocapbac").position).toEqual({
-      x: -10325,
+      x: -15855,
       y: 900,
     })
     expect(getGraphNode(graph.nodes, "n-fedcac").position).toEqual({
-      x: -10045,
+      x: -15575,
       y: 900,
     })
     expect(getGraphNode(graph.nodes, "n-biba").position).toEqual({
-      x: -9905,
+      x: -14595,
       y: 600,
     })
     expect(getGraphNode(graph.nodes, "n-blp").position).toEqual({
-      x: -9625,
+      x: -14315,
       y: 600,
     })
     expect(getGraphNode(graph.nodes, "n-clark-wilson").position).toEqual({
-      x: -9345,
+      x: -14035,
       y: 600,
     })
     expect(getGraphNode(graph.nodes, "n-cw").position).toEqual({
-      x: -9065,
+      x: -13755,
       y: 600,
     })
     expect(getGraphNode(graph.nodes, "n-lbac").position).toEqual({
-      x: -8785,
+      x: -13475,
       y: 600,
     })
     expect(getGraphNode(graph.nodes, "n-lipner").position).toEqual({
-      x: -8505,
+      x: -13195,
       y: 600,
     })
     expect(getGraphNode(graph.nodes, "n-mls-database").position).toEqual({
-      x: -8225,
+      x: -12915,
       y: 600,
     })
     expect(getGraphNode(graph.nodes, "n-authn").position).toEqual({
-      x: -2712.5,
+      x: -1382.5,
       y: 300,
     })
     expect(getGraphNode(graph.nodes, "n-authz").position).toEqual({
-      x: 1855,
+      x: 3185,
       y: 300,
     })
     expect(getGraphNode(graph.nodes, "n-dac").position).toEqual({
-      x: 1575,
+      x: 2905,
       y: 450,
     })
     expect(getGraphNode(graph.nodes, "n-hybrid").position).toEqual({
-      x: 1855,
+      x: 3185,
       y: 450,
     })
     expect(getGraphNode(graph.nodes, "n-mac").position).toEqual({
-      x: 2135,
+      x: 3465,
       y: 450,
     })
     expect(getGraphNode(graph.nodes, "n-orgcon").position).toEqual({
-      x: 1855,
+      x: 3185,
       y: 600,
     })
     expect(getGraphNode(graph.nodes, "n-1fa").position).toEqual({
-      x: -5495,
+      x: -4165,
       y: 450,
     })
     expect(getGraphNode(graph.nodes, "n-mfa").position).toEqual({
-      x: 70,
+      x: 1400,
       y: 450,
     })
     expect(
       getGraphNode(graph.nodes, "n-identity-deprovisioning").position
     ).toEqual({
-      x: 2695,
+      x: 4025,
       y: 300,
     })
     expect(
       getGraphNode(graph.nodes, "n-identity-maintenance").position
     ).toEqual({
-      x: 3955,
+      x: 5285,
       y: 300,
     })
     expect(
       getGraphNode(graph.nodes, "n-identity-provisioning").position
     ).toEqual({
-      x: 5215,
+      x: 6545,
       y: 300,
     })
     expect(getGraphNode(graph.nodes, "n-identity-retrieval").position).toEqual({
-      x: 3255,
+      x: 4585,
       y: 450,
     })
     expect(getGraphNode(graph.nodes, "n-operation-approval").position).toEqual({
-      x: 4095,
+      x: 5425,
       y: 450,
     })
     expect(
       getGraphNode(graph.nodes, "n-single-level-approval").position
     ).toEqual({
-      x: 4655,
+      x: 5985,
       y: 600,
     })
     expect(getGraphNode(graph.nodes, "n-by-inherence").position).toEqual({
-      x: -7665,
+      x: -6335,
       y: 600,
     })
     expect(getGraphNode(graph.nodes, "n-by-knowledge").position).toEqual({
-      x: -5005,
+      x: -3675,
       y: 600,
     })
     expect(getGraphNode(graph.nodes, "n-by-possession").position).toEqual({
-      x: -3325,
+      x: -1995,
       y: 600,
     })
     expect(getGraphNode(graph.nodes, "n-2fa").position).toEqual({
-      x: -1155,
+      x: 175,
       y: 600,
     })
     expect(getGraphNode(graph.nodes, "n-3fa").position).toEqual({
-      x: 1015,
+      x: 2345,
       y: 600,
     })
     expect(getGraphNode(graph.nodes, "n-dynamic-mfa").position).toEqual({
-      x: 1295,
+      x: 2625,
       y: 600,
     })
     expect(
       getGraphNode(graph.nodes, "n-behavioral-biometrics").position
     ).toEqual({
-      x: -8925,
+      x: -7595,
       y: 750,
     })
     expect(
       getGraphNode(graph.nodes, "n-bio-signal-biometrics").position
     ).toEqual({
-      x: -7805,
+      x: -6475,
       y: 750,
     })
     expect(
       getGraphNode(graph.nodes, "n-multi-modal-biometrics").position
     ).toEqual({
-      x: -7105,
+      x: -5775,
       y: 750,
     })
     expect(
       getGraphNode(graph.nodes, "n-physiological-biometrics").position
     ).toEqual({
-      x: -6405,
+      x: -5075,
       y: 750,
     })
     expect(
       getGraphNode(graph.nodes, "n-cognitive-authentication").position
     ).toEqual({
-      x: -5565,
+      x: -4235,
       y: 750,
     })
     expect(getGraphNode(graph.nodes, "n-passwords").position).toEqual({
-      x: -5005,
+      x: -3675,
       y: 750,
     })
     expect(getGraphNode(graph.nodes, "n-certificate-based").position).toEqual({
-      x: -3885,
+      x: -2555,
       y: 750,
     })
     expect(getGraphNode(graph.nodes, "n-id-based").position).toEqual({
-      x: -3325,
+      x: -1995,
       y: 750,
     })
     expect(
       getGraphNode(graph.nodes, "n-by-knowledge-and-inherence").position
     ).toEqual({
-      x: -2205,
+      x: -875,
       y: 750,
     })
     expect(
       getGraphNode(graph.nodes, "n-by-knowledge-and-possession").position
     ).toEqual({
-      x: -1225,
+      x: 105,
       y: 750,
     })
     expect(
       getGraphNode(graph.nodes, "n-by-possession-and-inherence").position
     ).toEqual({
-      x: -105,
+      x: 1225,
       y: 750,
     })
     expect(
       getGraphNode(graph.nodes, "n-by-knowledge-and-possession-and-inherence")
         .position
     ).toEqual({
-      x: 1015,
+      x: 2345,
       y: 750,
     })
     expect(getGraphNode(graph.nodes, "n-text-passwords").position).toEqual({
-      x: -4865,
+      x: -3535,
       y: 900,
     })
     expect(
       getGraphNode(graph.nodes, "n-text-passwords-and-id-based").position
     ).toEqual({
-      x: -1505,
+      x: -175,
       y: 900,
     })
     expect(graph.nodes.map((node) => node.data.visualState)).toEqual(
-      Array.from({ length: 92 }, () => "default")
+      Array.from({ length: 127 }, () => "default")
     )
     expect(graph.edges.map((edge) => edge.data?.visualState)).toEqual(
-      Array.from({ length: 91 }, () => "default")
+      Array.from({ length: 126 }, () => "default")
     )
   })
 
@@ -969,12 +1179,12 @@ describe("deriveTaxonomyGraph", () => {
       graph.nodes
         .filter((node) => node.id !== "n-iam")
         .map((node) => node.data.visualState)
-    ).toEqual(Array.from({ length: 91 }, () => "dimmed"))
+    ).toEqual(Array.from({ length: 126 }, () => "dimmed"))
     expect(graph.edges.map((edge) => edge.data?.visualState)).toEqual(
-      Array.from({ length: 91 }, () => "dimmed")
+      Array.from({ length: 126 }, () => "dimmed")
     )
     expect(graph.edges.map((edge) => edge.style?.opacity)).toEqual(
-      Array.from({ length: 91 }, () => 0.2)
+      Array.from({ length: 126 }, () => 0.2)
     )
   })
 

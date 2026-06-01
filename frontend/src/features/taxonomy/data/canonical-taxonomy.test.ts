@@ -211,6 +211,7 @@ const authzBranchNodeExpectations = [
     fullLabel: "Hybrid Authorization Strategy",
     id: "n-hybrid",
     parentId: "n-authz",
+    shortLabel: "Hybrid Authorization",
   },
   {
     anchorSource: {
@@ -743,7 +744,7 @@ const accessControlContextAndHybridBranchNodeExpectations = [
     fullLabel: "Hybrid Access Control",
     id: "n-hybrid-access-control",
     parentId: "n-access-control",
-    shortLabel: "Hybrid",
+    shortLabel: "Hybrid Access Control",
     supportingSources: [],
   },
   {
@@ -1024,7 +1025,7 @@ const accessControlRolesBranchNodeExpectations = [
     fullLabel: "Dynamic RBAC (DRBAC)",
     id: "n-drbac",
     parentId: "n-rbac",
-    shortLabel: "DRBAC",
+    shortLabel: "Dynamic RBAC",
     supportingSources: [
       {
         cite: "Kayes et al., 2020",
@@ -1323,7 +1324,7 @@ const accessControlRolesBranchNodeExpectations = [
     fullLabel: "Distributed RBAC (dRBAC)",
     id: "n-dirbac",
     parentId: "n-rbac",
-    shortLabel: "dRBAC",
+    shortLabel: "Distributed RBAC",
     supportingSources: [
       {
         cite: "Shan et al., 2018",
@@ -2404,24 +2405,8 @@ describe("canonical taxonomy bundle", () => {
     expect(roleNodeById.get("n-sdn-rbac")?.description).toContain(
       "SDN controller applications"
     )
-    expect(exactShortLabelCollisions).toEqual([
-      {
-        nodeIds: ["n-hybrid", "n-hybrid-access-control"],
-        shortLabel: "Hybrid",
-      },
-    ])
-    expect(caseInsensitiveShortLabelCollisions).toEqual([
-      {
-        nodeIds: ["n-dirbac", "n-drbac"],
-        normalizedShortLabel: "drbac",
-        shortLabels: ["dRBAC", "DRBAC"],
-      },
-      {
-        nodeIds: ["n-hybrid", "n-hybrid-access-control"],
-        normalizedShortLabel: "hybrid",
-        shortLabels: ["Hybrid", "Hybrid"],
-      },
-    ])
+    expect(exactShortLabelCollisions).toEqual([])
+    expect(caseInsensitiveShortLabelCollisions).toEqual([])
     expect(new Set(fullLabels).size).toBe(fullLabels.length)
     for (const node of taxonomy.nodes) {
       expect(node.description.trim().length).toBeGreaterThan(0)

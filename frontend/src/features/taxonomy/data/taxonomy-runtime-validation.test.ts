@@ -164,7 +164,7 @@ describe("taxonomy runtime validation", () => {
     )
   })
 
-  it("accepts the documented DRBAC and dRBAC short-label case variant", () => {
+  it("rejects former short-label exception shapes", () => {
     const rootNode = createTaxonomyNodeFixture({
       id: "n-root",
       parentId: null,
@@ -182,23 +182,6 @@ describe("taxonomy runtime validation", () => {
       parentId: rootNode.id,
       shortLabel: "dRBAC",
     })
-    const bundle = createBundle({
-      nodes: [rootNode, dynamicRbacNode, distributedRbacNode],
-      rootNodeId: rootNode.id,
-    })
-
-    expect(validateCanonicalTaxonomyBundle(bundle)).toEqual({
-      bundle,
-      status: "valid",
-    })
-  })
-
-  it("accepts the documented AuthZ and Access Control Hybrid short-label duplicate", () => {
-    const rootNode = createTaxonomyNodeFixture({
-      id: "n-root",
-      parentId: null,
-      shortLabel: "Root",
-    })
     const authzHybridNode = createTaxonomyNodeFixture({
       fullLabel: "Hybrid Authorization Strategy",
       id: "n-hybrid",
@@ -211,88 +194,17 @@ describe("taxonomy runtime validation", () => {
       parentId: rootNode.id,
       shortLabel: "Hybrid",
     })
-    const bundle = createBundle({
-      nodes: [rootNode, authzHybridNode, accessControlHybridNode],
-      rootNodeId: rootNode.id,
-    })
-
-    expect(validateCanonicalTaxonomyBundle(bundle)).toEqual({
-      bundle,
-      status: "valid",
-    })
-  })
-
-  it("rejects short-label duplicates that resemble documented exceptions but use unapproved nodes", () => {
-    const rootNode = createTaxonomyNodeFixture({
-      id: "n-root",
-      parentId: null,
-      shortLabel: "Root",
-    })
-    const firstHybridNode = createTaxonomyNodeFixture({
-      fullLabel: "First Hybrid",
-      id: "n-first-hybrid",
-      parentId: rootNode.id,
-      shortLabel: "Hybrid",
-    })
-    const secondHybridNode = createTaxonomyNodeFixture({
-      fullLabel: "Second Hybrid",
-      id: "n-second-hybrid",
-      parentId: rootNode.id,
-      shortLabel: "Hybrid",
-    })
-    const authzHybridNode = createTaxonomyNodeFixture({
-      fullLabel: "Hybrid Authorization Strategy",
-      id: "n-hybrid",
-      parentId: rootNode.id,
-      shortLabel: "Hybrid",
-    })
-    const accessControlHybridNode = createTaxonomyNodeFixture({
-      fullLabel: "Hybrid Access Control",
-      id: "n-hybrid-access-control",
-      parentId: rootNode.id,
-      shortLabel: "Hybrid",
-    })
-    const thirdHybridNode = createTaxonomyNodeFixture({
-      fullLabel: "Third Hybrid",
-      id: "n-third-hybrid",
-      parentId: rootNode.id,
-      shortLabel: "Hybrid",
-    })
-    const firstRbacNode = createTaxonomyNodeFixture({
-      fullLabel: "First RBAC",
-      id: "n-first-rbac",
-      parentId: rootNode.id,
-      shortLabel: "DRBAC",
-    })
-    const secondRbacNode = createTaxonomyNodeFixture({
-      fullLabel: "Second RBAC",
-      id: "n-second-rbac",
-      parentId: rootNode.id,
-      shortLabel: "dRBAC",
-    })
 
     expectInvalidCanonicalBundle(
       createBundle({
-        nodes: [rootNode, firstHybridNode, secondHybridNode],
+        nodes: [rootNode, dynamicRbacNode, distributedRbacNode],
         rootNodeId: rootNode.id,
       }),
       "Taxonomy node short labels must be unique."
     )
     expectInvalidCanonicalBundle(
       createBundle({
-        nodes: [
-          rootNode,
-          authzHybridNode,
-          accessControlHybridNode,
-          thirdHybridNode,
-        ],
-        rootNodeId: rootNode.id,
-      }),
-      "Taxonomy node short labels must be unique."
-    )
-    expectInvalidCanonicalBundle(
-      createBundle({
-        nodes: [rootNode, firstRbacNode, secondRbacNode],
+        nodes: [rootNode, authzHybridNode, accessControlHybridNode],
         rootNodeId: rootNode.id,
       }),
       "Taxonomy node short labels must be unique."

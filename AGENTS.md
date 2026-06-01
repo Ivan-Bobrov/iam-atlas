@@ -61,3 +61,8 @@ documentation.
 - Apply hard wrapping at 120 characters per line.
 - Do not split words and table rows across lines.
 - Do not apply these instructions to Codex chat messages; keep chat messages natural.
+
+### Commit Messages
+
+- Use the [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) format for commit messages.
+- If writing a commit message with a body, use Markdown list formatting for the body content.

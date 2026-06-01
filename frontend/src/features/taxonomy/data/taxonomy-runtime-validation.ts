@@ -2,10 +2,7 @@ import type {
   TaxonomyNode,
   TaxonomySource,
 } from "@/features/taxonomy/model/taxonomy-node"
-import {
-  isAllowedDuplicateTaxonomyShortLabelGroup,
-  normalizeTaxonomyShortLabel,
-} from "@/features/taxonomy/model/taxonomy-short-label-policy"
+import { normalizeTaxonomyShortLabel } from "@/features/taxonomy/model/taxonomy-short-label-policy"
 
 export const canonicalTaxonomyBundleFormat = "iam-atlas-canonical-taxonomy"
 export const canonicalTaxonomyBundleFormatVersion = 1
@@ -191,25 +188,16 @@ function validateUniqueValues({
 }
 
 function validateUniqueShortLabels(nodes: readonly TaxonomyNode[]) {
-  const nodesByNormalizedLabel = new Map<string, TaxonomyNode[]>()
+  const uniqueShortLabels = new Set<string>()
 
   for (const node of nodes) {
     const normalizedValue = normalizeTaxonomyShortLabel(node.shortLabel)
-    const nodesWithShortLabel =
-      nodesByNormalizedLabel.get(normalizedValue) ?? []
 
-    nodesWithShortLabel.push(node)
-    nodesByNormalizedLabel.set(normalizedValue, nodesWithShortLabel)
-  }
-
-  for (const duplicateLabelNodes of nodesByNormalizedLabel.values()) {
-    if (duplicateLabelNodes.length <= 1) {
-      continue
-    }
-
-    if (!isAllowedDuplicateTaxonomyShortLabelGroup(duplicateLabelNodes)) {
+    if (uniqueShortLabels.has(normalizedValue)) {
       return "Taxonomy node short labels must be unique."
     }
+
+    uniqueShortLabels.add(normalizedValue)
   }
 
   return null

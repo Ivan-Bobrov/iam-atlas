@@ -478,7 +478,7 @@ describe("TaxonomyPage", () => {
       "LoT-RBAC",
       "X-GTRBAC",
       "HRBAC",
-      "DRBAC",
+      "Dynamic RBAC",
       "RB-RBAC",
       "GEO-RBAC",
       "LRBAC",
@@ -496,7 +496,7 @@ describe("TaxonomyPage", () => {
       "GRBAC",
       "SC-RBAC",
       "Task-RBAC",
-      "dRBAC",
+      "Distributed RBAC",
       "CARBAC",
       "MSAC",
       "IACAC",
@@ -566,10 +566,8 @@ describe("TaxonomyPage", () => {
     expect(screen.getByText("Dynamic MFA")).toBeVisible()
     expect(screen.getByText("AuthZ")).toBeVisible()
     expect(screen.getByText("DAC")).toBeVisible()
-    expect(screen.getAllByText("Hybrid")).toHaveLength(2)
-    for (const hybridNode of screen.getAllByText("Hybrid")) {
-      expect(hybridNode).toBeVisible()
-    }
+    expect(screen.getByText("Hybrid Authorization")).toBeVisible()
+    expect(screen.getByText("Hybrid Access Control")).toBeVisible()
     expect(screen.getByText("ORGCON")).toBeVisible()
     expect(screen.getByText("MAC")).toBeVisible()
     expect(screen.getByText("Identity Management")).toBeVisible()
@@ -638,8 +636,11 @@ describe("TaxonomyPage", () => {
     expect(screen.getByRole("button", { name: "Collapse ACM" })).toBeVisible()
     expect(screen.getByRole("button", { name: "Collapse CapAC" })).toBeVisible()
     expect(
-      screen.getAllByRole("button", { name: "Collapse Hybrid" })
-    ).toHaveLength(2)
+      screen.getByRole("button", { name: "Collapse Hybrid Authorization" })
+    ).toBeVisible()
+    expect(
+      screen.getByRole("button", { name: "Collapse Hybrid Access Control" })
+    ).toBeVisible()
     expect(screen.getByRole("button", { name: "Collapse 1FA" })).toBeVisible()
     expect(screen.getByRole("button", { name: "Collapse MFA" })).toBeVisible()
     expect(screen.getByRole("button", { name: "Collapse 2FA" })).toBeVisible()

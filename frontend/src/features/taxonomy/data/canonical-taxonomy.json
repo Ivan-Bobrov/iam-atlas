@@ -3,9 +3,9 @@
   "formatVersion": 1,
   "taxonomy": {
     "schemaVersion": 1,
-    "revision": "identity-access-control-context-hybrid-branch-v1",
+    "revision": "deduplicate-short-labels-v1",
     "rootNodeId": "n-iam",
-    "updatedAt": "2026-06-01T14:44:22Z",
+    "updatedAt": "2026-06-01T15:54:50Z",
     "nodes": [
       {
         "id": "n-iam",
@@ -1041,7 +1041,7 @@
       {
         "id": "n-hybrid",
         "parentId": "n-authz",
-        "shortLabel": "Hybrid",
+        "shortLabel": "Hybrid Authorization",
         "fullLabel": "Hybrid Authorization Strategy",
         "description": "Hybrid authorization strategy covers authorization approaches that combine discretionary, mandatory, or other strategy families, following Mohamed et al.'s authorization-strategy classification.",
         "anchorSource": {
@@ -1547,7 +1547,7 @@
       {
         "id": "n-hybrid-access-control",
         "parentId": "n-access-control",
-        "shortLabel": "Hybrid",
+        "shortLabel": "Hybrid Access Control",
         "fullLabel": "Hybrid Access Control",
         "description": "Hybrid Access Control covers techniques that combine multiple access-control models or technologies, such as hybrid ABAC models and PBAC, ABAC, and RBAC combinations, following Golightly et al.",
         "anchorSource": {
@@ -2148,7 +2148,7 @@
       {
         "id": "n-drbac",
         "parentId": "n-rbac",
-        "shortLabel": "DRBAC",
+        "shortLabel": "Dynamic RBAC",
         "fullLabel": "Dynamic RBAC (DRBAC)",
         "description": "DRBAC is a dynamic role-based access control model, following Zheng et al.",
         "anchorSource": {
@@ -2465,7 +2465,7 @@
       {
         "id": "n-dirbac",
         "parentId": "n-rbac",
-        "shortLabel": "dRBAC",
+        "shortLabel": "Distributed RBAC",
         "fullLabel": "Distributed RBAC (dRBAC)",
         "description": "dRBAC is distributed role-based access control for dynamic coalition environments, following Freudenthal et al.",
         "anchorSource": {

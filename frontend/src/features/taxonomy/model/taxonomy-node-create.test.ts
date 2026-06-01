@@ -139,24 +139,24 @@ describe("taxonomy node creation and modification", () => {
         ],
       },
     })
-    const hybridDuplicateResult = createTaxonomyNodeFromForm({
-      generateNodeId: () => "third-hybrid",
+    const hybridAccessControlDuplicateResult = createTaxonomyNodeFromForm({
+      generateNodeId: () => "duplicate-hybrid-access-control",
       nodes: initialTaxonomyNodes,
       parentId: "n-access-control",
       value: {
         ...createEmptyTaxonomyNodeFormValue("n-access-control"),
         anchorSource: {
           cite: "Doe et al., 2020",
-          url: "https://example.invalid/third-hybrid",
+          url: "https://example.invalid/duplicate-hybrid-access-control",
         },
-        description: "A duplicate Hybrid taxonomy node.",
+        description: "A duplicate Hybrid Access Control taxonomy node.",
         fullLabel: "Third Hybrid Access Control",
-        shortLabel: "Hybrid",
+        shortLabel: "Hybrid Access Control",
       },
     })
 
     expect(result.status).toBe("invalid")
-    expect(hybridDuplicateResult.status).toBe("invalid")
+    expect(hybridAccessControlDuplicateResult.status).toBe("invalid")
 
     if (result.status !== "invalid") {
       return
@@ -170,11 +170,13 @@ describe("taxonomy node creation and modification", () => {
     expect(result.errors.supportingSources?.[0]?.url).toBe(
       "Supporting source URL is required when a citation is provided."
     )
-    if (hybridDuplicateResult.status === "invalid") {
-      expect(hybridDuplicateResult.errors.shortLabel).toBe(
+    if (hybridAccessControlDuplicateResult.status === "invalid") {
+      expect(hybridAccessControlDuplicateResult.errors.shortLabel).toBe(
         "Short label must be unique."
       )
-      expect(hybridDuplicateResult.errors.fullLabel).toBeUndefined()
+      expect(
+        hybridAccessControlDuplicateResult.errors.fullLabel
+      ).toBeUndefined()
     }
   })
 
@@ -443,12 +445,12 @@ describe("taxonomy node creation and modification", () => {
         shortLabel: " identity retrieval ",
       },
     })
-    const allowedCaseVariantShortLabelResult = updateTaxonomyNodeFromForm({
+    const unchangedDynamicRbacResult = updateTaxonomyNodeFromForm({
       nodeId: dynamicRbacNode.id,
       nodes: initialTaxonomyNodes,
       value: {
         ...createTaxonomyNodeFormValueFromNode(dynamicRbacNode),
-        description: "Updated DRBAC description.",
+        description: "Updated Dynamic RBAC description.",
       },
     })
     const unchangedAuthzHybridResult = updateTaxonomyNodeFromForm({
@@ -467,13 +469,13 @@ describe("taxonomy node creation and modification", () => {
         description: "Updated Access Control Hybrid description.",
       },
     })
-    const unrelatedHybridResult = updateTaxonomyNodeFromForm({
+    const unrelatedHybridAccessControlResult = updateTaxonomyNodeFromForm({
       nodeId: identityRetrievalNode.id,
       nodes: initialTaxonomyNodes,
       value: {
         ...createTaxonomyNodeFormValueFromNode(identityRetrievalNode),
         fullLabel: "Identity Retrieval Hybrid Candidate",
-        shortLabel: "Hybrid",
+        shortLabel: "Hybrid Access Control",
       },
     })
     const missingTargetResult = updateTaxonomyNodeFromForm({
@@ -516,10 +518,10 @@ describe("taxonomy node creation and modification", () => {
 
     expect(duplicateResult.status).toBe("invalid")
     expect(unchangedLabelResult.status).toBe("updated")
-    expect(allowedCaseVariantShortLabelResult.status).toBe("updated")
+    expect(unchangedDynamicRbacResult.status).toBe("updated")
     expect(unchangedAuthzHybridResult.status).toBe("updated")
     expect(unchangedAccessControlHybridResult.status).toBe("updated")
-    expect(unrelatedHybridResult.status).toBe("invalid")
+    expect(unrelatedHybridAccessControlResult.status).toBe("invalid")
     expect(missingTargetResult.status).toBe("invalid")
     expect(missingParentResult.status).toBe("invalid")
     expect(rootReassignmentResult.status).toBe("invalid")
@@ -534,11 +536,13 @@ describe("taxonomy node creation and modification", () => {
         "Full label must be unique."
       )
     }
-    if (unrelatedHybridResult.status === "invalid") {
-      expect(unrelatedHybridResult.errors.shortLabel).toBe(
+    if (unrelatedHybridAccessControlResult.status === "invalid") {
+      expect(unrelatedHybridAccessControlResult.errors.shortLabel).toBe(
         "Short label must be unique."
       )
-      expect(unrelatedHybridResult.errors.fullLabel).toBeUndefined()
+      expect(
+        unrelatedHybridAccessControlResult.errors.fullLabel
+      ).toBeUndefined()
     }
     if (missingTargetResult.status === "invalid") {
       expect(missingTargetResult.errors.id).toBe("Choose an existing node.")

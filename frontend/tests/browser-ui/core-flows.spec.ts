@@ -31,6 +31,13 @@ const importedTaxonomyFixture = {
   rootShortLabel: "Imported IAM",
 } as const
 
+const homeTaxonomyPreview = {
+  aspectRatioMaximum: 1.2,
+  aspectRatioMinimum: 1.05,
+  label:
+    "Static IAM taxonomy preview showing IAM branching into Identity Management and Access Management.",
+} as const
+
 type RequiredNodeFields = {
   description: string
   fullLabel: string
@@ -55,6 +62,27 @@ function getNodeDetailsSidebar(page: Page) {
   return page.getByRole("complementary", {
     name: "Node details",
   })
+}
+
+function getHomeTaxonomyPreview(page: Page) {
+  return page.locator(`[role="img"][aria-label="${homeTaxonomyPreview.label}"]`)
+}
+
+async function expectHomeTaxonomyPreviewAspectRatio(page: Page) {
+  const previewBox = await getHomeTaxonomyPreview(page).boundingBox()
+
+  if (previewBox === null) {
+    throw new Error("Expected the Home taxonomy preview to have a layout box.")
+  }
+
+  const previewAspectRatio = previewBox.width / previewBox.height
+
+  expect(previewAspectRatio).toBeGreaterThan(
+    homeTaxonomyPreview.aspectRatioMinimum
+  )
+  expect(previewAspectRatio).toBeLessThan(
+    homeTaxonomyPreview.aspectRatioMaximum
+  )
 }
 
 async function selectIdentityRetrievalNode(page: Page) {
@@ -177,6 +205,8 @@ test("renders the Home route and navigates to the Taxonomy workspace", async ({
   ).toBeVisible()
   await expect(page.getByRole("img", { name: "HAW Hamburg" })).toBeVisible()
   await expect(page.getByRole("img", { name: "Tessa" })).toBeVisible()
+  await expect(getHomeTaxonomyPreview(page)).toBeVisible()
+  await expectHomeTaxonomyPreviewAspectRatio(page)
 
   await page.getByRole("link", { name: "Explore IAM Taxonomy" }).click()
 
@@ -196,6 +226,8 @@ test("renders Home-to-Taxonomy navigation in a narrow viewport", async ({
   await expect(
     page.getByRole("heading", { level: 1, name: "IAM ATLAS" })
   ).toBeVisible()
+  await expect(getHomeTaxonomyPreview(page)).toHaveCount(1)
+  await expect(getHomeTaxonomyPreview(page)).toBeHidden()
 
   await page.getByRole("link", { name: "Explore IAM Taxonomy" }).click()
 

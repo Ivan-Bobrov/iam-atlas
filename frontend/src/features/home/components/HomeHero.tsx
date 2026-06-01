@@ -30,11 +30,11 @@ const heroContentClassName = cn(
 
 const heroLayoutClassName = cn(
   "mx-auto grid w-full max-w-[116rem] items-center justify-items-center gap-10",
-  "[--home-hero-copy-width:clamp(25rem,24vw,32rem)] [--home-hero-preview-width:min(82vw,50rem)]",
+  "[--home-hero-copy-width:clamp(25rem,24vw,32rem)] [--home-hero-preview-width:min(82vw,28rem)]",
   "md:gap-12",
-  "lg:w-fit lg:max-w-full lg:grid-cols-[var(--home-hero-copy-width)_var(--home-hero-preview-width)] lg:justify-center lg:gap-12 lg:[--home-hero-copy-width:25rem] lg:[--home-hero-preview-width:clamp(28rem,calc(100vw-36rem),44rem)]",
-  "xl:gap-[clamp(3.5rem,5vw,8rem)] xl:[--home-hero-preview-width:clamp(41rem,calc(100vw-40rem),50rem)]",
-  "2xl:[--home-hero-copy-width:clamp(25rem,24vw,32rem)] 2xl:[--home-hero-preview-width:clamp(50rem,44vw,76rem)]"
+  "lg:w-fit lg:max-w-full lg:grid-cols-[var(--home-hero-copy-width)_var(--home-hero-preview-width)] lg:justify-center lg:gap-12 lg:[--home-hero-copy-width:25rem] lg:[--home-hero-preview-width:clamp(26rem,calc(100vw-36rem),34rem)]",
+  "xl:gap-[clamp(3.5rem,5vw,8rem)] xl:[--home-hero-preview-width:clamp(30rem,calc(100vw-40rem),36rem)]",
+  "2xl:[--home-hero-copy-width:clamp(25rem,24vw,32rem)] 2xl:[--home-hero-preview-width:clamp(34rem,44vw,44rem)]"
 )
 
 const heroTextContentClassName = cn(
@@ -68,7 +68,7 @@ const taxonomyPreviewWrapperClassName =
   "hidden w-full min-w-0 justify-center md:flex lg:justify-start"
 
 const taxonomyPreviewClassName = cn(
-  "aspect-[10/3] w-full max-w-full bg-contain bg-center bg-no-repeat",
+  "aspect-[924/817] w-full max-w-full bg-contain bg-center bg-no-repeat",
   "md:w-[var(--home-hero-preview-width)]",
   "motion-safe:animate-in motion-safe:zoom-in-95 motion-safe:fade-in motion-safe:slide-in-from-right-3",
   "motion-safe:delay-300 motion-safe:duration-500 motion-safe:ease-out motion-safe:fill-mode-both"

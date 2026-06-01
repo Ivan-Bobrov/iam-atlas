@@ -50,6 +50,11 @@ Coverage intentionally excludes:
 Test-support fixtures and helpers support verification.
 They do not represent production behavior and should not inflate coverage expectations.
 
+Behavior tests should prefer feature-owned scenario fixtures when the behavior does not depend on the exact bundled
+canonical taxonomy release.
+Exact canonical taxonomy node, source, label, count, and branch assertions belong in the canonical data contract test,
+or in narrow smoke tests whose purpose is to verify bundled-data wiring.
+
 ## Quality Scenario Mapping
 
 Feature quality scenarios describe a risk that should be observable through tests or targeted review.

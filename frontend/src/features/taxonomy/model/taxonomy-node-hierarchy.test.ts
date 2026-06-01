@@ -10,34 +10,19 @@ import {
   isTaxonomyNodeAncestor,
 } from "./taxonomy-node-hierarchy"
 
-import { initialTaxonomyNodes } from "@/features/taxonomy/data/initial-taxonomy"
 import type { TaxonomyNode } from "@/features/taxonomy/model/taxonomy-node"
+import {
+  createTaxonomyNodeFixture,
+  createTaxonomyWorkflowFixture,
+} from "@/features/taxonomy/test-support/taxonomy-scenario-fixtures"
 
 describe("taxonomy node hierarchy helpers", () => {
-  function createTaxonomyNode({
-    id,
-    parentId,
-    shortLabel,
-  }: Pick<TaxonomyNode, "id" | "parentId" | "shortLabel">): TaxonomyNode {
-    return {
-      id,
-      parentId,
-      shortLabel,
-      fullLabel: shortLabel,
-      description: `${shortLabel} description.`,
-      anchorSource: {
-        cite: `${shortLabel} source`,
-        url: `https://example.invalid/${id}`,
-      },
-      supportingSources: [],
-    }
-  }
-
   it("indexes taxonomy nodes by id", () => {
-    const nodesById = indexTaxonomyNodesById(initialTaxonomyNodes)
+    const fixture = createTaxonomyWorkflowFixture()
+    const nodesById = indexTaxonomyNodesById(fixture.nodes)
 
-    expect(nodesById.get("n-identity-retrieval")?.fullLabel).toBe(
-      "Identity Retrieval"
+    expect(nodesById.get(fixture.detailsLeafNode.id)?.fullLabel).toBe(
+      fixture.detailsLeafNode.fullLabel
     )
   })
 
@@ -128,50 +113,58 @@ describe("taxonomy node hierarchy helpers", () => {
   })
 
   it("derives a root-to-node path and breadcrumb labels", () => {
-    const nodesById = indexTaxonomyNodesById(initialTaxonomyNodes)
+    const fixture = createTaxonomyWorkflowFixture()
+    const nodesById = indexTaxonomyNodesById(fixture.nodes)
 
     expect(
       deriveTaxonomyNodePath({
-        nodeId: "n-identity-retrieval",
+        nodeId: fixture.detailsLeafNode.id,
         nodesById,
       }).map((node) => node.id)
     ).toEqual([
-      "n-iam",
-      "n-identity-management",
-      "n-identity-maintenance",
-      "n-identity-retrieval",
+      fixture.rootNode.id,
+      fixture.primarySectionNode.id,
+      fixture.detailsParentNode.id,
+      fixture.detailsLeafNode.id,
     ])
     expect(
       deriveTaxonomyNodeBreadcrumbLabels({
-        nodeId: "n-identity-retrieval",
+        nodeId: fixture.detailsLeafNode.id,
         nodesById,
       })
     ).toEqual([
-      "IAM",
-      "Identity Management",
-      "Identity Maintenance",
-      "Identity Retrieval",
+      fixture.rootNode.shortLabel,
+      fixture.primarySectionNode.shortLabel,
+      fixture.detailsParentNode.shortLabel,
+      fixture.detailsLeafNode.shortLabel,
     ])
   })
 
   it("derives expanded ancestor ids needed to reveal a hidden node", () => {
-    const nodesById = indexTaxonomyNodesById(initialTaxonomyNodes)
+    const fixture = createTaxonomyWorkflowFixture()
+    const nodesById = indexTaxonomyNodesById(fixture.nodes)
 
     expect(
       Array.from(
         deriveExpandedTaxonomyNodeIdsForReveal({
-          currentExpandedNodeIds: new Set(["n-iam"]),
+          currentExpandedNodeIds: new Set([fixture.rootNode.id]),
           nodePath: deriveTaxonomyNodePath({
-            nodeId: "n-identity-retrieval",
+            nodeId: fixture.detailsLeafNode.id,
             nodesById,
           }),
         })
       ).sort()
-    ).toEqual(["n-iam", "n-identity-maintenance", "n-identity-management"])
+    ).toEqual(
+      [
+        fixture.detailsParentNode.id,
+        fixture.primarySectionNode.id,
+        fixture.rootNode.id,
+      ].sort()
+    )
   })
 
   it("keeps current expansion unchanged when a node cannot be revealed", () => {
-    const currentExpandedNodeIds = new Set(["n-iam"])
+    const currentExpandedNodeIds = new Set(["n-current-root"])
 
     expect(
       deriveExpandedTaxonomyNodeIdsForReveal({
@@ -182,26 +175,27 @@ describe("taxonomy node hierarchy helpers", () => {
   })
 
   it("recognizes ancestors without treating a node as its own ancestor", () => {
-    const nodesById = indexTaxonomyNodesById(initialTaxonomyNodes)
+    const fixture = createTaxonomyWorkflowFixture()
+    const nodesById = indexTaxonomyNodesById(fixture.nodes)
 
     expect(
       isTaxonomyNodeAncestor({
-        ancestorNodeId: "n-identity-maintenance",
-        descendantNodeId: "n-identity-retrieval",
+        ancestorNodeId: fixture.detailsParentNode.id,
+        descendantNodeId: fixture.detailsLeafNode.id,
         nodesById,
       })
     ).toBe(true)
     expect(
       isTaxonomyNodeAncestor({
-        ancestorNodeId: "n-identity-retrieval",
-        descendantNodeId: "n-identity-retrieval",
+        ancestorNodeId: fixture.detailsLeafNode.id,
+        descendantNodeId: fixture.detailsLeafNode.id,
         nodesById,
       })
     ).toBe(false)
     expect(
       isTaxonomyNodeAncestor({
-        ancestorNodeId: "n-identity-provisioning",
-        descendantNodeId: "n-identity-retrieval",
+        ancestorNodeId: fixture.moveTargetParentNode.id,
+        descendantNodeId: fixture.detailsLeafNode.id,
         nodesById,
       })
     ).toBe(false)
@@ -236,3 +230,15 @@ describe("taxonomy node hierarchy helpers", () => {
     ).toEqual(["Orphan"])
   })
 })
+
+function createTaxonomyNode({
+  id,
+  parentId,
+  shortLabel,
+}: Pick<TaxonomyNode, "id" | "parentId" | "shortLabel">): TaxonomyNode {
+  return createTaxonomyNodeFixture({
+    id,
+    parentId,
+    shortLabel,
+  })
+}

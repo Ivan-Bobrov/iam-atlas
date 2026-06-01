@@ -30,6 +30,19 @@ export type WideTaxonomyFixtureOptions = {
   rootLabel?: string
 }
 
+export type TaxonomyWorkflowFixture = {
+  collapsibleBranchChildren: readonly [TaxonomyNode, TaxonomyNode, TaxonomyNode]
+  collapsibleBranchNode: TaxonomyNode
+  detailsLeafNode: TaxonomyNode
+  detailsParentNode: TaxonomyNode
+  detailsSiblingNode: TaxonomyNode
+  moveTargetParentNode: TaxonomyNode
+  nodes: readonly TaxonomyNode[]
+  otherSectionNode: TaxonomyNode
+  primarySectionNode: TaxonomyNode
+  rootNode: TaxonomyNode
+}
+
 type CreatedTaxonomyNodeResult = Extract<
   CreateTaxonomyNodeFromFormResult,
   { status: "created" }
@@ -121,6 +134,111 @@ export function createVisibleTreeTaxonomyFixture(visibleNodeCount: number) {
     rootId: "n-visible-root",
     rootLabel: "Visible Root",
   })
+}
+
+export function createTaxonomyWorkflowFixture(): TaxonomyWorkflowFixture {
+  const rootNode = createTaxonomyNodeFixture({
+    fullLabel: "Scenario Root Taxonomy",
+    id: "n-scenario-root",
+    parentId: null,
+    shortLabel: "Scenario Root",
+  })
+  const primarySectionNode = createTaxonomyNodeFixture({
+    fullLabel: "Scenario Primary Section",
+    id: "n-scenario-primary-section",
+    parentId: rootNode.id,
+    shortLabel: "Scenario Primary",
+  })
+  const otherSectionNode = createTaxonomyNodeFixture({
+    fullLabel: "Scenario Other Section",
+    id: "n-scenario-other-section",
+    parentId: rootNode.id,
+    shortLabel: "Scenario Other",
+  })
+  const detailsParentNode = createTaxonomyNodeFixture({
+    fullLabel: "Scenario Details Parent",
+    id: "n-scenario-details-parent",
+    parentId: primarySectionNode.id,
+    shortLabel: "Scenario Details",
+  })
+  const moveTargetParentNode = createTaxonomyNodeFixture({
+    fullLabel: "Scenario Target Parent",
+    id: "n-scenario-target-parent",
+    parentId: primarySectionNode.id,
+    shortLabel: "Scenario Target",
+  })
+  const collapsibleBranchNode = createTaxonomyNodeFixture({
+    fullLabel: "Scenario Collapsible Branch",
+    id: "n-scenario-branch",
+    parentId: detailsParentNode.id,
+    shortLabel: "Scenario Branch",
+  })
+  const detailsLeafNode = createTaxonomyNodeFixture({
+    anchorSource: {
+      cite: "Scenario Leaf source",
+      url: "https://example.invalid/taxonomy/scenario-leaf-source",
+    },
+    description: "Scenario leaf taxonomy node description for details.",
+    fullLabel: "Scenario Leaf Node",
+    id: "n-scenario-leaf",
+    parentId: detailsParentNode.id,
+    shortLabel: "Scenario Leaf",
+    supportingSources: [
+      {
+        cite: "Scenario Leaf supporting source",
+        url: "https://example.invalid/taxonomy/scenario-leaf-supporting-source",
+      },
+    ],
+  })
+  const detailsSiblingNode = createTaxonomyNodeFixture({
+    fullLabel: "Scenario Sibling Node",
+    id: "n-scenario-sibling",
+    parentId: detailsParentNode.id,
+    shortLabel: "Scenario Sibling",
+  })
+  const collapsibleBranchChildren = [
+    createTaxonomyNodeFixture({
+      fullLabel: "Scenario Branch Child Alpha",
+      id: "n-scenario-branch-child-alpha",
+      parentId: collapsibleBranchNode.id,
+      shortLabel: "Scenario Branch Alpha",
+    }),
+    createTaxonomyNodeFixture({
+      fullLabel: "Scenario Branch Child Beta",
+      id: "n-scenario-branch-child-beta",
+      parentId: collapsibleBranchNode.id,
+      shortLabel: "Scenario Branch Beta",
+    }),
+    createTaxonomyNodeFixture({
+      fullLabel: "Scenario Branch Child Gamma",
+      id: "n-scenario-branch-child-gamma",
+      parentId: collapsibleBranchNode.id,
+      shortLabel: "Scenario Branch Gamma",
+    }),
+  ] as const
+
+  return {
+    collapsibleBranchChildren,
+    collapsibleBranchNode,
+    detailsLeafNode,
+    detailsParentNode,
+    detailsSiblingNode,
+    moveTargetParentNode,
+    nodes: [
+      rootNode,
+      primarySectionNode,
+      otherSectionNode,
+      detailsParentNode,
+      moveTargetParentNode,
+      collapsibleBranchNode,
+      detailsLeafNode,
+      detailsSiblingNode,
+      ...collapsibleBranchChildren,
+    ],
+    otherSectionNode,
+    primarySectionNode,
+    rootNode,
+  }
 }
 
 export function createSearchTaxonomyFixture(nodeCount: number) {

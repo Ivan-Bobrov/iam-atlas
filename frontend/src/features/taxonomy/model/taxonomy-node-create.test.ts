@@ -8,8 +8,8 @@ import {
   updateTaxonomyNodeFromForm,
 } from "./taxonomy-node-create"
 
-import { initialTaxonomyNodes } from "@/features/taxonomy/data/initial-taxonomy"
 import type { TaxonomyNode } from "@/features/taxonomy/model/taxonomy-node"
+import { createTaxonomyWorkflowFixture } from "@/features/taxonomy/test-support/taxonomy-scenario-fixtures"
 
 function createTaxonomyNode({
   id,
@@ -31,30 +31,33 @@ function createTaxonomyNode({
 }
 
 describe("taxonomy node creation and modification", () => {
+  const fixture = createTaxonomyWorkflowFixture()
+  const nodes = fixture.nodes
+
   it("creates a sanitized child node without mutating the existing nodes", () => {
-    const originalNodes = [...initialTaxonomyNodes]
+    const originalNodes = [...nodes]
     const result = createTaxonomyNodeFromForm({
-      generateNodeId: () => "new-mfa",
-      nodes: initialTaxonomyNodes,
-      parentId: "n-identity-retrieval",
+      generateNodeId: () => "new-scenario-node",
+      nodes,
+      parentId: fixture.detailsLeafNode.id,
       value: {
-        ...createEmptyTaxonomyNodeFormValue("n-identity-retrieval"),
+        ...createEmptyTaxonomyNodeFormValue(fixture.detailsLeafNode.id),
         anchorSource: {
           cite: " Doe et al., 2020 ",
-          url: " https://example.invalid/new-mfa ",
+          url: " https://example.invalid/new-scenario-node ",
         },
-        description: " New MFA requires more than one authentication factor. ",
-        fullLabel: " New Multi-Factor Authentication ",
+        description: " New scenario node description. ",
+        fullLabel: " New Scenario Node ",
         notes: " ",
-        shortLabel: " New MFA ",
+        shortLabel: " New Scenario ",
         supportingSources: [
           {
             cite: " ",
             url: " ",
           },
           {
-            cite: " NIST SP 800-63 ",
-            url: " https://doi.org/10.6028/NIST.SP.800-63-3 ",
+            cite: " Scenario Supporting Source ",
+            url: " https://example.invalid/new-scenario-node-support ",
           },
         ],
       },
@@ -66,33 +69,33 @@ describe("taxonomy node creation and modification", () => {
       return
     }
 
-    expect(initialTaxonomyNodes).toEqual(originalNodes)
+    expect(nodes).toEqual(originalNodes)
     expect(result.node).toEqual({
       anchorSource: {
         cite: "Doe et al., 2020",
-        url: "https://example.invalid/new-mfa",
+        url: "https://example.invalid/new-scenario-node",
       },
-      description: "New MFA requires more than one authentication factor.",
-      fullLabel: "New Multi-Factor Authentication",
-      id: "n-new-mfa",
-      parentId: "n-identity-retrieval",
-      shortLabel: "New MFA",
+      description: "New scenario node description.",
+      fullLabel: "New Scenario Node",
+      id: "n-new-scenario-node",
+      parentId: fixture.detailsLeafNode.id,
+      shortLabel: "New Scenario",
       supportingSources: [
         {
-          cite: "NIST SP 800-63",
-          url: "https://doi.org/10.6028/NIST.SP.800-63-3",
+          cite: "Scenario Supporting Source",
+          url: "https://example.invalid/new-scenario-node-support",
         },
       ],
     })
-    expect(result.nodes).toHaveLength(initialTaxonomyNodes.length + 1)
+    expect(result.nodes).toHaveLength(nodes.length + 1)
     expect(result.nodes.at(-1)).toEqual(result.node)
   })
 
   it("rejects missing required fields and a missing parent", () => {
-    const generateNodeId = vi.fn(() => "mfa")
+    const generateNodeId = vi.fn(() => "scenario-node")
     const result = createTaxonomyNodeFromForm({
       generateNodeId,
-      nodes: initialTaxonomyNodes,
+      nodes,
       parentId: "n-missing-parent",
       value: createEmptyTaxonomyNodeFormValue("n-missing-parent"),
     })
@@ -119,18 +122,18 @@ describe("taxonomy node creation and modification", () => {
 
   it("rejects duplicate labels, invalid URLs, and partially filled supporting sources", () => {
     const result = createTaxonomyNodeFromForm({
-      generateNodeId: () => "mfa",
-      nodes: initialTaxonomyNodes,
-      parentId: "n-identity-retrieval",
+      generateNodeId: () => "scenario-node",
+      nodes,
+      parentId: fixture.detailsLeafNode.id,
       value: {
-        ...createEmptyTaxonomyNodeFormValue("n-identity-retrieval"),
+        ...createEmptyTaxonomyNodeFormValue(fixture.detailsLeafNode.id),
         anchorSource: {
           cite: "Doe et al., 2020",
           url: "not a url",
         },
         description: "A duplicate taxonomy node.",
-        fullLabel: "identity retrieval",
-        shortLabel: "identity retrieval",
+        fullLabel: fixture.detailsLeafNode.fullLabel.toLocaleLowerCase(),
+        shortLabel: fixture.detailsLeafNode.shortLabel.toLocaleLowerCase(),
         supportingSources: [
           {
             cite: "Only citation",
@@ -139,24 +142,24 @@ describe("taxonomy node creation and modification", () => {
         ],
       },
     })
-    const hybridAccessControlDuplicateResult = createTaxonomyNodeFromForm({
-      generateNodeId: () => "duplicate-hybrid-access-control",
-      nodes: initialTaxonomyNodes,
-      parentId: "n-access-control",
+    const duplicateShortLabelResult = createTaxonomyNodeFromForm({
+      generateNodeId: () => "duplicate-short-label",
+      nodes,
+      parentId: fixture.detailsParentNode.id,
       value: {
-        ...createEmptyTaxonomyNodeFormValue("n-access-control"),
+        ...createEmptyTaxonomyNodeFormValue(fixture.detailsParentNode.id),
         anchorSource: {
           cite: "Doe et al., 2020",
-          url: "https://example.invalid/duplicate-hybrid-access-control",
+          url: "https://example.invalid/duplicate-short-label",
         },
-        description: "A duplicate Hybrid Access Control taxonomy node.",
-        fullLabel: "Third Hybrid Access Control",
-        shortLabel: "Hybrid Access Control",
+        description: "A duplicate short-label taxonomy node.",
+        fullLabel: "Scenario Third Sibling",
+        shortLabel: fixture.detailsSiblingNode.shortLabel,
       },
     })
 
     expect(result.status).toBe("invalid")
-    expect(hybridAccessControlDuplicateResult.status).toBe("invalid")
+    expect(duplicateShortLabelResult.status).toBe("invalid")
 
     if (result.status !== "invalid") {
       return
@@ -170,31 +173,29 @@ describe("taxonomy node creation and modification", () => {
     expect(result.errors.supportingSources?.[0]?.url).toBe(
       "Supporting source URL is required when a citation is provided."
     )
-    if (hybridAccessControlDuplicateResult.status === "invalid") {
-      expect(hybridAccessControlDuplicateResult.errors.shortLabel).toBe(
+    if (duplicateShortLabelResult.status === "invalid") {
+      expect(duplicateShortLabelResult.errors.shortLabel).toBe(
         "Short label must be unique."
       )
-      expect(
-        hybridAccessControlDuplicateResult.errors.fullLabel
-      ).toBeUndefined()
+      expect(duplicateShortLabelResult.errors.fullLabel).toBeUndefined()
     }
   })
 
   it("retries generated ID collisions and rejects repeated collisions", () => {
-    const generatedIds = ["iam", "new-mfa"]
+    const generatedIds = ["scenario-root", "new-scenario-node"]
     const result = createTaxonomyNodeFromForm({
-      generateNodeId: () => generatedIds.shift() ?? "new-mfa",
-      nodes: initialTaxonomyNodes,
-      parentId: "n-identity-retrieval",
+      generateNodeId: () => generatedIds.shift() ?? "new-scenario-node",
+      nodes,
+      parentId: fixture.detailsLeafNode.id,
       value: {
-        ...createEmptyTaxonomyNodeFormValue("n-identity-retrieval"),
+        ...createEmptyTaxonomyNodeFormValue(fixture.detailsLeafNode.id),
         anchorSource: {
           cite: "Doe et al., 2020",
-          url: "https://example.invalid/mfa",
+          url: "https://example.invalid/new-scenario-node",
         },
-        description: "New MFA requires more than one authentication factor.",
-        fullLabel: "New Multi-Factor Authentication",
-        shortLabel: "New MFA",
+        description: "New scenario node description.",
+        fullLabel: "New Scenario Node",
+        shortLabel: "New Scenario",
       },
     })
 
@@ -204,22 +205,22 @@ describe("taxonomy node creation and modification", () => {
       return
     }
 
-    expect(result.node.id).toBe("n-new-mfa")
+    expect(result.node.id).toBe("n-new-scenario-node")
 
     const collisionResult = createTaxonomyNodeFromForm({
-      generateNodeId: () => "iam",
+      generateNodeId: () => "scenario-root",
       maxNodeIdGenerationAttempts: 2,
-      nodes: initialTaxonomyNodes,
-      parentId: "n-identity-retrieval",
+      nodes,
+      parentId: fixture.detailsLeafNode.id,
       value: {
-        ...createEmptyTaxonomyNodeFormValue("n-identity-retrieval"),
+        ...createEmptyTaxonomyNodeFormValue(fixture.detailsLeafNode.id),
         anchorSource: {
           cite: "Doe et al., 2020",
-          url: "https://example.invalid/mfa",
+          url: "https://example.invalid/new-scenario-node",
         },
-        description: "New MFA requires more than one authentication factor.",
-        fullLabel: "New Multi-Factor Authentication",
-        shortLabel: "New MFA",
+        description: "New scenario node description.",
+        fullLabel: "New Scenario Node",
+        shortLabel: "New Scenario",
       },
     })
 
@@ -235,60 +236,44 @@ describe("taxonomy node creation and modification", () => {
   })
 
   it("creates an edit form value from an existing node", () => {
-    const identityRetrievalNode = initialTaxonomyNodes.find(
-      (node) => node.id === "n-identity-retrieval"
-    )
+    const leafNode = fixture.detailsLeafNode
 
-    expect(identityRetrievalNode).toBeDefined()
-
-    if (!identityRetrievalNode) {
-      return
-    }
-
-    expect(createTaxonomyNodeFormValueFromNode(identityRetrievalNode)).toEqual({
-      anchorSource: identityRetrievalNode.anchorSource,
-      description: identityRetrievalNode.description,
-      fullLabel: identityRetrievalNode.fullLabel,
+    expect(createTaxonomyNodeFormValueFromNode(leafNode)).toEqual({
+      anchorSource: leafNode.anchorSource,
+      description: leafNode.description,
+      fullLabel: leafNode.fullLabel,
       notes: "",
-      parentId: "n-identity-maintenance",
-      shortLabel: identityRetrievalNode.shortLabel,
-      supportingSources: identityRetrievalNode.supportingSources,
+      parentId: fixture.detailsParentNode.id,
+      shortLabel: leafNode.shortLabel,
+      supportingSources: leafNode.supportingSources,
     })
   })
 
   it("updates sanitized metadata without mutating existing nodes or changing descendants", () => {
-    const originalNodes = [...initialTaxonomyNodes]
-    const identityRetrievalNode = initialTaxonomyNodes.find(
-      (node) => node.id === "n-identity-retrieval"
-    )
-
-    expect(identityRetrievalNode).toBeDefined()
-
-    if (!identityRetrievalNode) {
-      return
-    }
+    const originalNodes = [...nodes]
+    const leafNode = fixture.detailsLeafNode
 
     const result = updateTaxonomyNodeFromForm({
-      nodeId: identityRetrievalNode.id,
-      nodes: initialTaxonomyNodes,
+      nodeId: leafNode.id,
+      nodes,
       value: {
-        ...createTaxonomyNodeFormValueFromNode(identityRetrievalNode),
+        ...createTaxonomyNodeFormValueFromNode(leafNode),
         anchorSource: {
           cite: " Doe et al., 2020 ",
-          url: " https://example.invalid/identity-retrieval ",
+          url: " https://example.invalid/scenario-leaf ",
         },
-        description: " Updated identity retrieval description. ",
-        fullLabel: " Identity Retrieval Method ",
+        description: " Updated scenario leaf description. ",
+        fullLabel: " Scenario Leaf Method ",
         notes: " ",
-        shortLabel: " Retrieval Method ",
+        shortLabel: " Scenario Method ",
         supportingSources: [
           {
             cite: " ",
             url: " ",
           },
           {
-            cite: " NIST SP 800-63 ",
-            url: " https://doi.org/10.6028/NIST.SP.800-63-3 ",
+            cite: " Scenario Supporting Source ",
+            url: " https://example.invalid/scenario-leaf-support ",
           },
         ],
       },
@@ -300,28 +285,28 @@ describe("taxonomy node creation and modification", () => {
       return
     }
 
-    expect(initialTaxonomyNodes).toEqual(originalNodes)
+    expect(nodes).toEqual(originalNodes)
     expect(result.node).toEqual({
       anchorSource: {
         cite: "Doe et al., 2020",
-        url: "https://example.invalid/identity-retrieval",
+        url: "https://example.invalid/scenario-leaf",
       },
-      description: "Updated identity retrieval description.",
-      fullLabel: "Identity Retrieval Method",
-      id: identityRetrievalNode.id,
-      parentId: identityRetrievalNode.parentId,
-      shortLabel: "Retrieval Method",
+      description: "Updated scenario leaf description.",
+      fullLabel: "Scenario Leaf Method",
+      id: leafNode.id,
+      parentId: leafNode.parentId,
+      shortLabel: "Scenario Method",
       supportingSources: [
         {
-          cite: "NIST SP 800-63",
-          url: "https://doi.org/10.6028/NIST.SP.800-63-3",
+          cite: "Scenario Supporting Source",
+          url: "https://example.invalid/scenario-leaf-support",
         },
       ],
     })
-    expect(result.nodes).toHaveLength(initialTaxonomyNodes.length)
-    expect(
-      result.nodes.filter((node) => node.id === identityRetrievalNode.id)
-    ).toHaveLength(1)
+    expect(result.nodes).toHaveLength(nodes.length)
+    expect(result.nodes.filter((node) => node.id === leafNode.id)).toHaveLength(
+      1
+    )
   })
 
   it("moves a node with its existing child subtree by updating only the moved node parent", () => {
@@ -392,136 +377,74 @@ describe("taxonomy node creation and modification", () => {
   })
 
   it("rejects invalid edit labels, parents, root reassignment, self-parenting, and descendant-parent moves", () => {
-    const identityRetrievalNode = initialTaxonomyNodes.find(
-      (node) => node.id === "n-identity-retrieval"
-    )
-    const identityMaintenanceNode = initialTaxonomyNodes.find(
-      (node) => node.id === "n-identity-maintenance"
-    )
-    const dynamicRbacNode = initialTaxonomyNodes.find(
-      (node) => node.id === "n-drbac"
-    )
-    const authzHybridNode = initialTaxonomyNodes.find(
-      (node) => node.id === "n-hybrid"
-    )
-    const accessControlHybridNode = initialTaxonomyNodes.find(
-      (node) => node.id === "n-hybrid-access-control"
-    )
-    const rootNode = initialTaxonomyNodes.find((node) => node.parentId === null)
-
-    expect(identityRetrievalNode).toBeDefined()
-    expect(identityMaintenanceNode).toBeDefined()
-    expect(dynamicRbacNode).toBeDefined()
-    expect(authzHybridNode).toBeDefined()
-    expect(accessControlHybridNode).toBeDefined()
-    expect(rootNode).toBeDefined()
-
-    if (
-      !identityRetrievalNode ||
-      !identityMaintenanceNode ||
-      !dynamicRbacNode ||
-      !authzHybridNode ||
-      !accessControlHybridNode ||
-      !rootNode
-    ) {
-      return
-    }
-
     const duplicateResult = updateTaxonomyNodeFromForm({
-      nodeId: identityRetrievalNode.id,
-      nodes: initialTaxonomyNodes,
+      nodeId: fixture.detailsLeafNode.id,
+      nodes,
       value: {
-        ...createTaxonomyNodeFormValueFromNode(identityRetrievalNode),
-        fullLabel: "Identity Storage",
-        shortLabel: "Identity Storage",
+        ...createTaxonomyNodeFormValueFromNode(fixture.detailsLeafNode),
+        fullLabel: fixture.detailsSiblingNode.fullLabel,
+        shortLabel: fixture.detailsSiblingNode.shortLabel,
       },
     })
     const unchangedLabelResult = updateTaxonomyNodeFromForm({
-      nodeId: identityRetrievalNode.id,
-      nodes: initialTaxonomyNodes,
+      nodeId: fixture.detailsLeafNode.id,
+      nodes,
       value: {
-        ...createTaxonomyNodeFormValueFromNode(identityRetrievalNode),
-        fullLabel: " identity retrieval ",
-        shortLabel: " identity retrieval ",
+        ...createTaxonomyNodeFormValueFromNode(fixture.detailsLeafNode),
+        fullLabel: ` ${fixture.detailsLeafNode.fullLabel.toLocaleLowerCase()} `,
+        shortLabel: ` ${fixture.detailsLeafNode.shortLabel.toLocaleLowerCase()} `,
       },
     })
-    const unchangedDynamicRbacResult = updateTaxonomyNodeFromForm({
-      nodeId: dynamicRbacNode.id,
-      nodes: initialTaxonomyNodes,
+    const duplicateShortLabelResult = updateTaxonomyNodeFromForm({
+      nodeId: fixture.detailsLeafNode.id,
+      nodes,
       value: {
-        ...createTaxonomyNodeFormValueFromNode(dynamicRbacNode),
-        description: "Updated Dynamic RBAC description.",
-      },
-    })
-    const unchangedAuthzHybridResult = updateTaxonomyNodeFromForm({
-      nodeId: authzHybridNode.id,
-      nodes: initialTaxonomyNodes,
-      value: {
-        ...createTaxonomyNodeFormValueFromNode(authzHybridNode),
-        description: "Updated AuthZ Hybrid description.",
-      },
-    })
-    const unchangedAccessControlHybridResult = updateTaxonomyNodeFromForm({
-      nodeId: accessControlHybridNode.id,
-      nodes: initialTaxonomyNodes,
-      value: {
-        ...createTaxonomyNodeFormValueFromNode(accessControlHybridNode),
-        description: "Updated Access Control Hybrid description.",
-      },
-    })
-    const unrelatedHybridAccessControlResult = updateTaxonomyNodeFromForm({
-      nodeId: identityRetrievalNode.id,
-      nodes: initialTaxonomyNodes,
-      value: {
-        ...createTaxonomyNodeFormValueFromNode(identityRetrievalNode),
-        fullLabel: "Identity Retrieval Hybrid Candidate",
-        shortLabel: "Hybrid Access Control",
+        ...createTaxonomyNodeFormValueFromNode(fixture.detailsLeafNode),
+        fullLabel: "Scenario Leaf Sibling Candidate",
+        shortLabel: fixture.detailsSiblingNode.shortLabel,
       },
     })
     const missingTargetResult = updateTaxonomyNodeFromForm({
       nodeId: "n-missing",
-      nodes: initialTaxonomyNodes,
-      value: createTaxonomyNodeFormValueFromNode(identityRetrievalNode),
+      nodes,
+      value: createTaxonomyNodeFormValueFromNode(fixture.detailsLeafNode),
     })
     const missingParentResult = updateTaxonomyNodeFromForm({
-      nodeId: identityRetrievalNode.id,
-      nodes: initialTaxonomyNodes,
+      nodeId: fixture.detailsLeafNode.id,
+      nodes,
       value: {
-        ...createTaxonomyNodeFormValueFromNode(identityRetrievalNode),
+        ...createTaxonomyNodeFormValueFromNode(fixture.detailsLeafNode),
         parentId: "n-missing-parent",
       },
     })
     const rootReassignmentResult = updateTaxonomyNodeFromForm({
-      nodeId: rootNode.id,
-      nodes: initialTaxonomyNodes,
+      nodeId: fixture.rootNode.id,
+      nodes,
       value: {
-        ...createTaxonomyNodeFormValueFromNode(rootNode),
-        parentId: identityRetrievalNode.id,
+        ...createTaxonomyNodeFormValueFromNode(fixture.rootNode),
+        parentId: fixture.detailsLeafNode.id,
       },
     })
     const selfParentResult = updateTaxonomyNodeFromForm({
-      nodeId: identityRetrievalNode.id,
-      nodes: initialTaxonomyNodes,
+      nodeId: fixture.detailsLeafNode.id,
+      nodes,
       value: {
-        ...createTaxonomyNodeFormValueFromNode(identityRetrievalNode),
-        parentId: identityRetrievalNode.id,
+        ...createTaxonomyNodeFormValueFromNode(fixture.detailsLeafNode),
+        parentId: fixture.detailsLeafNode.id,
       },
     })
     const descendantParentResult = updateTaxonomyNodeFromForm({
-      nodeId: identityMaintenanceNode.id,
-      nodes: initialTaxonomyNodes,
+      nodeId: fixture.detailsParentNode.id,
+      nodes,
       value: {
-        ...createTaxonomyNodeFormValueFromNode(identityMaintenanceNode),
-        parentId: identityRetrievalNode.id,
+        ...createTaxonomyNodeFormValueFromNode(fixture.detailsParentNode),
+        parentId: fixture.detailsLeafNode.id,
       },
     })
 
     expect(duplicateResult.status).toBe("invalid")
     expect(unchangedLabelResult.status).toBe("updated")
-    expect(unchangedDynamicRbacResult.status).toBe("updated")
-    expect(unchangedAuthzHybridResult.status).toBe("updated")
-    expect(unchangedAccessControlHybridResult.status).toBe("updated")
-    expect(unrelatedHybridAccessControlResult.status).toBe("invalid")
+    expect(duplicateShortLabelResult.status).toBe("invalid")
     expect(missingTargetResult.status).toBe("invalid")
     expect(missingParentResult.status).toBe("invalid")
     expect(rootReassignmentResult.status).toBe("invalid")
@@ -536,13 +459,11 @@ describe("taxonomy node creation and modification", () => {
         "Full label must be unique."
       )
     }
-    if (unrelatedHybridAccessControlResult.status === "invalid") {
-      expect(unrelatedHybridAccessControlResult.errors.shortLabel).toBe(
+    if (duplicateShortLabelResult.status === "invalid") {
+      expect(duplicateShortLabelResult.errors.shortLabel).toBe(
         "Short label must be unique."
       )
-      expect(
-        unrelatedHybridAccessControlResult.errors.fullLabel
-      ).toBeUndefined()
+      expect(duplicateShortLabelResult.errors.fullLabel).toBeUndefined()
     }
     if (missingTargetResult.status === "invalid") {
       expect(missingTargetResult.errors.id).toBe("Choose an existing node.")
@@ -570,39 +491,36 @@ describe("taxonomy node creation and modification", () => {
   })
 
   it("derives valid parent options while excluding the edited subtree", () => {
-    const operationApprovalNode = initialTaxonomyNodes.find(
-      (node) => node.id === "n-operation-approval"
-    )
-
-    expect(operationApprovalNode).toBeDefined()
-
-    if (!operationApprovalNode) {
-      return
-    }
-
     const parentOptions = deriveTaxonomyNodeParentOptions({
-      nodeId: operationApprovalNode.id,
-      nodes: initialTaxonomyNodes,
+      nodeId: fixture.collapsibleBranchNode.id,
+      nodes,
     })
 
     expect(parentOptions).toContainEqual({
-      breadcrumbLabels: ["IAM", "Identity Management", "Identity Maintenance"],
-      id: "n-identity-maintenance",
-      label: "IAM / Identity Management / Identity Maintenance",
+      breadcrumbLabels: [
+        fixture.rootNode.shortLabel,
+        fixture.primarySectionNode.shortLabel,
+        fixture.detailsParentNode.shortLabel,
+      ],
+      id: fixture.detailsParentNode.id,
+      label: `${fixture.rootNode.shortLabel} / ${fixture.primarySectionNode.shortLabel} / ${fixture.detailsParentNode.shortLabel}`,
     })
     expect(parentOptions).not.toContainEqual({
       breadcrumbLabels: [
-        "IAM",
-        "Identity Management",
-        "Identity Maintenance",
-        "Operation Approval",
+        fixture.rootNode.shortLabel,
+        fixture.primarySectionNode.shortLabel,
+        fixture.detailsParentNode.shortLabel,
+        fixture.collapsibleBranchNode.shortLabel,
       ],
-      id: "n-operation-approval",
+      id: fixture.collapsibleBranchNode.id,
       label:
-        "IAM / Identity Management / Identity Maintenance / Operation Approval",
+        `${fixture.rootNode.shortLabel} / ${fixture.primarySectionNode.shortLabel} / ` +
+        `${fixture.detailsParentNode.shortLabel} / ${fixture.collapsibleBranchNode.shortLabel}`,
     })
     expect(
-      parentOptions.some((option) => option.id === "n-automated-approval")
+      parentOptions.some(
+        (option) => option.id === fixture.collapsibleBranchChildren[0].id
+      )
     ).toBe(false)
   })
 })

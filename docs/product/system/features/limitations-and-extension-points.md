@@ -84,12 +84,14 @@ search index.
 Detailed search requirements belong to
 [Visualize and Navigate the Taxonomy](taxonomy/tax-feat-02-visualize-and-navigate-the-taxonomy.md).
 
-## Layout Is a Stable Tree Layout
+## Layout Is a Stable Mirrored Outline Layout
 
-The taxonomy canvas uses a deterministic tree layout for the visible hierarchy.
-A stable tree layout keeps the rooted taxonomy reviewable.
+The taxonomy canvas uses a deterministic mirrored outline layout for the visible hierarchy.
+The root remains centered while sorted root branches split across the left and right sides.
+Descendants stack vertically within each side and indent outward by depth.
+This local layout keeps broad sibling groups reviewable without turning the canvas into a wide horizontal spread.
 
 Dagre and ELK remain alternatives if IAM Atlas needs mixed node dimensions, non-tree cross-links, compound graphs,
-ports, edge routing, or a more general diagramming model.
+ports, advanced edge routing, or a more general diagramming model.
 The selected layout decision is documented in
 [Layout Algorithm Decision](../frontend/architecture/layout-algorithm-decision.md).

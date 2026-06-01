@@ -1,6 +1,12 @@
-import { ReactFlow, type NodeOrigin, type NodeTypes } from "@xyflow/react"
+import {
+  ReactFlow,
+  type EdgeTypes,
+  type NodeOrigin,
+  type NodeTypes,
+} from "@xyflow/react"
 
 import { TaxonomyNodeCard } from "./TaxonomyNodeCard"
+import { TaxonomyOutlineEdge } from "./TaxonomyOutlineEdge"
 import {
   TAXONOMY_CANVAS_MAX_ZOOM,
   TAXONOMY_CANVAS_MIN_ZOOM,
@@ -8,9 +14,14 @@ import {
 } from "./taxonomy-canvas-viewport"
 
 import {
+  TAXONOMY_EDGE_TYPE,
   TAXONOMY_NODE_TYPE,
   type TaxonomyGraph,
 } from "@/features/taxonomy/graph/taxonomy-graph"
+
+const taxonomyEdgeTypes = {
+  [TAXONOMY_EDGE_TYPE]: TaxonomyOutlineEdge,
+} satisfies EdgeTypes
 
 const taxonomyNodeTypes = {
   [TAXONOMY_NODE_TYPE]: TaxonomyNodeCard,
@@ -44,6 +55,7 @@ export function TaxonomyCanvas({ graph }: TaxonomyCanvasProps) {
         maxZoom={TAXONOMY_CANVAS_MAX_ZOOM}
         minZoom={TAXONOMY_CANVAS_MIN_ZOOM}
         nodeOrigin={taxonomyNodeOrigin}
+        edgeTypes={taxonomyEdgeTypes}
         nodeTypes={taxonomyNodeTypes}
         nodes={graph.nodes}
         nodesConnectable={false}

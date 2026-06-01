@@ -3,7 +3,11 @@ import { Handle, Position, type NodeProps } from "@xyflow/react"
 import { Minus, Plus } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
-import type { TaxonomyGraphNode } from "@/features/taxonomy/graph/taxonomy-graph"
+import {
+  TAXONOMY_TARGET_HANDLE_ID_LEFT,
+  TAXONOMY_TARGET_HANDLE_ID_RIGHT,
+  type TaxonomyGraphNode,
+} from "@/features/taxonomy/graph/taxonomy-graph"
 import { cn } from "@/lib/utils"
 
 export function TaxonomyNodeCard({ data }: NodeProps<TaxonomyGraphNode>) {
@@ -31,8 +35,16 @@ export function TaxonomyNodeCard({ data }: NodeProps<TaxonomyGraphNode>) {
     >
       <Handle
         className="pointer-events-none opacity-0"
+        id={TAXONOMY_TARGET_HANDLE_ID_LEFT}
         isConnectable={false}
-        position={Position.Top}
+        position={Position.Left}
+        type="target"
+      />
+      <Handle
+        className="pointer-events-none opacity-0"
+        id={TAXONOMY_TARGET_HANDLE_ID_RIGHT}
+        isConnectable={false}
+        position={Position.Right}
         type="target"
       />
       <button

@@ -3,7 +3,10 @@ import { describe, expect, it, vi } from "vitest"
 
 import { TaxonomyCanvas } from "./TaxonomyCanvas"
 
-import type { TaxonomyGraph } from "@/features/taxonomy/graph/taxonomy-graph"
+import {
+  TAXONOMY_EDGE_TYPE,
+  type TaxonomyGraph,
+} from "@/features/taxonomy/graph/taxonomy-graph"
 
 vi.mock("@xyflow/react", async () => {
   const { createReactFlowTestModule } =
@@ -28,5 +31,10 @@ describe("TaxonomyCanvas", () => {
     expect(reactFlowCanvas).toHaveAttribute("data-fit-view", "true")
     expect(reactFlowCanvas).toHaveAttribute("data-fit-view-max-zoom", "1")
     expect(reactFlowCanvas).toHaveAttribute("data-fit-view-padding", "0.45")
+    expect(reactFlowCanvas).toHaveAttribute("data-edge-type-count", "1")
+    expect(reactFlowCanvas).toHaveAttribute(
+      "data-edge-types",
+      TAXONOMY_EDGE_TYPE
+    )
   })
 })

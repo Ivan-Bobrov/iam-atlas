@@ -128,9 +128,9 @@
   --taxonomy-floating-inline-offset: 4px;
   --taxonomy-connector-stroke: 2px;
   --taxonomy-control-size: 48px;
-  --taxonomy-node-height: 50px;
+  --taxonomy-node-height: 80px;
   --taxonomy-node-selected-shadow: 0 4px 12px 0 rgb(0 0 0 / 10%);
-  --taxonomy-node-width: 150px;
+  --taxonomy-node-width: 220px;
   --taxonomy-search-collapsed-width: var(--taxonomy-control-size);
   --taxonomy-search-width: 170px;
   --taxonomy-sidebar-width: 400px;

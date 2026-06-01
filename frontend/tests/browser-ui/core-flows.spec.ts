@@ -58,9 +58,10 @@ function getNodeDetailsSidebar(page: Page) {
 }
 
 async function selectIdentityRetrievalNode(page: Page) {
-  await page
-    .getByRole("button", { name: identityRetrievalNode.selectButtonName })
-    .click()
+  const searchbox = await openTaxonomySearch(page)
+
+  await searchbox.fill(identityRetrievalNode.shortLabel)
+  await selectSearchResult(page, identityRetrievalNode.searchResultName)
 
   const sidebar = getNodeDetailsSidebar(page)
 

@@ -1,4 +1,4 @@
-import { hierarchy, tree } from "d3-hierarchy"
+import { hierarchy, type HierarchyNode } from "d3-hierarchy"
 
 import type { Edge, Node, XYPosition } from "@xyflow/react"
 
@@ -10,10 +10,13 @@ import {
 import type { TaxonomyNode } from "@/features/taxonomy/model/taxonomy-node"
 
 export const TAXONOMY_NODE_TYPE = "taxonomyNode"
+export const TAXONOMY_EDGE_TYPE = "taxonomyOutlineEdge"
+export const TAXONOMY_TARGET_HANDLE_ID_LEFT = "taxonomy-target-left"
+export const TAXONOMY_TARGET_HANDLE_ID_RIGHT = "taxonomy-target-right"
 
 export const TAXONOMY_NODE_DIMENSIONS = {
-  height: 50,
-  width: 150,
+  height: 80,
+  width: 220,
 } as const
 
 const TAXONOMY_LAYOUT_GAP = {
@@ -21,15 +24,18 @@ const TAXONOMY_LAYOUT_GAP = {
   vertical: 100,
 } as const
 
+const TAXONOMY_MIRRORED_LAYOUT = {
+  depthIndent:
+    (TAXONOMY_NODE_DIMENSIONS.width + TAXONOMY_LAYOUT_GAP.horizontal) / 2,
+  primaryBranchOffset:
+    (TAXONOMY_NODE_DIMENSIONS.width + TAXONOMY_LAYOUT_GAP.horizontal) / 2,
+  rowGap: TAXONOMY_NODE_DIMENSIONS.height + TAXONOMY_LAYOUT_GAP.vertical,
+} as const
+
 type TaxonomyTreeDatum = {
   children: readonly TaxonomyTreeDatum[]
   node: TaxonomyNode
 }
-
-const taxonomyTreeLayout = tree<TaxonomyTreeDatum>().nodeSize([
-  TAXONOMY_NODE_DIMENSIONS.width + TAXONOMY_LAYOUT_GAP.horizontal,
-  TAXONOMY_NODE_DIMENSIONS.height + TAXONOMY_LAYOUT_GAP.vertical,
-])
 
 export type TaxonomyGraphNodeData = {
   fullLabel: string
@@ -55,9 +61,16 @@ export type TaxonomyNodeVisualState =
 
 export type TaxonomyEdgeVisualState = "active" | "default" | "dimmed"
 
-export type TaxonomyGraphEdge = Edge<{
-  visualState: TaxonomyEdgeVisualState
-}>
+export type TaxonomyTargetHandleId =
+  | typeof TAXONOMY_TARGET_HANDLE_ID_LEFT
+  | typeof TAXONOMY_TARGET_HANDLE_ID_RIGHT
+
+export type TaxonomyGraphEdge = Edge<
+  {
+    visualState: TaxonomyEdgeVisualState
+  },
+  typeof TAXONOMY_EDGE_TYPE
+>
 
 export type TaxonomyGraph = {
   edges: TaxonomyGraphEdge[]
@@ -73,6 +86,79 @@ type DeriveTaxonomyGraphOptions = {
 
 function normalizeCoordinate(value: number) {
   return Object.is(value, -0) ? 0 : value
+}
+
+function assignMirroredTaxonomyBranchPositions({
+  branchRoots,
+  positionsByNodeId,
+  side,
+}: {
+  branchRoots: readonly HierarchyNode<TaxonomyTreeDatum>[]
+  positionsByNodeId: Map<string, XYPosition>
+  side: -1 | 1
+}) {
+  let rowIndex = 0
+
+  for (const branchRoot of branchRoots) {
+    branchRoot.eachBefore((hierarchyNode) => {
+      const visibleDepthFromRootChild = Math.max(0, hierarchyNode.depth - 1)
+
+      positionsByNodeId.set(hierarchyNode.data.node.id, {
+        x: normalizeCoordinate(
+          side *
+            (TAXONOMY_MIRRORED_LAYOUT.primaryBranchOffset +
+              visibleDepthFromRootChild * TAXONOMY_MIRRORED_LAYOUT.depthIndent)
+        ),
+        y: normalizeCoordinate(
+          (rowIndex + 1) * TAXONOMY_MIRRORED_LAYOUT.rowGap
+        ),
+      })
+
+      rowIndex += 1
+    })
+  }
+}
+
+function deriveMirroredTaxonomyNodePositions(
+  rootHierarchy: HierarchyNode<TaxonomyTreeDatum>
+) {
+  const positionsByNodeId = new Map<string, XYPosition>([
+    [
+      rootHierarchy.data.node.id,
+      {
+        x: 0,
+        y: 0,
+      },
+    ],
+  ])
+  const rootChildren = rootHierarchy.children ?? []
+  const leftBranchCount = Math.ceil(rootChildren.length / 2)
+
+  assignMirroredTaxonomyBranchPositions({
+    branchRoots: rootChildren.slice(0, leftBranchCount),
+    positionsByNodeId,
+    side: -1,
+  })
+  assignMirroredTaxonomyBranchPositions({
+    branchRoots: rootChildren.slice(leftBranchCount),
+    positionsByNodeId,
+    side: 1,
+  })
+
+  return positionsByNodeId
+}
+
+function getDerivedTaxonomyNodePosition(
+  positionsByNodeId: ReadonlyMap<string, XYPosition>,
+  nodeId: string
+) {
+  const position = positionsByNodeId.get(nodeId)
+
+  if (!position) {
+    throw new Error(`Expected taxonomy graph position for node ${nodeId}.`)
+  }
+
+  return position
 }
 
 function buildVisibleTaxonomyTree(
@@ -142,6 +228,7 @@ function createTaxonomyGraphNode(
 function createTaxonomyGraphEdge(
   parentNodeId: string,
   childNodeId: string,
+  targetHandle: TaxonomyTargetHandleId,
   visualState: TaxonomyEdgeVisualState
 ): TaxonomyGraphEdge {
   return {
@@ -157,8 +244,21 @@ function createTaxonomyGraphEdge(
       strokeWidth: "var(--taxonomy-connector-stroke)",
     },
     target: childNodeId,
-    type: "step",
+    targetHandle,
+    type: TAXONOMY_EDGE_TYPE,
   }
+}
+
+function deriveTaxonomyEdgeTargetHandle({
+  childPosition,
+  parentPosition,
+}: {
+  childPosition: XYPosition
+  parentPosition: XYPosition
+}): TaxonomyTargetHandleId {
+  return childPosition.x < parentPosition.x
+    ? TAXONOMY_TARGET_HANDLE_ID_RIGHT
+    : TAXONOMY_TARGET_HANDLE_ID_LEFT
 }
 
 function deriveSelectedPathNodeIds({
@@ -263,12 +363,14 @@ export function deriveTaxonomyGraph(
     expandedNodeIds
   )
   const rootHierarchy = hierarchy(visibleTree, (datum) => datum.children)
-  const laidOutRoot = taxonomyTreeLayout(rootHierarchy)
+  const positionsByNodeId = deriveMirroredTaxonomyNodePositions(rootHierarchy)
   const nodesById = indexTaxonomyNodesById(nodes)
   const graphNodes: TaxonomyGraphNode[] = []
   const graphEdges: TaxonomyGraphEdge[] = []
   const visibleNodeIds = new Set(
-    laidOutRoot.descendants().map((hierarchyNode) => hierarchyNode.data.node.id)
+    rootHierarchy
+      .descendants()
+      .map((hierarchyNode) => hierarchyNode.data.node.id)
   )
   const selectedPathNodeIds = deriveSelectedPathNodeIds({
     nodesById,
@@ -279,7 +381,11 @@ export function deriveTaxonomyGraph(
   const selectedPathNodeIdSet = new Set(selectedPathNodeIds)
   const selectedPathEdgeIds = deriveSelectedPathEdgeIds(selectedPathNodeIds)
 
-  for (const hierarchyNode of laidOutRoot.descendants()) {
+  for (const hierarchyNode of rootHierarchy.descendants()) {
+    const nodePosition = getDerivedTaxonomyNodePosition(
+      positionsByNodeId,
+      hierarchyNode.data.node.id
+    )
     const visualState = deriveTaxonomyNodeVisualState({
       nodeId: hierarchyNode.data.node.id,
       selectedNodeId,
@@ -289,10 +395,7 @@ export function deriveTaxonomyGraph(
     graphNodes.push(
       createTaxonomyGraphNode(
         hierarchyNode.data,
-        {
-          x: normalizeCoordinate(hierarchyNode.x),
-          y: normalizeCoordinate(hierarchyNode.y),
-        },
+        nodePosition,
         childrenByParentId,
         expandedNodeIds,
         visualState,
@@ -303,11 +406,19 @@ export function deriveTaxonomyGraph(
 
     if (hierarchyNode.parent) {
       const edgeId = `${hierarchyNode.parent.data.node.id}->${hierarchyNode.data.node.id}`
+      const parentPosition = getDerivedTaxonomyNodePosition(
+        positionsByNodeId,
+        hierarchyNode.parent.data.node.id
+      )
 
       graphEdges.push(
         createTaxonomyGraphEdge(
           hierarchyNode.parent.data.node.id,
           hierarchyNode.data.node.id,
+          deriveTaxonomyEdgeTargetHandle({
+            childPosition: nodePosition,
+            parentPosition,
+          }),
           deriveTaxonomyEdgeVisualState({
             edgeId,
             hasSelectedPath,

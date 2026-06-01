@@ -28,6 +28,7 @@ type TestNodeComponentProps = {
 type TestReactFlowProps = {
   children?: ReactNode
   edges?: readonly unknown[]
+  edgeTypes?: Record<string, ComponentType<Record<string, unknown>>>
   fitView?: boolean
   fitViewOptions?: {
     maxZoom?: number
@@ -46,6 +47,7 @@ type TestReactFlowProps = {
 
 type TestHandleProps = {
   className?: string
+  id?: string
   isConnectable?: boolean
   position: string
   type: string
@@ -59,10 +61,11 @@ export const reactFlowActions = {
 
 export function createReactFlowTestModule() {
   return {
-    Handle({ className, isConnectable, position, type }: TestHandleProps) {
+    Handle({ className, id, isConnectable, position, type }: TestHandleProps) {
       return (
         <span
           className={className}
+          data-handle-id={id}
           data-is-connectable={isConnectable}
           data-position={position}
           data-testid={`react-flow-handle-${type}-${position}`}
@@ -79,6 +82,7 @@ export function createReactFlowTestModule() {
     ReactFlow({
       children,
       edges = [],
+      edgeTypes = {},
       fitView = false,
       fitViewOptions,
       maxZoom,
@@ -93,6 +97,8 @@ export function createReactFlowTestModule() {
         <div
           aria-label="React Flow canvas"
           data-edge-count={edges.length}
+          data-edge-type-count={Object.keys(edgeTypes).length}
+          data-edge-types={Object.keys(edgeTypes).sort().join(",")}
           data-fit-view-max-zoom={fitViewOptions?.maxZoom}
           data-fit-view-padding={fitViewOptions?.padding}
           data-fit-view={fitView}

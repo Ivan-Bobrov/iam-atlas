@@ -14,6 +14,10 @@ import {
   canonicalTaxonomyBundle,
   type CanonicalTaxonomyBundle,
 } from "@/features/taxonomy/data/canonical-taxonomy"
+import {
+  TAXONOMY_TARGET_HANDLE_ID_LEFT,
+  TAXONOMY_TARGET_HANDLE_ID_RIGHT,
+} from "@/features/taxonomy/graph/taxonomy-graph"
 import type { TaxonomyNode } from "@/features/taxonomy/model/taxonomy-node"
 import { createIndexedDbTaxonomyStorage } from "@/features/taxonomy/storage/indexeddb-taxonomy-storage"
 import { resetOutdatedCanonicalSnapshotAlertForTests } from "@/features/taxonomy/storage/outdated-canonical-snapshot-alert"
@@ -241,6 +245,38 @@ describe("TaxonomyPage", () => {
     }
   }
 
+  function expectTaxonomyNodeHandles(nodeCount: number) {
+    const leftTargetHandles = screen.getAllByTestId(
+      "react-flow-handle-target-left"
+    )
+    const rightTargetHandles = screen.getAllByTestId(
+      "react-flow-handle-target-right"
+    )
+
+    expect(leftTargetHandles).toHaveLength(nodeCount)
+    expect(rightTargetHandles).toHaveLength(nodeCount)
+    expect(
+      screen.queryByTestId("react-flow-handle-target-top")
+    ).not.toBeInTheDocument()
+    expect(
+      screen.getAllByTestId("react-flow-handle-source-bottom")
+    ).toHaveLength(nodeCount)
+
+    for (const handle of leftTargetHandles) {
+      expect(handle).toHaveAttribute(
+        "data-handle-id",
+        TAXONOMY_TARGET_HANDLE_ID_LEFT
+      )
+    }
+
+    for (const handle of rightTargetHandles) {
+      expect(handle).toHaveAttribute(
+        "data-handle-id",
+        TAXONOMY_TARGET_HANDLE_ID_RIGHT
+      )
+    }
+  }
+
   function openCreateNodeSidebarUnderLeafNode() {
     fireEvent.click(screen.getByRole("button", { name: leafSelectButtonName }))
     fireEvent.click(screen.getByRole("button", { name: "Create child node" }))
@@ -455,12 +491,7 @@ describe("TaxonomyPage", () => {
     expect(collapseRootButton).toHaveAttribute("data-variant", "secondary")
     expect(collapseRootButton).toHaveAttribute("data-size", "icon-xs")
     expect(collapseRootButton).toHaveClass("!pointer-events-auto")
-    expect(screen.getAllByTestId("react-flow-handle-target-top")).toHaveLength(
-      workflowFixture.nodes.length
-    )
-    expect(
-      screen.getAllByTestId("react-flow-handle-source-bottom")
-    ).toHaveLength(workflowFixture.nodes.length)
+    expectTaxonomyNodeHandles(workflowFixture.nodes.length)
     expect(
       screen.getByRole("button", { name: `Collapse ${primarySectionLabel}` })
     ).toBeVisible()
@@ -506,12 +537,7 @@ describe("TaxonomyPage", () => {
     expect(
       screen.getByRole("region", { name: "Taxonomy canvas" })
     ).toBeInTheDocument()
-    expect(screen.getAllByTestId("react-flow-handle-target-top")).toHaveLength(
-      canonicalSnapshot.nodes.length
-    )
-    expect(
-      screen.getAllByTestId("react-flow-handle-source-bottom")
-    ).toHaveLength(canonicalSnapshot.nodes.length)
+    expectTaxonomyNodeHandles(canonicalSnapshot.nodes.length)
     expect(
       screen.getByRole("button", { name: "Open taxonomy search" })
     ).toBeVisible()

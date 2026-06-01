@@ -26,13 +26,13 @@ state libraries.
 
 ## Boundaries
 
-| Boundary              | Owns                                                          | Does not own                                                       |
-|-----------------------|---------------------------------------------------------------|--------------------------------------------------------------------|
-| Route surfaces        | Page composition, route entry, app-shell coordination.         | Taxonomy hierarchy rules, persistence details, reusable UI policy. |
-| Reusable components   | Domain-neutral UI primitives and visual variants.             | Node identifiers, parent-child rules, local storage commands.      |
-| Taxonomy workspace    | Taxonomy state, commands, derived views, workflow status.      | Browser storage implementation details.                            |
-| Persistence adapters  | Loading, validating, and saving complete taxonomy snapshots.   | React component state or rendered graph view models.               |
-| Layout derivation     | Visible-tree conversion and deterministic node coordinates.    | Canonical taxonomy mutation or React Flow interaction state.       |
+| Boundary              | Owns                                                               | Does not own                                                       |
+|-----------------------|--------------------------------------------------------------------|--------------------------------------------------------------------|
+| Route surfaces        | Page composition, route entry, app-shell coordination.             | Taxonomy hierarchy rules, persistence details, reusable UI policy. |
+| Reusable components   | Domain-neutral UI primitives and visual variants.                  | Node identifiers, parent-child rules, local storage commands.      |
+| Taxonomy workspace    | Taxonomy state, commands, derived views, workflow status.          | Browser storage implementation details.                            |
+| Persistence adapters  | Loading, validating, and saving complete taxonomy snapshots.       | React component state or rendered graph view models.               |
+| Layout derivation     | Visible-tree conversion, mirrored coordinates, and local edge paths. | Canonical taxonomy mutation or React Flow interaction state.       |
 
 Dependencies should flow from route composition toward feature behavior, then toward domain logic or replaceable
 adapters.
@@ -101,7 +101,7 @@ flowchart LR
     Records["Canonical node records"]
     Indexes["Derived hierarchy and search indexes"]
     Visible["Visible tree"]
-    Layout["D3 tree layout"]
+    Layout["Mirrored outline layout"]
     Graph["React Flow nodes and edges"]
     UI["Canvas, search, and sidebar UI"]
     Bundle --> Adapter
@@ -155,9 +155,14 @@ React Flow is the rendering adapter for pan, zoom, fit-view behavior, nodes, edg
 React Flow receives view models derived from taxonomy records.
 It must not become the canonical taxonomy store.
 
-D3 hierarchy produces deterministic coordinates for the visible taxonomy tree.
-React Flow renders those coordinates and handles user interaction around them.
-The [Layout Algorithm Decision](layout-algorithm-decision.md) explains why D3 hierarchy owns coordinate derivation.
+IAM Atlas derives deterministic mirrored outline coordinates for the visible taxonomy tree.
+React Flow renders those coordinates, taxonomy node components, taxonomy edge components, pan, zoom, and fit-view
+interactions.
+D3 hierarchy may support tree traversal, but coordinate placement remains local IAM Atlas TypeScript.
+Taxonomy edge routing is local to the mirrored outline view.
+Each parent-child link uses a parent-side vertical trunk and a horizontal stub to the child side midpoint instead of
+React Flow's generic `step` edge.
+The [Layout Algorithm Decision](layout-algorithm-decision.md) explains why this local layout owns coordinate derivation.
 
 Floating canvas chrome, such as zoom and fit-view controls, may use React Flow context while remaining outside the
 clipped graph surface.

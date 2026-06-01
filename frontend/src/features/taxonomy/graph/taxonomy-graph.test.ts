@@ -3,9 +3,13 @@ import { describe, expect, it } from "vitest"
 import {
   deriveExpandableTaxonomyNodeIds,
   deriveTaxonomyGraph,
+  TAXONOMY_EDGE_TYPE,
   TAXONOMY_NODE_DIMENSIONS,
   TAXONOMY_NODE_TYPE,
+  TAXONOMY_TARGET_HANDLE_ID_LEFT,
+  TAXONOMY_TARGET_HANDLE_ID_RIGHT,
   type TaxonomyGraphNode,
+  type TaxonomyTargetHandleId,
 } from "./taxonomy-graph"
 
 import { initialTaxonomyNodes } from "@/features/taxonomy/data/initial-taxonomy"
@@ -57,6 +61,14 @@ describe("deriveTaxonomyGraph", () => {
     }
 
     return graphEdge
+  }
+
+  function expectGraphEdgeTargetHandle(
+    graph: ReturnType<typeof deriveTaxonomyGraph>,
+    edgeId: string,
+    targetHandleId: TaxonomyTargetHandleId
+  ) {
+    expect(getGraphEdge(graph, edgeId).targetHandle).toBe(targetHandleId)
   }
 
   it("derives a fully expanded scenario taxonomy graph", () => {
@@ -134,6 +146,13 @@ describe("deriveTaxonomyGraph", () => {
         target: thirdBranchChild.id,
       },
     ])
+    expect(graph.edges.map((edge) => edge.type)).toEqual(
+      Array.from({ length: fixture.nodes.length - 1 }, () => TAXONOMY_EDGE_TYPE)
+    )
+    expect(TAXONOMY_NODE_DIMENSIONS).toEqual({
+      height: 80,
+      width: 220,
+    })
     expect(getGraphNode(graph.nodes, fixture.rootNode.id)).toMatchObject({
       connectable: false,
       data: {
@@ -161,6 +180,49 @@ describe("deriveTaxonomyGraph", () => {
     )
     expect(graph.edges.map((edge) => edge.data?.visualState)).toEqual(
       Array.from({ length: fixture.nodes.length - 1 }, () => "default")
+    )
+  })
+
+  it("places sorted root branches in a mirrored vertical outline", () => {
+    const fixture = createTaxonomyWorkflowFixture()
+    const graph = deriveTaxonomyGraph(fixture.nodes, {
+      expandedNodeIds: deriveExpandableTaxonomyNodeIds(fixture.nodes),
+    })
+    const rootNode = getGraphNode(graph.nodes, fixture.rootNode.id)
+    const sortedFirstRootChildNode = getGraphNode(
+      graph.nodes,
+      fixture.otherSectionNode.id
+    )
+    const sortedSecondRootChildNode = getGraphNode(
+      graph.nodes,
+      fixture.primarySectionNode.id
+    )
+    const secondBranchChildNode = getGraphNode(
+      graph.nodes,
+      fixture.detailsParentNode.id
+    )
+
+    expect(rootNode.position).toEqual({
+      x: 0,
+      y: 0,
+    })
+    expect(sortedFirstRootChildNode.position.x).toBeLessThan(
+      rootNode.position.x
+    )
+    expect(sortedSecondRootChildNode.position.x).toBeGreaterThan(
+      rootNode.position.x
+    )
+    expect(sortedFirstRootChildNode.position.y).toBe(
+      sortedSecondRootChildNode.position.y
+    )
+    expect(sortedFirstRootChildNode.position.y).toBeGreaterThan(
+      rootNode.position.y
+    )
+    expect(secondBranchChildNode.position.x).toBeGreaterThan(
+      sortedSecondRootChildNode.position.x
+    )
+    expect(secondBranchChildNode.position.y).toBeGreaterThan(
+      sortedSecondRootChildNode.position.y
     )
   })
 
@@ -205,6 +267,137 @@ describe("deriveTaxonomyGraph", () => {
       expect(graphNode.width).toBe(TAXONOMY_NODE_DIMENSIONS.width)
       expect(graphNode.height).toBe(TAXONOMY_NODE_DIMENSIONS.height)
     }
+
+    const accessManagementNode = getGraphNode(
+      graph.nodes,
+      "n-access-management"
+    )
+    const identityManagementNode = getGraphNode(
+      graph.nodes,
+      "n-identity-management"
+    )
+    const accessControlNode = getGraphNode(graph.nodes, "n-access-control")
+    const authnNode = getGraphNode(graph.nodes, "n-authn")
+    const authzNode = getGraphNode(graph.nodes, "n-authz")
+    const byKnowledgeNode = getGraphNode(graph.nodes, "n-by-knowledge")
+    const identityDeprovisioningNode = getGraphNode(
+      graph.nodes,
+      "n-identity-deprovisioning"
+    )
+    const identityMaintenanceNode = getGraphNode(
+      graph.nodes,
+      "n-identity-maintenance"
+    )
+    const identityProvisioningNode = getGraphNode(
+      graph.nodes,
+      "n-identity-provisioning"
+    )
+    const identityRegistrationNode = getGraphNode(
+      graph.nodes,
+      "n-identity-registration"
+    )
+
+    expect(accessManagementNode.position.x).toBeLessThan(0)
+    expect(identityManagementNode.position.x).toBeGreaterThan(0)
+    expect(accessManagementNode.position.y).toBe(
+      identityManagementNode.position.y
+    )
+    expect(accessControlNode.position.x).toBeLessThan(
+      accessManagementNode.position.x
+    )
+    expect(byKnowledgeNode.position.x).toBeLessThan(authnNode.position.x)
+    expect(identityProvisioningNode.position.x).toBeGreaterThan(
+      identityManagementNode.position.x
+    )
+    expect(identityRegistrationNode.position.x).toBeGreaterThan(
+      identityProvisioningNode.position.x
+    )
+    expect(accessControlNode.position.y).toBeLessThan(authnNode.position.y)
+    expect(authnNode.position.y).toBeLessThan(authzNode.position.y)
+    expect(identityDeprovisioningNode.position.y).toBeLessThan(
+      identityMaintenanceNode.position.y
+    )
+    expect(identityMaintenanceNode.position.y).toBeLessThan(
+      identityProvisioningNode.position.y
+    )
+    expectGraphEdgeTargetHandle(
+      graph,
+      "n-iam->n-access-management",
+      TAXONOMY_TARGET_HANDLE_ID_RIGHT
+    )
+    expectGraphEdgeTargetHandle(
+      graph,
+      "n-iam->n-identity-management",
+      TAXONOMY_TARGET_HANDLE_ID_LEFT
+    )
+    expectGraphEdgeTargetHandle(
+      graph,
+      "n-access-management->n-access-control",
+      TAXONOMY_TARGET_HANDLE_ID_RIGHT
+    )
+    expectGraphEdgeTargetHandle(
+      graph,
+      "n-1fa->n-by-knowledge",
+      TAXONOMY_TARGET_HANDLE_ID_RIGHT
+    )
+    expectGraphEdgeTargetHandle(
+      graph,
+      "n-identity-management->n-identity-provisioning",
+      TAXONOMY_TARGET_HANDLE_ID_LEFT
+    )
+    expectGraphEdgeTargetHandle(
+      graph,
+      "n-identity-provisioning->n-identity-registration",
+      TAXONOMY_TARGET_HANDLE_ID_LEFT
+    )
+  })
+
+  it("splits more than two sorted root branches evenly across both sides", () => {
+    const rootNode = createTaxonomyNodeFixture({
+      id: "n-half-split-root",
+      parentId: null,
+      shortLabel: "Half Split Root",
+    })
+    const alphaNode = createTaxonomyNodeFixture({
+      id: "n-half-split-alpha",
+      parentId: rootNode.id,
+      shortLabel: "Alpha",
+    })
+    const betaNode = createTaxonomyNodeFixture({
+      id: "n-half-split-beta",
+      parentId: rootNode.id,
+      shortLabel: "Beta",
+    })
+    const deltaNode = createTaxonomyNodeFixture({
+      id: "n-half-split-delta",
+      parentId: rootNode.id,
+      shortLabel: "Delta",
+    })
+    const gammaNode = createTaxonomyNodeFixture({
+      id: "n-half-split-gamma",
+      parentId: rootNode.id,
+      shortLabel: "Gamma",
+    })
+    const graph = deriveTaxonomyGraph([
+      rootNode,
+      gammaNode,
+      betaNode,
+      alphaNode,
+      deltaNode,
+    ])
+    const alphaGraphNode = getGraphNode(graph.nodes, alphaNode.id)
+    const betaGraphNode = getGraphNode(graph.nodes, betaNode.id)
+    const deltaGraphNode = getGraphNode(graph.nodes, deltaNode.id)
+    const gammaGraphNode = getGraphNode(graph.nodes, gammaNode.id)
+
+    expect(alphaGraphNode.position.x).toBeLessThan(0)
+    expect(betaGraphNode.position.x).toBeLessThan(0)
+    expect(deltaGraphNode.position.x).toBeGreaterThan(0)
+    expect(gammaGraphNode.position.x).toBeGreaterThan(0)
+    expect(alphaGraphNode.position.y).toBeLessThan(betaGraphNode.position.y)
+    expect(deltaGraphNode.position.y).toBeLessThan(gammaGraphNode.position.y)
+    expect(alphaGraphNode.position.y).toBe(deltaGraphNode.position.y)
+    expect(betaGraphNode.position.y).toBe(gammaGraphNode.position.y)
   })
 
   it("emphasizes the selected node, its ancestors, and the connections on that branch", () => {

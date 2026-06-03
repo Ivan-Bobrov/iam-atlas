@@ -18,6 +18,7 @@ Choose documents by the job you need to do:
 | Set up or run locally | How-to and reference | [Local Development](process/local-development.md) | You need setup steps, commands, or browser-test installation. |
 | Change the repository | How-to | [Contributor Workflow](process/contributor-workflow.md) | You are making a scoped documentation, test, code, tooling, or architecture change. |
 | Choose a branch or PR target | Reference | [Branching Model](process/branching-model.md) | You need branch roles, branch naming, or protection guidance. |
+| Configure GitHub settings | Reference | [GitHub Repository Settings](process/github-repository-settings.md) | You need default-branch, ruleset, Actions, GHCR, or repository security guidance. |
 | Prepare or publish a release | How-to and reference | [Release Process](process/release-process.md) | You need SemVer, Docker image, or release guidance. |
 | Place files correctly | Reference | [Repository Structure](process/repository-structure.md) | You need to decide where repository artifacts belong. |
 | Choose verification scope | Explanation and reference | [Testing Strategy](process/testing-strategy.md) | You need to decide which test layer or check is appropriate. |

@@ -54,8 +54,8 @@ Use the [documentation map](../README.md) as the reader-facing index.
 
 Stable documentation areas are:
 
-- `docs/process/` for local development, contribution workflow, branching, tooling, testing, documentation style,
-  release process, and file ownership.
+- `docs/process/` for local development, contribution workflow, branching, GitHub repository settings, tooling,
+  testing, documentation style, release process, and file ownership.
 - `docs/product/` for product scope, users, and system-level intent.
 - `docs/product/system/features/` for observable feature behavior and constraints.
 - `docs/product/system/frontend/` for frontend architecture, technology choices, and UI design foundations.

@@ -7,6 +7,8 @@
 Use this reference when choosing where a change starts, where a pull request targets, or which repository settings must
 protect the branch model.
 Use [Release Process](release-process.md) when a branch decision is part of preparing or publishing a release.
+Use [GitHub Repository Settings](github-repository-settings.md) for the rulesets and repository settings that enforce
+this model in GitHub.
 
 ## Long-Lived Branches
 
@@ -100,4 +102,5 @@ Protect `main` with:
 - branch deletion blocked.
 
 Enable automatic deletion of merged pull-request branches when GitHub repository settings allow it.
-Use GitHub secret scanning and push protection when the account or organization supports those controls.
+Use [GitHub Repository Settings](github-repository-settings.md) for the active ruleset, Actions, package, and repository
+security setting expectations.

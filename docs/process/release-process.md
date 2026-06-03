@@ -10,6 +10,8 @@ The release Docker image is a convenience artifact for running the built static 
 It is a static frontend release artifact, not deployment hosting or a server-side application runtime.
 Use [Branching Model](branching-model.md) for general branch roles, work-branch naming, pull-request targets, and branch
 protection settings.
+Use [GitHub Repository Settings](github-repository-settings.md) for the default branch, rulesets, Actions permissions,
+GHCR first-publish behavior, and repository security settings.
 
 ## Release Branch Flow
 
@@ -166,12 +168,16 @@ Before publishing a release, review:
 - release notes for secret-like values and private local information;
 - `.dockerignore` coverage for local files, logs, reports, `.env*`, `.git`, and credential-like names;
 - Dockerfile instructions for accidental `ARG` or `ENV` secrets;
-- GitHub secret scanning or push-protection alerts.
+- GitHub secret scanning or push-protection alerts when those controls are available.
 
 Do not approve a push-protection bypass on a release-prep branch unless the finding is confirmed as a false positive
 and the review records that decision.
 
 Keep GitHub Container Registry package visibility private or inherited from the repository.
+Do not create a repository secret named `GITHUB_TOKEN`.
+GitHub provides `GITHUB_TOKEN` automatically to workflow runs.
+The release workflow uses that automatic token for GHCR publishing and GitHub Release creation.
+Do not manually pre-create the GHCR package before the first release workflow publish.
 
 ## Post-Release Checks
 

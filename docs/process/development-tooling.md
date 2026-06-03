@@ -65,6 +65,8 @@ it to GitHub Container Registry, and creates GitHub Releases.
 
 Use [Branching Model](branching-model.md) for branch flow.
 Use [Release Process](release-process.md) for release preconditions, image tags, and release checks.
+Use [GitHub Repository Settings](github-repository-settings.md) for GitHub settings that cannot be fully represented by
+tracked workflow files.
 
 The tracked [.github/dependabot.yml](../../.github/dependabot.yml) file schedules weekly Dependabot version updates
 against `dev`.

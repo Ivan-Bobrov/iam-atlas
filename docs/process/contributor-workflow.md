@@ -10,9 +10,10 @@ This workflow applies to documentation, tests, implementation, architecture, too
 ## Start a Change
 
 1. Check the current repository state with `git status --short`.
-2. Read the [documentation map](../README.md) and choose the document that owns the affected behavior or decision.
-3. Read the source and tests for the affected area before editing.
-4. Keep the change scoped to the smallest coherent set of documents, tests, and source files.
+2. Use [Branching Model](branching-model.md) to choose the branch name and pull-request target.
+3. Read the [documentation map](../README.md) and choose the document that owns the affected behavior or decision.
+4. Read the source and tests for the affected area before editing.
+5. Keep the change scoped to the smallest coherent set of documents, tests, and source files.
 
 Documentation-only changes should stay documentation-only when they do not alter product behavior, tooling behavior, or
 verification expectations.

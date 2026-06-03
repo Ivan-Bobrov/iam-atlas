@@ -32,6 +32,16 @@ Vite prints the local app URL in the terminal.
 Detailed setup, command usage, and browser-test installation are documented in
 [Local Development](docs/process/local-development.md).
 
+## Release Artifacts
+
+IAM Atlas releases are published from SemVer tags on `main`.
+Each release provides a GitHub Release and a private or inherited-visibility Docker image that serves the built static
+frontend.
+
+Docker is a release artifact convenience and is not required for local development.
+Branching is documented in [Branching Model](docs/process/branching-model.md).
+Release versioning, image tags, and release checks are documented in [Release Process](docs/process/release-process.md).
+
 ## Documentation
 
 Start with the [documentation map](docs/README.md) when you need to find the right product, process, architecture, or

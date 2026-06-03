@@ -17,6 +17,8 @@ Choose documents by the job you need to do:
 | Change technology choices | Reference | [Frontend Tech Stack](product/system/frontend/tech-stack.md) | A change adds, removes, or reinterprets frontend tools or libraries. |
 | Set up or run locally | How-to and reference | [Local Development](process/local-development.md) | You need setup steps, commands, or browser-test installation. |
 | Change the repository | How-to | [Contributor Workflow](process/contributor-workflow.md) | You are making a scoped documentation, test, code, tooling, or architecture change. |
+| Choose a branch or PR target | Reference | [Branching Model](process/branching-model.md) | You need branch roles, branch naming, or protection guidance. |
+| Prepare or publish a release | How-to and reference | [Release Process](process/release-process.md) | You need SemVer, Docker image, or release guidance. |
 | Place files correctly | Reference | [Repository Structure](process/repository-structure.md) | You need to decide where repository artifacts belong. |
 | Choose verification scope | Explanation and reference | [Testing Strategy](process/testing-strategy.md) | You need to decide which test layer or check is appropriate. |
 | Write or revise docs | Reference | [Documentation Style Guide](process/documentation-style-guide.md) | You need authoring rules, source ownership, or feature-spec format. |

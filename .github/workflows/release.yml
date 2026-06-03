@@ -1,0 +1,268 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  validate-release:
+    name: Validate Release Tag
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      docker_tags: ${{ steps.validate.outputs.docker_tags }}
+      image_repository: ${{ steps.validate.outputs.image_repository }}
+      is_prerelease: ${{ steps.validate.outputs.is_prerelease }}
+      major: ${{ steps.validate.outputs.major }}
+      release_channel: ${{ steps.validate.outputs.release_channel }}
+      release_commit: ${{ steps.validate.outputs.release_commit }}
+      semver: ${{ steps.validate.outputs.semver }}
+      short_sha: ${{ steps.validate.outputs.short_sha }}
+      tag_name: ${{ steps.validate.outputs.tag_name }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+        with:
+          fetch-depth: 0
+
+      - name: Validate SemVer release tag
+        id: validate
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          tag_name="${GITHUB_REF_NAME}"
+          semver_regex='^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-((alpha|beta|rc)\.(0|[1-9][0-9]*)))?$'
+
+          if [[ ! "${tag_name}" =~ ${semver_regex} ]]; then
+            echo "Release tags must match vMAJOR.MINOR.PATCH or vMAJOR.MINOR.PATCH-(alpha|beta|rc).N." >&2
+            echo "Build metadata and leading zeroes are not supported in IAM Atlas release tags." >&2
+            exit 1
+          fi
+
+          major="${BASH_REMATCH[1]}"
+          semver="${tag_name#v}"
+          package_version="$(node -p "require('./frontend/package.json').version")"
+
+          if [[ "${package_version}" != "${semver}" ]]; then
+            echo "frontend/package.json version ${package_version} does not match tag ${semver}." >&2
+            exit 1
+          fi
+
+          if [[ "${semver}" == *-* ]]; then
+            is_prerelease="true"
+            release_channel="${semver#*-}"
+            release_channel="${release_channel%%.*}"
+          else
+            is_prerelease="false"
+            release_channel="stable"
+          fi
+
+          release_commit="$(git rev-parse "${tag_name}^{commit}")"
+          git fetch --no-tags origin main
+
+          if ! git merge-base --is-ancestor "${release_commit}" origin/main; then
+            echo "Release tag ${tag_name} must point to a commit reachable from origin/main." >&2
+            exit 1
+          fi
+
+          short_sha="$(git rev-parse --short=12 "${release_commit}")"
+          repository_lower="${GITHUB_REPOSITORY,,}"
+
+          {
+            echo "docker_tags<<EOF"
+            echo "type=raw,value=${semver}"
+            echo "type=raw,value=sha-${short_sha}"
+            echo "type=raw,value=${release_channel}"
+            if [[ "${is_prerelease}" == "false" && "${major}" -ge 1 ]]; then
+              echo "type=raw,value=latest"
+            fi
+            echo "EOF"
+            echo "image_repository=ghcr.io/${repository_lower}"
+            echo "is_prerelease=${is_prerelease}"
+            echo "major=${major}"
+            echo "release_channel=${release_channel}"
+            echo "release_commit=${release_commit}"
+            echo "semver=${semver}"
+            echo "short_sha=${short_sha}"
+            echo "tag_name=${tag_name}"
+          } >> "${GITHUB_OUTPUT}"
+
+  frontend-verification:
+    name: Frontend Verification
+    needs: validate-release
+    uses: ./.github/workflows/frontend-verification.yml
+    permissions:
+      contents: read
+
+  secret-scan:
+    name: Secret Scan
+    needs: validate-release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+
+      - name: Run Gitleaks
+        uses: gitleaks/gitleaks-action@ff98106e4c7b2bc287b24eaf42907196329070c7 # v2.3.9
+        env:
+          GITLEAKS_ENABLE_COMMENTS: false
+          GITLEAKS_LICENSE: ${{ secrets.GITLEAKS_LICENSE }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  docker-build-check:
+    name: Docker Build Check
+    needs: validate-release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+
+      - name: Setup Docker Buildx
+        uses: docker/setup-buildx-action@d7f5e7f509e45cec5c76c4d5afdd7de93d0b3df5 # v4.1.0
+
+      - name: Run Docker build checks
+        uses: docker/build-push-action@f9f3042f7e2789586610d6e8b85c8f03e5195baf # v7.2.0
+        with:
+          call: check
+          context: .
+          file: ./Dockerfile
+          pull: true
+
+  publish-release:
+    name: Publish Release
+    needs:
+      - docker-build-check
+      - frontend-verification
+      - secret-scan
+      - validate-release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      packages: write
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+
+      - name: Setup Docker Buildx
+        uses: docker/setup-buildx-action@d7f5e7f509e45cec5c76c4d5afdd7de93d0b3df5 # v4.1.0
+
+      - name: Login to GitHub Container Registry
+        uses: docker/login-action@650006c6eb7dba73a995cc03b0b2d7f5ca915bee # v4.2.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Prepare Docker metadata
+        id: metadata
+        uses: docker/metadata-action@80c7e94dd9b9319bd5eb7a0e0fe9291e23a2a2e9 # v6.1.0
+        with:
+          images: ${{ needs.validate-release.outputs.image_repository }}
+          labels: |
+            org.opencontainers.image.title=IAM Atlas
+            org.opencontainers.image.description=Research-oriented local-first IAM taxonomy application.
+            org.opencontainers.image.version=${{ needs.validate-release.outputs.semver }}
+            org.opencontainers.image.revision=${{ needs.validate-release.outputs.release_commit }}
+            org.opencontainers.image.source=https://github.com/${{ github.repository }}
+            org.opencontainers.image.licenses=LicenseRef-Proprietary
+          tags: ${{ needs.validate-release.outputs.docker_tags }}
+
+      - name: Build and push Docker image
+        id: build
+        uses: docker/build-push-action@f9f3042f7e2789586610d6e8b85c8f03e5195baf # v7.2.0
+        with:
+          context: .
+          file: ./Dockerfile
+          labels: ${{ steps.metadata.outputs.labels }}
+          provenance: mode=max
+          pull: true
+          push: true
+          sbom: true
+          tags: ${{ steps.metadata.outputs.tags }}
+
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          IMAGE_DIGEST: ${{ steps.build.outputs.digest }}
+          IMAGE_REPOSITORY: ${{ needs.validate-release.outputs.image_repository }}
+          IS_PRERELEASE: ${{ needs.validate-release.outputs.is_prerelease }}
+          MAJOR: ${{ needs.validate-release.outputs.major }}
+          RELEASE_CHANNEL: ${{ needs.validate-release.outputs.release_channel }}
+          RELEASE_COMMIT: ${{ needs.validate-release.outputs.release_commit }}
+          SEMVER: ${{ needs.validate-release.outputs.semver }}
+          TAG_NAME: ${{ needs.validate-release.outputs.tag_name }}
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          image_by_digest="${IMAGE_REPOSITORY}@${IMAGE_DIGEST}"
+          release_args=()
+
+          if [[ "${IS_PRERELEASE}" == "true" ]]; then
+            release_description="This is a ${RELEASE_CHANNEL} prerelease of IAM Atlas."
+            release_maturity="Prerelease channel: ${RELEASE_CHANNEL}"
+            release_args+=(--prerelease --latest=false)
+          else
+            release_description="This is a stable release of IAM Atlas."
+            release_maturity="Release channel: stable"
+
+            if [[ "${MAJOR}" -ge 1 ]]; then
+              release_args+=(--latest)
+            else
+              release_args+=(--latest=false)
+            fi
+          fi
+
+          cat > release-notes.md <<EOF
+          ## IAM Atlas ${SEMVER}
+
+          ${release_description}
+          ${release_maturity}
+
+          - Version: ${SEMVER}
+          - Git tag: ${TAG_NAME}
+          - Commit: ${RELEASE_COMMIT}
+          - Container image: ${IMAGE_REPOSITORY}:${SEMVER}
+          - Container digest: ${image_by_digest}
+
+          Pull the published image:
+
+          \`\`\`sh
+          docker pull ${image_by_digest}
+          \`\`\`
+
+          Run the release image:
+
+          \`\`\`sh
+          docker run --rm -p 8080:8080 ${IMAGE_REPOSITORY}:${SEMVER}
+          \`\`\`
+
+          IAM Atlas stores taxonomy work in browser storage.
+          Export or back up active taxonomy data before switching between release versions.
+          EOF
+
+          gh release create "${TAG_NAME}" \
+            --repo "${GITHUB_REPOSITORY}" \
+            --title "IAM Atlas ${SEMVER}" \
+            --notes-file release-notes.md \
+            --fail-on-no-commits \
+            --verify-tag \
+            "${release_args[@]}"

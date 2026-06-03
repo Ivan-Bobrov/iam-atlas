@@ -16,8 +16,10 @@ iam-atlas/
 ├── .codex/
 ├── .github/
 ├── docs/
+├── docker/
 ├── frontend/
 ├── AGENTS.md
+├── Dockerfile
 ├── README.md
 └── skills-lock.json
 ```
@@ -26,8 +28,10 @@ iam-atlas/
 - `.codex/` contains tracked Codex app environment metadata.
 - `.github/` contains repository-owned GitHub automation.
 - `docs/` contains reader-facing product, system, process, architecture, and design documentation.
+- `docker/` contains container runtime configuration for release images.
 - `frontend/` contains the React frontend application.
 - [AGENTS.md](../../AGENTS.md) provides repository context and AI-agent instructions.
+- [Dockerfile](../../Dockerfile) defines the static frontend release image.
 - [README.md](../../README.md) is the project landing page.
 - [skills-lock.json](../../skills-lock.json) records externally installed AI-agent skills used by the repository.
 
@@ -50,8 +54,8 @@ Use the [documentation map](../README.md) as the reader-facing index.
 
 Stable documentation areas are:
 
-- `docs/process/` for local development, contribution workflow, tooling, testing, documentation style, and file
-  ownership.
+- `docs/process/` for local development, contribution workflow, branching, GitHub repository settings, tooling,
+  testing, documentation style, release process, and file ownership.
 - `docs/product/` for product scope, users, and system-level intent.
 - `docs/product/system/features/` for observable feature behavior and constraints.
 - `docs/product/system/frontend/` for frontend architecture, technology choices, and UI design foundations.
@@ -79,3 +83,13 @@ Stable frontend areas are:
 Use [Frontend Architecture](../product/system/frontend/architecture/frontend-architecture.md) for frontend
 responsibility boundaries.
 Use [Testing Strategy](testing-strategy.md) for test locations and naming.
+
+## Release Artifacts
+
+The root Dockerfile and `docker/` directory support release image construction.
+They do not make Docker a required local development dependency.
+
+GitHub Actions workflows under `.github/workflows/` own CI and CD automation.
+Use [Branching Model](branching-model.md) before changing branch flow or protection expectations.
+Use [Release Process](release-process.md) before changing release image behavior, SemVer rules, or publishing
+safeguards.

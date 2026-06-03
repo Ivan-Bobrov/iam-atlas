@@ -23,7 +23,11 @@ Use [Local Development](local-development.md) for setup steps and commands.
 | GitHub command-line interface | gh | Supports terminal and script access to GitHub pull requests, issues, repositories, and GitHub Actions workflows. |
 | Repository hosting | GitHub | Hosts source control, pull-request review, and repository settings. |
 | Continuous integration | GitHub Actions | Runs the tracked frontend CI workflow. |
-| Dependency update support | GitHub Dependabot | Supports GitHub-managed dependency update review. |
+| Continuous delivery | GitHub Actions | Publishes GitHub Releases and GHCR images from SemVer tags. |
+| Versioning | Semantic Versioning | Communicates release identity and compatibility expectations. |
+| Container image build | Docker | Builds the static frontend release image without requiring Docker for local development. |
+| Container registry | GitHub Container Registry | Stores IAM Atlas release images with private or inherited visibility. |
+| Dependency update support | GitHub Dependabot | Proposes reviewed updates for GitHub Actions and Docker base images. |
 
 The frontend technology stack is documented separately in
 [Frontend Tech Stack](../product/system/frontend/tech-stack.md).
@@ -56,9 +60,18 @@ Do not treat it as the source for application behavior, package versions, or CI 
 
 The tracked GitHub Actions workflow lives under `.github/workflows/`.
 It verifies frontend formatting, linting, Vitest tests, production build, and Playwright browser UI tests.
+The release workflow also validates SemVer release tags, checks for secrets, builds the Docker release image, publishes
+it to GitHub Container Registry, and creates GitHub Releases.
 
-GitHub repository settings manage Dependabot.
-There is no tracked Dependabot configuration file.
+Use [Branching Model](branching-model.md) for branch flow.
+Use [Release Process](release-process.md) for release preconditions, image tags, and release checks.
+Use [GitHub Repository Settings](github-repository-settings.md) for GitHub settings that cannot be fully represented by
+tracked workflow files.
+
+The tracked [.github/dependabot.yml](../../.github/dependabot.yml) file schedules weekly Dependabot version updates
+against `dev`.
+It covers GitHub Actions workflow actions and Docker base images.
+Review Dependabot pull requests as release-chain maintenance and keep required CI checks in place before merging them.
 
 ## Dependency Build Scripts
 

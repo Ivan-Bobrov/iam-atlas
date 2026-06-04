@@ -8,6 +8,9 @@ on:
 permissions:
   contents: read
 
+env:
+  DOCKER_PLATFORMS: linux/amd64,linux/arm64
+
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: false
@@ -134,6 +137,9 @@ jobs:
       - name: Checkout
         uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
 
+      - name: Setup QEMU
+        uses: docker/setup-qemu-action@06116385d9baf250c9f4dcb4858b16962ea869c3 # v4.1.0
+
       - name: Setup Docker Buildx
         uses: docker/setup-buildx-action@d7f5e7f509e45cec5c76c4d5afdd7de93d0b3df5 # v4.1.0
 
@@ -143,6 +149,7 @@ jobs:
           call: check
           context: .
           file: ./Dockerfile
+          platforms: ${{ env.DOCKER_PLATFORMS }}
           pull: true
 
   publish-release:
@@ -161,6 +168,9 @@ jobs:
       - name: Checkout
         uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
 
+      - name: Setup QEMU
+        uses: docker/setup-qemu-action@06116385d9baf250c9f4dcb4858b16962ea869c3 # v4.1.0
+
       - name: Setup Docker Buildx
         uses: docker/setup-buildx-action@d7f5e7f509e45cec5c76c4d5afdd7de93d0b3df5 # v4.1.0
 
@@ -174,8 +184,17 @@ jobs:
       - name: Prepare Docker metadata
         id: metadata
         uses: docker/metadata-action@80c7e94dd9b9319bd5eb7a0e0fe9291e23a2a2e9 # v6.1.0
+        env:
+          DOCKER_METADATA_ANNOTATIONS_LEVELS: manifest,index
         with:
           images: ${{ needs.validate-release.outputs.image_repository }}
+          annotations: |
+            org.opencontainers.image.title=IAM Atlas
+            org.opencontainers.image.description=Research-oriented local-first IAM taxonomy application.
+            org.opencontainers.image.version=${{ needs.validate-release.outputs.semver }}
+            org.opencontainers.image.revision=${{ needs.validate-release.outputs.release_commit }}
+            org.opencontainers.image.source=https://github.com/${{ github.repository }}
+            org.opencontainers.image.licenses=LicenseRef-Proprietary
           labels: |
             org.opencontainers.image.title=IAM Atlas
             org.opencontainers.image.description=Research-oriented local-first IAM taxonomy application.
@@ -189,9 +208,11 @@ jobs:
         id: build
         uses: docker/build-push-action@f9f3042f7e2789586610d6e8b85c8f03e5195baf # v7.2.0
         with:
+          annotations: ${{ steps.metadata.outputs.annotations }}
           context: .
           file: ./Dockerfile
           labels: ${{ steps.metadata.outputs.labels }}
+          platforms: ${{ env.DOCKER_PLATFORMS }}
           provenance: mode=max
           pull: true
           push: true
@@ -214,14 +235,16 @@ jobs:
           set -euo pipefail
 
           image_by_digest="${IMAGE_REPOSITORY}@${IMAGE_DIGEST}"
+          image_tag="${IMAGE_REPOSITORY}:${SEMVER}"
+          platforms="${DOCKER_PLATFORMS//,/, }"
           release_args=()
 
           if [[ "${IS_PRERELEASE}" == "true" ]]; then
-            release_description="This is a ${RELEASE_CHANNEL} prerelease of IAM Atlas."
+            release_description="This is an IAM Atlas ${RELEASE_CHANNEL} prerelease."
             release_maturity="Prerelease channel: ${RELEASE_CHANNEL}"
             release_args+=(--prerelease --latest=false)
           else
-            release_description="This is a stable release of IAM Atlas."
+            release_description="This is an IAM Atlas stable release."
             release_maturity="Release channel: stable"
 
             if [[ "${MAJOR}" -ge 1 ]]; then
@@ -231,38 +254,20 @@ jobs:
             fi
           fi
 
-          cat > release-notes.md <<EOF
-          ## IAM Atlas ${SEMVER}
-
-          ${release_description}
-          ${release_maturity}
-
-          - Version: ${SEMVER}
-          - Git tag: ${TAG_NAME}
-          - Commit: ${RELEASE_COMMIT}
-          - Container image: ${IMAGE_REPOSITORY}:${SEMVER}
-          - Container digest: ${image_by_digest}
-
-          Pull the published image:
-
-          \`\`\`sh
-          docker pull ${image_by_digest}
-          \`\`\`
-
-          Run the release image:
-
-          \`\`\`sh
-          docker run --rm -p 8080:8080 ${IMAGE_REPOSITORY}:${SEMVER}
-          \`\`\`
-
-          IAM Atlas stores taxonomy work in browser storage.
-          Export or back up active taxonomy data before switching between release versions.
-          EOF
+          IMAGE_BY_DIGEST="${image_by_digest}" \
+            IMAGE_TAG="${image_tag}" \
+            PLATFORMS="${platforms}" \
+            RELEASE_DESCRIPTION="${release_description}" \
+            RELEASE_MATURITY="${release_maturity}" \
+            node scripts/release/render-release-notes.mjs \
+              .github/release-notes/iam-atlas-release.md.tpl \
+              release-notes.md
 
           gh release create "${TAG_NAME}" \
             --repo "${GITHUB_REPOSITORY}" \
             --title "IAM Atlas ${SEMVER}" \
             --notes-file release-notes.md \
             --fail-on-no-commits \
+            --target "${RELEASE_COMMIT}" \
             --verify-tag \
             "${release_args[@]}"

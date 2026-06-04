@@ -38,7 +38,7 @@ Each branch ruleset should require:
 
 - pull requests before updates;
 - required review thread resolution;
-- the frontend verification status check;
+- the `Frontend Verification / Checks` status check;
 - strict status-check freshness;
 - force pushes blocked;
 - branch deletion blocked.
@@ -49,6 +49,7 @@ Increase the approval count when the repository has a regular reviewer group.
 Keep merge, squash, and rebase merge methods allowed unless the maintainer intentionally changes the repository merge
 policy.
 Require the exact frontend verification status-check context that GitHub reports on a pull request into `dev`.
+The current expected context is `Frontend Verification / Checks`.
 
 ## Release Tag Ruleset
 
@@ -76,6 +77,11 @@ No personal access token is needed for the release workflow.
 
 Use a personal access token only for manual local access to private packages outside GitHub Actions.
 For example, local `docker pull` from a private GHCR package may require a classic token with `read:packages`.
+For local GitHub CLI package metadata checks, refresh the local token with:
+
+```sh
+gh auth refresh -h github.com -s read:packages
+```
 
 ## GitHub Container Registry
 
@@ -89,6 +95,8 @@ After the first release workflow succeeds, verify the package in the GitHub Pack
 - the package is linked to `Ivan-Bobrov/iam-atlas`;
 - repository workflow access is present;
 - image tags match the release policy.
+- image variants include `linux/amd64` and `linux/arm64`;
+- `unknown/unknown` package entries are SBOM or provenance attestations, not runnable images.
 
 If someone manually creates the package before the workflow does, confirm that the package is linked to the repository
 and grants workflow access before publishing another release.

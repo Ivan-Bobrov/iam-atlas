@@ -77,7 +77,7 @@ For releases:
 ## Current Alpha Policy
 
 IAM Atlas currently expects alpha prerelease tags until the maintainer declares a stable release surface.
-Use tags such as `v0.1.0-alpha.1` for the first release line.
+Use tags such as `v0.1.0-alpha.N` for the current release line.
 The generic release workflow also supports future `beta`, `rc`, and stable releases.
 
 During each release PR, update `frontend/package.json` so its `version` field equals the SemVer value without the `v`
@@ -95,7 +95,7 @@ Before merging the release PR:
 2. Update `frontend/package.json` to that SemVer value.
 3. Review the release surface for compatibility changes.
 4. Run the frontend verification checks.
-5. Review the release notes text for accuracy and secret safety.
+5. Review the release-note template output for accuracy and secret safety.
 6. Confirm any required secret-scanner license is configured as a GitHub Actions secret.
 7. Confirm the release image should remain private or inherit repository/package permissions.
 
@@ -104,8 +104,8 @@ After the release PR merges to `main`, create an annotated tag on the release co
 ```sh
 git switch main
 git pull --ff-only
-git tag -a v0.1.0-alpha.1 -m "Release version 0.1.0-alpha.1"
-git push origin v0.1.0-alpha.1
+git tag -a v0.1.0-alpha.2 -m "Release version 0.1.0-alpha.2"
+git push origin v0.1.0-alpha.2
 ```
 
 The tag push starts the release workflow.
@@ -125,6 +125,14 @@ An IAM Atlas release provides:
 
 The release does not attach a static `dist` archive.
 The release workflow publishes `latest` only for stable `v1.0.0` or later releases.
+The release image is a multi-platform Linux image for `linux/amd64` and `linux/arm64`.
+Apple Silicon machines use the native `linux/arm64` image variant.
+Windows users should run the Linux image through Docker Desktop with Linux containers enabled.
+IAM Atlas does not publish a native Windows container image.
+
+GitHub Container Registry may show `unknown/unknown` entries for the package.
+Those entries are expected SBOM and provenance attestation manifests from Docker Buildx.
+They are release metadata, not runnable container images.
 
 Image tags use this shape:
 
@@ -141,11 +149,13 @@ Stable releases with major version `1` or higher also publish `latest`.
 Pinned GitHub Actions and Docker base-image digests are maintained through tracked Dependabot version-update pull
 requests.
 Review those pull requests before merge because they affect the release chain.
+Release notes are rendered from a tracked template and explicit workflow values.
+Do not generate release notes from logs, environment dumps, or arbitrary command output.
 
 Run a release image with:
 
 ```sh
-docker run --rm -p 8080:8080 ghcr.io/<owner>/iam-atlas:0.1.0-alpha.1
+docker run --rm -p 8080:8080 ghcr.io/<owner>/iam-atlas:0.1.0-alpha.2
 ```
 
 The app is available at `http://localhost:8080`.
@@ -184,10 +194,12 @@ Do not manually pre-create the GHCR package before the first release workflow pu
 After the release workflow completes:
 
 1. Confirm the GitHub Release prerelease/latest state matches the SemVer tag.
-2. Confirm the release notes include the SemVer value, tag, commit SHA, image digest, pull command, and run command.
+2. Confirm the release notes include the SemVer value, tag, commit SHA, platforms, image digest, pull command, and run
+   command.
 3. Confirm the GHCR package visibility remains private or inherited as intended.
-4. Pull the published image by digest.
-5. Run the container and verify `/`, `/taxonomy`, and `/healthz`.
+4. Confirm the package contains `linux/amd64` and `linux/arm64` image variants.
+5. Pull the published image by digest.
+6. Run the container and verify `/`, `/taxonomy`, and `/healthz`.
 
 If a release is wrong, do not edit the published tag or overwrite the image tag.
 Document the problem in the release notes when useful, then publish a corrected version with the next release number.

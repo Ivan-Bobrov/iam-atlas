@@ -9,7 +9,7 @@ permissions:
 
 jobs:
   frontend-verification:
-    name: Frontend Verification
+    name: Checks
     runs-on: ubuntu-latest
 
     defaults:

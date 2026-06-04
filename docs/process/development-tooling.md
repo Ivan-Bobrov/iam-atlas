@@ -23,7 +23,7 @@ Use [Local Development](local-development.md) for setup steps and commands.
 | GitHub command-line interface | gh | Supports terminal and script access to GitHub pull requests, issues, repositories, and GitHub Actions workflows. |
 | Repository hosting | GitHub | Hosts source control, pull-request review, and repository settings. |
 | Continuous integration | GitHub Actions | Runs the tracked frontend CI workflow. |
-| Continuous delivery | GitHub Actions | Publishes GitHub Releases and GHCR images from SemVer tags. |
+| Continuous delivery | GitHub Actions | Publishes GitHub Releases and multi-platform GHCR images from SemVer tags. |
 | Versioning | Semantic Versioning | Communicates release identity and compatibility expectations. |
 | Container image build | Docker | Builds the static frontend release image without requiring Docker for local development. |
 | Container registry | GitHub Container Registry | Stores IAM Atlas release images with private or inherited visibility. |
@@ -60,8 +60,8 @@ Do not treat it as the source for application behavior, package versions, or CI 
 
 The tracked GitHub Actions workflow lives under `.github/workflows/`.
 It verifies frontend formatting, linting, Vitest tests, production build, and Playwright browser UI tests.
-The release workflow also validates SemVer release tags, checks for secrets, builds the Docker release image, publishes
-it to GitHub Container Registry, and creates GitHub Releases.
+The release workflow also validates SemVer release tags, checks for secrets, builds the multi-platform Linux Docker
+release image, publishes it to GitHub Container Registry, and creates GitHub Releases.
 
 Use [Branching Model](branching-model.md) for branch flow.
 Use [Release Process](release-process.md) for release preconditions, image tags, and release checks.

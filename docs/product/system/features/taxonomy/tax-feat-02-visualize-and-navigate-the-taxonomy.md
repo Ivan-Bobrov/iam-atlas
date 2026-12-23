@@ -56,6 +56,8 @@ It owns hierarchy display, selection, details, breadcrumbs, search, sidebar beha
   retain their established spatial orientation.
 - **TAX-FEAT-02-CON-08:** Ancestor menu items in collapsed detail breadcrumbs shall provide visible hover and
   keyboard-highlight states.
+- **TAX-FEAT-02-CON-09:** The canvas shall keep the light appearance of the application on devices that prefer a dark
+  color scheme.
 
 ## Quality Scenarios
 

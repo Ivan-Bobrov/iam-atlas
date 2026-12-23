@@ -49,6 +49,7 @@ export function TaxonomyCanvas({ graph }: TaxonomyCanvasProps) {
         elementsSelectable={false}
         fitView
         fitViewOptions={taxonomyInitialFitViewOptions}
+        forceColorMode="light"
         maxZoom={TAXONOMY_CANVAS_MAX_ZOOM}
         minZoom={TAXONOMY_CANVAS_MIN_ZOOM}
         nodeOrigin={taxonomyNodeOrigin}

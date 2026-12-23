@@ -32,7 +32,6 @@ type TestReactFlowProps = {
   fitView?: boolean
   fitViewOptions?: {
     maxZoom?: number
-    padding?: number
   }
   maxZoom?: number
   minZoom?: number
@@ -100,7 +99,6 @@ export function createReactFlowTestModule() {
           data-edge-type-count={Object.keys(edgeTypes).length}
           data-edge-types={Object.keys(edgeTypes).sort().join(",")}
           data-fit-view-max-zoom={fitViewOptions?.maxZoom}
-          data-fit-view-padding={fitViewOptions?.padding}
           data-fit-view={fitView}
           data-hide-attribution={proOptions?.hideAttribution ?? false}
           data-max-zoom={maxZoom}

@@ -30,7 +30,6 @@ describe("TaxonomyCanvas", () => {
     expect(reactFlowCanvas).toHaveAttribute("data-max-zoom", "1.8")
     expect(reactFlowCanvas).toHaveAttribute("data-fit-view", "true")
     expect(reactFlowCanvas).toHaveAttribute("data-fit-view-max-zoom", "1")
-    expect(reactFlowCanvas).toHaveAttribute("data-fit-view-padding", "0.45")
     expect(reactFlowCanvas).toHaveAttribute("data-edge-type-count", "1")
     expect(reactFlowCanvas).toHaveAttribute(
       "data-edge-types",

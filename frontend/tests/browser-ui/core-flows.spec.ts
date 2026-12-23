@@ -356,6 +356,22 @@ for (const viewport of [
   })
 }
 
+test("keeps the canvas light when the device prefers dark mode", async ({
+  page,
+}) => {
+  const canvas = page.locator(".react-flow")
+
+  await openTaxonomyWorkspace(page)
+
+  const lightBackground = await canvas.evaluate(
+    (element) => getComputedStyle(element).backgroundColor
+  )
+
+  await page.emulateMedia({ colorScheme: "dark" })
+  await openTaxonomyWorkspace(page)
+  await expect(canvas).toHaveCSS("background-color", lightBackground)
+})
+
 test("reports no search results and dismisses search with Escape", async ({
   page,
 }) => {

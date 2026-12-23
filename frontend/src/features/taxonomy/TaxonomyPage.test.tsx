@@ -10,6 +10,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest"
 
 import { TaxonomyPage } from "./TaxonomyPage"
 
+import { TAXONOMY_CANVAS_FIT_VIEW_PADDING } from "@/features/taxonomy/components/taxonomy-canvas-viewport"
 import {
   canonicalTaxonomyBundle,
   type CanonicalTaxonomyBundle,
@@ -378,7 +379,7 @@ describe("TaxonomyPage", () => {
     const fitViewOptions = {
       duration: 180,
       maxZoom: 1,
-      padding: 0.45,
+      padding: TAXONOMY_CANVAS_FIT_VIEW_PADDING,
     }
 
     await waitFor(() => {
@@ -803,7 +804,7 @@ describe("TaxonomyPage", () => {
       duration: 180,
       maxZoom: 1,
       nodes: [{ id: leafParentId }],
-      padding: 0.45,
+      padding: TAXONOMY_CANVAS_FIT_VIEW_PADDING,
     })
   })
 
@@ -864,7 +865,7 @@ describe("TaxonomyPage", () => {
       duration: 180,
       maxZoom: 1,
       nodes: [{ id: deepParentNodeId }],
-      padding: 0.45,
+      padding: TAXONOMY_CANVAS_FIT_VIEW_PADDING,
     })
   })
 
@@ -984,7 +985,7 @@ describe("TaxonomyPage", () => {
       duration: 180,
       maxZoom: 1,
       nodes: [{ id: leafNodeId }],
-      padding: 0.45,
+      padding: TAXONOMY_CANVAS_FIT_VIEW_PADDING,
     })
   })
 
@@ -1298,7 +1299,7 @@ describe("TaxonomyPage", () => {
       duration: 180,
       maxZoom: 1,
       nodes: [{ id: "n-scenario-addition" }],
-      padding: 0.45,
+      padding: TAXONOMY_CANVAS_FIT_VIEW_PADDING,
     })
   })
 
@@ -1560,7 +1561,7 @@ describe("TaxonomyPage", () => {
         duration: 180,
         maxZoom: 1,
         nodes: [{ id: branchParentId }],
-        padding: 0.45,
+        padding: TAXONOMY_CANVAS_FIT_VIEW_PADDING,
       })
 
       act(() => {
@@ -2011,7 +2012,7 @@ describe("TaxonomyPage", () => {
       duration: 180,
       maxZoom: 1,
       nodes: [{ id: leafNodeId }],
-      padding: 0.45,
+      padding: TAXONOMY_CANVAS_FIT_VIEW_PADDING,
     })
   })
 
@@ -2248,7 +2249,7 @@ describe("TaxonomyPage", () => {
     expect(reactFlowActions.fitView).toHaveBeenCalledWith({
       duration: 180,
       maxZoom: 1,
-      padding: 0.45,
+      padding: TAXONOMY_CANVAS_FIT_VIEW_PADDING,
     })
   })
 

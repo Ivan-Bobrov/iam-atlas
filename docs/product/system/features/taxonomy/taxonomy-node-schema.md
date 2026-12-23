@@ -22,7 +22,7 @@ Backward-compatible clarification changes do not require a schema version change
 Migration rules:
 
 - Earlier versions accepted every absolute source URL, such as `doi:...` or `urn:...`.
-  A stored local snapshot with such a URL still loads and stays unchanged, but the app does not show the URL as a link.
+  A stored local snapshot with such a URL still loads and stays unchanged, but the details show no link for it.
   The user has to correct the URL when editing the node, and before importing an exported copy.
 
 ## Canonical Bundle

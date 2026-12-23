@@ -167,7 +167,7 @@ describe("TaxonomyNodeDetailsSidebar", () => {
     )
   })
 
-  it("shows a stored source URL that is not a web address without linking it", () => {
+  it("does not link a stored source URL that is not a web address", () => {
     render(
       <TaxonomyNodeDetailsSidebar
         breadcrumbItems={authenticationBreadcrumbItems}
@@ -187,7 +187,7 @@ describe("TaxonomyNodeDetailsSidebar", () => {
       />
     )
 
-    expect(screen.getByText("urn:isbn:0451450523")).toBeVisible()
+    expect(screen.getByText("Boe et al., 2022")).toBeVisible()
     expect(
       screen.queryByRole("link", { name: "View source: Boe et al., 2022" })
     ).not.toBeInTheDocument()

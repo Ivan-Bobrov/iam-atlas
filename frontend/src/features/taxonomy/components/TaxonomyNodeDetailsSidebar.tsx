@@ -82,11 +82,7 @@ function TaxonomySourceItem({ source }: TaxonomySourceItemProps) {
           <ExternalLink aria-hidden="true" className="size-3" />
           <span>View source</span>
         </a>
-      ) : (
-        <p className="text-xs leading-4 break-all text-secondary-foreground">
-          {source.url}
-        </p>
-      )}
+      ) : null}
     </div>
   )
 }

@@ -351,7 +351,7 @@ describe("indexedDbTaxonomyStorage", () => {
     })
   })
 
-  it("TAX-FEAT-01-QS-PER-01 persists a created node in a 1,000-node snapshot within 100 ms", async () => {
+  it("persists a created node in a 1,000-node snapshot within 100 ms", async () => {
     const fixture = createWideTaxonomyFixture({
       childCount: 998,
       parentId: "n-create-persistence-parent",
@@ -399,7 +399,7 @@ describe("indexedDbTaxonomyStorage", () => {
     assertValidTaxonomyTree(savedSnapshot.nodes)
   })
 
-  it("TAX-FEAT-03-QS-PER-01 persists a modified node in a 1,000-node snapshot within 100 ms", async () => {
+  it("persists a modified node in a 1,000-node snapshot within 100 ms", async () => {
     const fixture = createWideTaxonomyFixture({
       childCount: 998,
       parentId: "n-modify-persistence-parent",
@@ -458,7 +458,7 @@ describe("indexedDbTaxonomyStorage", () => {
     assertValidTaxonomyTree(savedSnapshot.nodes)
   })
 
-  it("TAX-FEAT-04-QS-PER-01 persists deletion of a subtree from a 1,000-node snapshot within 100 ms", async () => {
+  it("persists deletion of a subtree from a 1,000-node snapshot within 100 ms", async () => {
     const fixture = createDeletionTaxonomyFixture(1_000)
     const storage = createStorage(
       createCanonicalBundle("delete-persistence-scenario", fixture.nodes)

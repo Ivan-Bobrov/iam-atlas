@@ -588,7 +588,7 @@ describe("deriveTaxonomyGraph", () => {
     })
   })
 
-  it("TAX-FEAT-01-QS-PER-02 derives first-child placement for a created node under 1,000 siblings within 200 ms", () => {
+  it("TAX-FEAT-01-QS-PER-01 derives first-child placement for a created node under 1,000 siblings within 200 ms", () => {
     const fixture = createWideTaxonomyFixture({
       childCount: 1_000,
       parentId: "n-create-visual-parent",
@@ -671,7 +671,7 @@ describe("deriveTaxonomyGraph", () => {
     ])
   })
 
-  it("TAX-FEAT-03-QS-PER-02 derives first-child placement for a moved node under 1,000 siblings within 200 ms", () => {
+  it("TAX-FEAT-03-QS-PER-01 derives first-child placement for a moved node under 1,000 siblings within 200 ms", () => {
     const fixture = createWideTaxonomyFixture({
       childCount: 1_000,
       childLabelPrefix: "Existing Child",
@@ -744,7 +744,7 @@ describe("deriveTaxonomyGraph", () => {
     ).toBe(movedNode.id)
   })
 
-  it("TAX-FEAT-04-QS-PER-02 derives the visible graph after deleting a non-root subtree from 1,000 visible nodes within 200 ms", () => {
+  it("TAX-FEAT-04-QS-PER-01 derives the visible graph after deleting a non-root subtree from 1,000 visible nodes within 200 ms", () => {
     const fixture = createDeletionTaxonomyFixture(1_000)
 
     function deleteAndDeriveGraph() {

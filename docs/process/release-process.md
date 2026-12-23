@@ -152,6 +152,7 @@ Stable releases with major version `1` or higher also publish `latest`.
 Pinned GitHub Actions and Docker base-image digests are maintained through tracked Dependabot version-update pull
 requests.
 Review those pull requests before merge because they affect the release chain.
+Dependabot does not cover the Gitleaks image in the release workflow, so update its version and digest by hand.
 Release notes are rendered from a tracked template and explicit workflow values.
 Do not generate release notes from logs, environment dumps, or arbitrary command output.
 
@@ -169,12 +170,10 @@ The container exposes `http://localhost:8080/healthz` for a simple runtime healt
 Release artifacts must not publish secrets, passwords, tokens, private keys, `.env` files, local logs, test reports,
 local paths, hostnames, or private notes.
 
-The release workflow performs a secret scan before publishing.
+Before publishing, the release workflow scans the full Git history with Gitleaks and stops when it finds a secret.
 It also keeps the Docker build context restrictive so repository docs, Git history, local reports, caches, and
 secret-like file names are not sent to the Docker builder.
-If the configured scanner requires a license for the repository context, store it as `GITLEAKS_LICENSE` in GitHub
-Actions secrets.
-Do not put scanner licenses or tokens in source files, Docker build arguments, Docker image labels, or release notes.
+Do not put tokens in source files, Docker build arguments, Docker image labels, or release notes.
 
 Before publishing a release, review:
 

@@ -2275,6 +2275,7 @@ describe("TaxonomyPage", () => {
 
       expect(savedSnapshot.nodes).toEqual(exportedNodes)
       assertValidTaxonomyTree(savedSnapshot.nodes)
+      expectTaxonomyNodeHandles(workflowFixture.nodes.length)
       expect(screen.getByText(rootShortLabel)).toBeVisible()
       expect(
         screen.getByRole("button", {

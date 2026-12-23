@@ -97,6 +97,29 @@ async function expectImagesToLoadWithAlternativeText(page: Page) {
   }
 }
 
+function getCreditLine(page: Page) {
+  return page
+    .getByRole("paragraph")
+    .filter({ has: page.getByRole("link", { name: "Source code" }) })
+}
+
+async function expectNoOverlap(first: Locator, second: Locator) {
+  const firstBox = await first.boundingBox()
+  const secondBox = await second.boundingBox()
+
+  if (firstBox === null || secondBox === null) {
+    throw new Error("Expected both elements to have a layout box.")
+  }
+
+  const isSeparate =
+    firstBox.x + firstBox.width <= secondBox.x ||
+    secondBox.x + secondBox.width <= firstBox.x ||
+    firstBox.y + firstBox.height <= secondBox.y ||
+    secondBox.y + secondBox.height <= firstBox.y
+
+  expect(isSeparate).toBe(true)
+}
+
 async function selectIdentityRetrievalNode(page: Page) {
   const searchbox = await openTaxonomySearch(page)
 
@@ -213,6 +236,7 @@ test("renders the Home route and navigates to the Taxonomy workspace", async ({
   await expectImagesToLoadWithAlternativeText(page)
   await expect(getHomeTaxonomyPreview(page)).toBeVisible()
   await expectHomeTaxonomyPreviewAspectRatio(page)
+  await expect(getCreditLine(page)).toBeVisible()
 
   await page.getByRole("link", { name: "Explore IAM Taxonomy" }).click()
 
@@ -291,7 +315,39 @@ test("renders taxonomy search, selection, details, and toolbar affordances", asy
   await expect(
     sidebar.getByRole("button", { name: taxonomyActions.deleteNode })
   ).toBeVisible()
+  await expectNoOverlap(getCreditLine(page), sidebar)
 })
+
+for (const viewport of [
+  { height: 900, width: 1440 },
+  { height: 844, width: 390 },
+]) {
+  test(`keeps the credit line and the React Flow attribution visible at ${viewport.width}x${viewport.height}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(viewport)
+    await openTaxonomyWorkspace(page)
+
+    const creditLine = getCreditLine(page)
+    const reactFlowAttribution = page.getByRole("link", {
+      name: "React Flow attribution",
+    })
+    const controls = [
+      page.getByRole("toolbar", { name: "Taxonomy workspace controls" }),
+      page.getByRole("navigation", { name: "Primary navigation" }),
+      page.getByRole("button", { name: taxonomyActions.openSearch }),
+    ]
+
+    await expect(creditLine).toBeInViewport({ ratio: 1 })
+    await expect(reactFlowAttribution).toBeInViewport({ ratio: 1 })
+    await expectNoOverlap(creditLine, reactFlowAttribution)
+
+    for (const control of controls) {
+      await expectNoOverlap(creditLine, control)
+      await expectNoOverlap(reactFlowAttribution, control)
+    }
+  })
+}
 
 test("reports no search results and dismisses search with Escape", async ({
   page,

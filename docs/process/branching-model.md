@@ -36,14 +36,11 @@ chore/<slug>
 refactor/<slug>
 ```
 
-AI-created branches add the `codex/` owner prefix before the change type.
+AI-created branches add the prefix of the agent, `claude/` or `codex/`, before the change type.
 
 ```text
-codex/feature/<slug>
-codex/fix/<slug>
-codex/docs/<slug>
-codex/chore/<slug>
-codex/refactor/<slug>
+claude/<change-type>/<slug>
+codex/<change-type>/<slug>
 ```
 
 Examples:
@@ -52,6 +49,7 @@ Examples:
 feature/taxonomy-export
 fix/import-validation
 docs/branching-model
+claude/chore/prepare-public-release
 codex/chore/release-workflow
 codex/fix/node-delete-regression
 ```

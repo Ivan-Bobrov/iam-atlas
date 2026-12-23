@@ -19,27 +19,40 @@ iam-atlas/
 ├── docker/
 ├── frontend/
 ├── AGENTS.md
+├── CITATION.cff
 ├── Dockerfile
+├── LICENSE
+├── NOTICE
 ├── README.md
+├── SECURITY.md
+├── THIRD_PARTY_NOTICES.md
 └── skills-lock.json
 ```
 
-- `.agents/` contains repository-owned AI-agent skills and prompt templates.
+- `.agents/` contains AI-agent skills and prompt templates.
 - `.codex/` contains tracked Codex app environment metadata.
 - `.github/` contains repository-owned GitHub automation.
 - `docs/` contains reader-facing product, system, process, architecture, and design documentation.
 - `docker/` contains container runtime configuration for release images.
 - `frontend/` contains the React frontend application.
 - [AGENTS.md](../../AGENTS.md) provides repository context and AI-agent instructions.
+- [CITATION.cff](../../CITATION.cff) contains the metadata for citing IAM Atlas.
 - [Dockerfile](../../Dockerfile) defines the static frontend release image.
+- [LICENSE](../../LICENSE) contains the unchanged text of the Apache License 2.0.
+- [NOTICE](../../NOTICE) contains the credit that redistributed copies must keep.
 - [README.md](../../README.md) is the project landing page.
+- [SECURITY.md](../../SECURITY.md) explains how to report security problems.
+- [THIRD_PARTY_NOTICES.md](../../THIRD_PARTY_NOTICES.md) lists files from other projects and their licenses.
 - [skills-lock.json](../../skills-lock.json) records externally installed AI-agent skills used by the repository.
 
 Ignored local files, dependency directories, cache directories, and build outputs are intentionally omitted.
 
 ## AI Work Aids
 
-Repository-owned skills live under `.agents/skills/`.
+Skills live under `.agents/skills/`.
+`ai-supported-ddd` and `auditor` were written for IAM Atlas.
+All other skills come from other projects and keep their own licenses, as listed in
+[Third-Party Notices](../../THIRD_PARTY_NOTICES.md).
 Reusable prompt templates live under `.agents/prompts/`.
 
 Prompt templates are not reader-facing documentation.

@@ -55,6 +55,7 @@ They do not represent production behavior and should not inflate coverage expect
 Tests should check what the application does, not repeat text or data that the source already states.
 Do not assert headings, paragraphs, feature names, or other static copy, because such a test changes with every edit
 and finds no defect.
+Checking the main heading of a page is fine as evidence that the page rendered.
 Do assert messages and data that appear as the result of a user action.
 Find elements by role and accessible name.
 

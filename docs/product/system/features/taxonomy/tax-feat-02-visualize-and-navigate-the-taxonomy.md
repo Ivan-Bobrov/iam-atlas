@@ -37,10 +37,7 @@ It owns hierarchy display, selection, details, breadcrumbs, search, sidebar beha
   on editable fields.
 - **TAX-FEAT-02-REQ-19:** When opening the workspace or using fit view, the system shall present the visible hierarchy
   as an overview within the supported zoom range.
-- **TAX-FEAT-02-REQ-20:** The system shall display a credit line that names the application and its author and links to
-  the license and the source code.
-  The credit line shall not cover the canvas toolbar, the sidebars, or the React Flow attribution.
-- **TAX-FEAT-02-REQ-21:** When opening the workspace or after an import, the system shall show the root node and the two
+- **TAX-FEAT-02-REQ-20:** When opening the workspace or after an import, the system shall show the root node and the two
   levels below it, and collapse everything deeper.
 
 ## Constraints

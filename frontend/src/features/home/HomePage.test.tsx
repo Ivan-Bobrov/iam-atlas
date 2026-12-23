@@ -29,4 +29,15 @@ describe("HomePage", () => {
       screen.getByRole("link", { name: "Explore IAM Taxonomy" })
     ).toHaveAttribute("href", "/taxonomy")
   })
+
+  it("links the copyright to the license", () => {
+    renderHomePage()
+
+    expect(
+      screen.getByRole("link", { name: /©\sIvan Borisovič Bobrov/ })
+    ).toHaveAttribute(
+      "href",
+      "https://github.com/Ivan-Bobrov/iam-atlas/blob/main/LICENSE"
+    )
+  })
 })

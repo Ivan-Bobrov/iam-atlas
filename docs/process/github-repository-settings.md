@@ -112,7 +112,7 @@ Treat those safeguards as the active release gate.
 
 Before each release, confirm:
 
-- the Gitleaks release job passes, and its log names the number of scanned commits;
+- the Gitleaks release job passes;
 - secret scanning shows no open alerts;
 - `.dockerignore` excludes `.env*`, logs, reports, caches, dependency folders, and credential-like names;
 - Docker build checks pass;

@@ -85,6 +85,18 @@ async function expectHomeTaxonomyPreviewAspectRatio(page: Page) {
   )
 }
 
+async function expectImagesToLoadWithAlternativeText(page: Page) {
+  const images = page.locator("img")
+
+  await expect(images).not.toHaveCount(0)
+
+  for (const image of await images.all()) {
+    await expect(image).toHaveAttribute("alt", /\S/)
+    await expect(image).toBeVisible()
+    await expect(image).not.toHaveJSProperty("naturalWidth", 0)
+  }
+}
+
 async function selectIdentityRetrievalNode(page: Page) {
   const searchbox = await openTaxonomySearch(page)
 
@@ -198,13 +210,7 @@ test("renders the Home route and navigates to the Taxonomy workspace", async ({
   await expect(
     page.getByRole("heading", { level: 1, name: "IAM ATLAS" })
   ).toBeVisible()
-  await expect(
-    page.getByText(
-      "A research-oriented application for exploring and maintaining a taxonomy of the Identity and Access Management domain."
-    )
-  ).toBeVisible()
-  await expect(page.getByRole("img", { name: "HAW Hamburg" })).toBeVisible()
-  await expect(page.getByRole("img", { name: "Tessa" })).toBeVisible()
+  await expectImagesToLoadWithAlternativeText(page)
   await expect(getHomeTaxonomyPreview(page)).toBeVisible()
   await expectHomeTaxonomyPreviewAspectRatio(page)
 

@@ -111,7 +111,7 @@ export function HomeHero({
             width={190}
           />
           <img
-            alt="Tessa"
+            alt="TeSSA"
             className="h-[70px] w-[61px] rounded-xl object-contain 2xl:h-[82px] 2xl:w-[72px]"
             decoding="async"
             fetchPriority="high"

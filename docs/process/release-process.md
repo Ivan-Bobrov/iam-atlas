@@ -96,8 +96,7 @@ Before merging the release PR:
 3. Review the release surface for compatibility changes.
 4. Run the frontend verification checks.
 5. Review the release-note template output for accuracy and secret safety.
-6. Confirm any required secret-scanner license is configured as a GitHub Actions secret.
-7. Confirm that the release image contains nothing private, because the package is public.
+6. Confirm that the release image contains nothing private, because the package is public.
 
 After the release PR merges to `main`, create an annotated tag on the release commit.
 

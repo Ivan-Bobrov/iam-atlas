@@ -112,15 +112,14 @@ Treat those safeguards as the active release gate.
 
 Before each release, confirm:
 
-- the Gitleaks release job passes;
+- the Gitleaks release job passes, and its log names the number of scanned commits;
 - secret scanning shows no open alerts;
 - `.dockerignore` excludes `.env*`, logs, reports, caches, dependency folders, and credential-like names;
 - Docker build checks pass;
 - release notes contain only controlled release metadata;
 - no secret, password, token, private key, local path, hostname, or private note is published.
 
-If the Gitleaks action needs a license, add only `GITLEAKS_LICENSE` as an Actions secret.
-Do not share scanner licenses, package tokens, or private credentials in issues, pull requests, release notes, or chat.
+Do not share package tokens or private credentials in issues, pull requests, release notes, or chat.
 
 ## Configuration Order
 

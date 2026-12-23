@@ -1055,7 +1055,7 @@ export function TaxonomyPage({
               type="file"
             />
           </div>
-          <CreditLine className="absolute bottom-0.5 left-[var(--taxonomy-floating-inline-offset)] z-10" />
+          <CreditLine className="absolute bottom-0.5 left-[var(--taxonomy-floating-inline-offset)] z-10 text-[min(0.6875rem,3.2vw)]/4 whitespace-nowrap" />
           <div
             className={cn(
               "absolute right-[var(--taxonomy-search-control-right)] bottom-floating-control-offset z-20 transition-[right] duration-[250ms] ease-out motion-reduce:transition-none",

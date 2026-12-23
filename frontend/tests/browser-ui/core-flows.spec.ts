@@ -327,6 +327,7 @@ test("renders taxonomy search, selection, details, and toolbar affordances", asy
 for (const viewport of [
   { height: 900, width: 1440 },
   { height: 844, width: 390 },
+  { height: 568, width: 320 },
 ]) {
   test(`keeps the credit line and the React Flow attribution visible at ${viewport.width}x${viewport.height}`, async ({
     page,

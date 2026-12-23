@@ -264,21 +264,23 @@ export function validateTaxonomyNodeFormValue(value: TaxonomyNodeFormValue) {
   }
 }
 
+export function listTaxonomyNodeFormErrorMessages(
+  errors: TaxonomyNodeFormErrors
+) {
+  return [
+    errors.id,
+    errors.parentId,
+    errors.shortLabel,
+    errors.fullLabel,
+    errors.description,
+    errors.anchorSource?.cite,
+    errors.anchorSource?.url,
+    ...(errors.supportingSources ?? []).flatMap(({ cite, url }) => [cite, url]),
+  ].filter((message) => message !== undefined)
+}
+
 function hasErrors(errors: TaxonomyNodeFormErrors) {
-  return (
-    Boolean(errors.id) ||
-    Boolean(errors.parentId) ||
-    Boolean(errors.shortLabel) ||
-    Boolean(errors.fullLabel) ||
-    Boolean(errors.description) ||
-    Boolean(errors.anchorSource?.cite) ||
-    Boolean(errors.anchorSource?.url) ||
-    Boolean(
-      errors.supportingSources?.some(
-        (sourceErrors) => sourceErrors.cite || sourceErrors.url
-      )
-    )
-  )
+  return listTaxonomyNodeFormErrorMessages(errors).length > 0
 }
 
 function validateRequiredSource({

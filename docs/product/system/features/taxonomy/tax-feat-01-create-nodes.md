@@ -24,6 +24,7 @@ Creation supports taxonomy growth while preserving hierarchy validity and local 
 - **TAX-FEAT-01-CON-05:** The system shall not create orphan nodes.
 - **TAX-FEAT-01-CON-06:** If creation fails, the system shall preserve the existing taxonomy state and inform the user
   that creation was not completed.
+  If a validation rule caused the failure, the message shall name that rule, such as a label that must be unique.
 - **TAX-FEAT-01-CON-07:** The create workflow shall not write taxonomy JSON files or perform full-taxonomy JSON
   exchange.
 

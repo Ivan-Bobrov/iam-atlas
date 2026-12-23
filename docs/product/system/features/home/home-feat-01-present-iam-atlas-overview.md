@@ -23,8 +23,6 @@ into the Taxonomy workspace.
 - **HOME-FEAT-01-REQ-10:** The system shall hide primary navigation while the Home hero fills the viewport.
 - **HOME-FEAT-01-REQ-11:** The system shall show primary navigation as a fixed control after users scroll the hero
   down.
-- **HOME-FEAT-01-REQ-12:** The system shall display a credit line that names the application and its author and links to
-  the license and the source code.
 
 ## Constraints
 

@@ -69,7 +69,7 @@ The Apache License 2.0 does not cover them.
 
 ## Built Application
 
-The built application and the container image also contain npm packages, such as React, React Flow, and the Inter font.
+The built application and the container image also contain npm packages, such as React and the Inter font.
 Every build collects their licenses from the installed packages in `third-party-licenses.txt`, next to the application.
 The container image is based on [nginx-unprivileged](https://github.com/nginx/docker-nginx-unprivileged), whose nginx
 and Alpine Linux packages also keep their own licenses.

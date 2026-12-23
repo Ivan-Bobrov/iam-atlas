@@ -478,7 +478,7 @@ describe("TaxonomyNodeFormSidebar", () => {
       screen.queryByText("Anchor source URL is required.")
     ).not.toBeInTheDocument()
     expect(
-      screen.getByText("Anchor source URL must be an absolute URL.")
+      screen.getByText("Anchor source URL must start with http:// or https://.")
     ).toBeVisible()
 
     fireEvent.change(screen.getByLabelText("Anchor Source URL"), {
@@ -486,7 +486,9 @@ describe("TaxonomyNodeFormSidebar", () => {
     })
 
     expect(
-      screen.queryByText("Anchor source URL must be an absolute URL.")
+      screen.queryByText(
+        "Anchor source URL must start with http:// or https://."
+      )
     ).not.toBeInTheDocument()
 
     fireEvent.change(screen.getByLabelText("Supporting Source 1 URL"), {

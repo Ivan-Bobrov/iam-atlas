@@ -2,6 +2,11 @@ import { render, screen } from "@testing-library/react"
 import { describe, expect, it, vi } from "vitest"
 
 import { TaxonomyCanvas } from "./TaxonomyCanvas"
+import {
+  TAXONOMY_CANVAS_FIT_VIEW_MAX_ZOOM,
+  TAXONOMY_CANVAS_MAX_ZOOM,
+  TAXONOMY_CANVAS_MIN_ZOOM,
+} from "./taxonomy-canvas-viewport"
 
 import {
   TAXONOMY_EDGE_TYPE,
@@ -26,11 +31,19 @@ describe("TaxonomyCanvas", () => {
 
     const reactFlowCanvas = screen.getByTestId("react-flow")
 
-    expect(reactFlowCanvas).toHaveAttribute("data-min-zoom", "0.05")
-    expect(reactFlowCanvas).toHaveAttribute("data-max-zoom", "1.8")
+    expect(reactFlowCanvas).toHaveAttribute(
+      "data-min-zoom",
+      String(TAXONOMY_CANVAS_MIN_ZOOM)
+    )
+    expect(reactFlowCanvas).toHaveAttribute(
+      "data-max-zoom",
+      String(TAXONOMY_CANVAS_MAX_ZOOM)
+    )
     expect(reactFlowCanvas).toHaveAttribute("data-fit-view", "true")
-    expect(reactFlowCanvas).toHaveAttribute("data-fit-view-max-zoom", "1")
-    expect(reactFlowCanvas).toHaveAttribute("data-fit-view-padding", "0.45")
+    expect(reactFlowCanvas).toHaveAttribute(
+      "data-fit-view-max-zoom",
+      String(TAXONOMY_CANVAS_FIT_VIEW_MAX_ZOOM)
+    )
     expect(reactFlowCanvas).toHaveAttribute("data-edge-type-count", "1")
     expect(reactFlowCanvas).toHaveAttribute(
       "data-edge-types",

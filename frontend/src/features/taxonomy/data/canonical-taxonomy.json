@@ -3,9 +3,9 @@
   "formatVersion": 1,
   "taxonomy": {
     "schemaVersion": 1,
-    "revision": "deduplicate-short-labels-v1",
+    "revision": "correct-sources-and-descriptions-v1",
     "rootNodeId": "n-iam",
-    "updatedAt": "2026-06-01T15:54:50Z",
+    "updatedAt": "2026-12-23T14:19:37Z",
     "nodes": [
       {
         "id": "n-iam",
@@ -157,7 +157,7 @@
         "description": "Graphical passwords are authentication schemes that use graphical input displays to create larger memorable password spaces, following Jermyn et al.",
         "anchorSource": {
           "cite": "Jermyn et al., 1999",
-          "url": "https://doi.org/10.5555/1251421.1251422"
+          "url": "https://www.usenix.org/conference/8th-usenix-security-symposium/design-and-analysis-graphical-passwords"
         },
         "supportingSources": [
           {
@@ -449,7 +449,7 @@
         "parentId": "n-physiological-biometrics",
         "shortLabel": "Iris Biometrics",
         "fullLabel": "Iris Biometrics",
-        "description": "Iris biometrics use visual recognition of persons through iris-pattern statistical independence, following Daugman.",
+        "description": "Iris biometrics recognize a person by comparing encoded iris textures, where a failed test of statistical independence indicates a match, following Daugman.",
         "anchorSource": {
           "cite": "Daugman, 1993",
           "url": "https://doi.org/10.1109/34.244676"
@@ -470,9 +470,9 @@
         "parentId": "n-physiological-biometrics",
         "shortLabel": "Palmprint Biometrics",
         "fullLabel": "Palmprint Biometrics",
-        "description": "Palmprint biometrics use palmprint features for automated personal identification, following Shu's palmprint-identification work.",
+        "description": "Palmprint biometrics use palmprint features for automated personal identification, following Shu and Zhang's palmprint-identification work.",
         "anchorSource": {
-          "cite": "Shu, 1998",
+          "cite": "Shu and Zhang, 1998",
           "url": "https://doi.org/10.1117/1.601756"
         },
         "supportingSources": [
@@ -984,7 +984,7 @@
             "url": "https://doi.org/10.1016/j.comnet.2025.111718"
           },
           {
-            "cite": "Díaz and Mendoza, 2025",
+            "cite": "Pérez Díaz and Almenares Mendoza, 2025",
             "url": "https://doi.org/10.1016/j.iot.2024.101430"
           },
           {
@@ -1005,7 +1005,7 @@
         "description": "Discretionary access control covers trusted-system mechanisms such as capabilities, profiles, access control lists, protection bits, and owner-controlled permissions, following Jordan.",
         "anchorSource": {
           "cite": "Jordan, 1987",
-          "url": "https://doi.org/10.21236/ADA392813"
+          "url": "https://archive.org/details/DTIC_ADA392813"
         },
         "supportingSources": [
           {
@@ -1025,7 +1025,7 @@
             "url": "https://doi.org/10.1145/3533703"
           },
           {
-            "cite": "Díaz and Mendoza, 2025",
+            "cite": "Pérez Díaz and Almenares Mendoza, 2025",
             "url": "https://doi.org/10.1016/j.iot.2024.101430"
           },
           {
@@ -1099,7 +1099,7 @@
             "url": "https://doi.org/10.1109/ICFCC.2010.5497850"
           },
           {
-            "cite": "Díaz and Mendoza, 2025",
+            "cite": "Pérez Díaz and Almenares Mendoza, 2025",
             "url": "https://doi.org/10.1016/j.iot.2024.101430"
           },
           {
@@ -1193,7 +1193,7 @@
             "url": "https://doi.org/10.1016/j.comnet.2025.111718"
           },
           {
-            "cite": "Díaz and Mendoza, 2025",
+            "cite": "Pérez Díaz and Almenares Mendoza, 2025",
             "url": "https://doi.org/10.1016/j.iot.2024.101430"
           },
           {
@@ -1522,7 +1522,7 @@
         },
         "supportingSources": [
           {
-            "cite": "Díaz and Mendoza, 2025",
+            "cite": "Pérez Díaz and Almenares Mendoza, 2025",
             "url": "https://doi.org/10.1016/j.iot.2024.101430"
           }
         ]
@@ -1561,7 +1561,7 @@
         "parentId": "n-hybrid-access-control",
         "shortLabel": "PAR-AC",
         "fullLabel": "Policy-/Attribute-/Role-Based Access Control (PAR-AC)",
-        "description": "PAR-AC combines policy-based, attribute-based, and role-based access-control ideas for fine-grained cloud access control, following Mahajan et al.",
+        "description": "PAR-AC combines attribute-based and hierarchical role-based access control with policy-based authentication for fine-grained cloud access control, following Mahajan et al.",
         "anchorSource": {
           "cite": "Mahajan et al., 2018",
           "url": "https://doi.org/10.14419/ijet.v7i3.13228"
@@ -1592,7 +1592,7 @@
         "fullLabel": "Access Control Matrix (ACM)",
         "description": "Access Control Matrix models protection with subjects or domains, protected objects, and access rights in a matrix or access function, following Lampson.",
         "anchorSource": {
-          "cite": "Lampson et al., 1974",
+          "cite": "Lampson, 1974",
           "url": "https://doi.org/10.1145/775265.775268"
         },
         "supportingSources": [
@@ -1698,10 +1698,10 @@
         "parentId": "n-capac",
         "shortLabel": "COCapBAC",
         "fullLabel": "Community Capability-Based Access Control (COCapBAC)",
-        "description": "Evidence review pending: the Lucid node lists Mahalle et al., 2013 as anchor source, but the available metadata and full text support IACAC/capability-based access control for IoT rather than Community Capability-Based Access Control.",
+        "description": "COCapBAC is a community-driven access-control approach for distributed IoT environments, in which smart objects with sufficient resources evaluate access rights on behalf of constrained objects in the same community, following Hussein et al.",
         "anchorSource": {
-          "cite": "Mahalle et al., 2013",
-          "url": "https://doi.org/10.13052/jcsm2245-1439.142"
+          "cite": "Hussein et al., 2017",
+          "url": "https://doi.org/10.1109/MCOM.2017.1600611CM"
         },
         "supportingSources": [
           {
@@ -1934,7 +1934,7 @@
             "url": "https://doi.org/10.1109/ICFCC.2010.5497850"
           },
           {
-            "cite": "Díaz and Mendoza, 2025",
+            "cite": "Pérez Díaz and Almenares Mendoza, 2025",
             "url": "https://doi.org/10.1016/j.iot.2024.101430"
           },
           {
@@ -1998,9 +1998,9 @@
         "parentId": "n-rbac",
         "shortLabel": "OrBAC",
         "fullLabel": "Organization-Based Access Control (OrBAC)",
-        "description": "OrBAC is organization-based access control, following Kalam et al.",
+        "description": "OrBAC is organization-based access control, following Abou El Kalam et al.",
         "anchorSource": {
-          "cite": "Kalam et al., 2003",
+          "cite": "Abou El Kalam et al., 2003",
           "url": "https://doi.org/10.1109/POLICY.2003.1206966"
         },
         "supportingSources": [
@@ -2056,7 +2056,7 @@
         "description": "TRBAC is a temporal role-based access control model, following Bertino et al.",
         "anchorSource": {
           "cite": "Bertino et al., 2001",
-          "url": "https://doi.org/10.1145/501978.50197"
+          "url": "https://doi.org/10.1145/501978.501979"
         },
         "supportingSources": [
           {
@@ -2099,9 +2099,9 @@
         "parentId": "n-gtrbac",
         "shortLabel": "LoT-RBAC",
         "fullLabel": "Location and Time-Based RBAC (LoT-RBAC)",
-        "description": "LoT-RBAC combines location and time constraints in RBAC, following Chandran et al.",
+        "description": "LoT-RBAC combines location and time constraints in RBAC, following Chandran and Joshi.",
         "anchorSource": {
-          "cite": "Chandran et al., 2005",
+          "cite": "Chandran and Joshi, 2005",
           "url": "https://doi.org/10.1007/11581062_27"
         },
         "supportingSources": [
@@ -2306,10 +2306,10 @@
         "parentId": "n-caac",
         "shortLabel": "CA-RBAC",
         "fullLabel": "Context-Aware RBAC (CA-RBAC)",
-        "description": "Evidence review pending: the Lucid node lists Saravanan and Umamakeswari, 2021 as anchor source, but the available metadata and full text support lattice-based access control with role and responsibility checks rather than Context-Aware RBAC.",
+        "description": "CA-RBAC extends role-based access control with context information for role admission, permission execution, and access to dynamically integrated services, and revokes roles or permissions when context conditions no longer hold, following Kulkarni and Tripathi.",
         "anchorSource": {
-          "cite": "Saravanan and Umamakeswari, 2021",
-          "url": "https://doi.org/10.1016/j.cose.2020.102074"
+          "cite": "Kulkarni and Tripathi, 2008",
+          "url": "https://doi.org/10.1145/1377836.1377854"
         },
         "supportingSources": [
           {
@@ -2385,7 +2385,7 @@
             "url": "https://doi.org/10.3390/s20092464"
           },
           {
-            "cite": "Díaz and Mendoza, 2025",
+            "cite": "Pérez Díaz and Almenares Mendoza, 2025",
             "url": "https://doi.org/10.1016/j.iot.2024.101430"
           }
         ]
@@ -2446,9 +2446,9 @@
         "parentId": "n-rbac",
         "shortLabel": "Task-RBAC",
         "fullLabel": "Task-RBAC",
-        "description": "Task-RBAC is task-role-based access control and implementation, following Sainan.",
+        "description": "Task-RBAC is task-role-based access control and implementation, following Liu.",
         "anchorSource": {
-          "cite": "Sainan, 2010",
+          "cite": "Liu, 2010",
           "url": "https://doi.org/10.1109/ICETC.2010.5529541"
         },
         "supportingSources": [
@@ -2751,10 +2751,10 @@
         "parentId": "n-identity-maintenance",
         "shortLabel": "Self Service",
         "fullLabel": "Self Service",
-        "description": "Evidence review pending: the Lucid node lists Sharma et al., 2015 as anchor source, but the available abstract and full text do not directly support Self Service.",
+        "description": "Self-service lets users change their stored personal information without administrator involvement, following Habiba et al.",
         "anchorSource": {
-          "cite": "Sharma et al., 2015",
-          "url": "https://doi.org/10.1109/ICGCIoT.2015.7380701"
+          "cite": "Habiba et al., 2014",
+          "url": "https://doi.org/10.1186/s40294-014-0005-9"
         },
         "supportingSources": []
       },

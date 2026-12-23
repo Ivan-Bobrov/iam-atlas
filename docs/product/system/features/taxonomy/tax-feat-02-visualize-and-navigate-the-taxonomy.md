@@ -37,6 +37,9 @@ It owns hierarchy display, selection, details, breadcrumbs, search, sidebar beha
   on editable fields.
 - **TAX-FEAT-02-REQ-19:** When opening the workspace or using fit view, the system shall present the visible hierarchy
   as an overview within the supported zoom range.
+- **TAX-FEAT-02-REQ-20:** When opening the workspace or after an import, the system shall expand every branch.
+  In windows at least 384 pixels high, the view shall then show the entire bundled taxonomy above the canvas controls,
+  even if its labels are too small to read.
 
 ## Constraints
 
@@ -51,6 +54,8 @@ It owns hierarchy display, selection, details, breadcrumbs, search, sidebar beha
   retain their established spatial orientation.
 - **TAX-FEAT-02-CON-08:** Ancestor menu items in collapsed detail breadcrumbs shall provide visible hover and
   keyboard-highlight states.
+- **TAX-FEAT-02-CON-09:** The canvas shall keep the light appearance of the application on devices that prefer a dark
+  color scheme.
 
 ## Quality Scenarios
 

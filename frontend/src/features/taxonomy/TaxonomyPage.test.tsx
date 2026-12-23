@@ -10,6 +10,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest"
 
 import { TaxonomyPage } from "./TaxonomyPage"
 
+import { TAXONOMY_CANVAS_FIT_VIEW_PADDING } from "@/features/taxonomy/components/taxonomy-canvas-viewport"
 import {
   canonicalTaxonomyBundle,
   type CanonicalTaxonomyBundle,
@@ -350,7 +351,7 @@ describe("TaxonomyPage", () => {
     const fitViewOptions = {
       duration: 180,
       maxZoom: 1,
-      padding: 0.45,
+      padding: TAXONOMY_CANVAS_FIT_VIEW_PADDING,
     }
 
     await waitFor(() => {
@@ -768,7 +769,7 @@ describe("TaxonomyPage", () => {
       duration: 180,
       maxZoom: 1,
       nodes: [{ id: leafParentId }],
-      padding: 0.45,
+      padding: TAXONOMY_CANVAS_FIT_VIEW_PADDING,
     })
   })
 
@@ -829,7 +830,7 @@ describe("TaxonomyPage", () => {
       duration: 180,
       maxZoom: 1,
       nodes: [{ id: deepParentNodeId }],
-      padding: 0.45,
+      padding: TAXONOMY_CANVAS_FIT_VIEW_PADDING,
     })
   })
 
@@ -949,7 +950,7 @@ describe("TaxonomyPage", () => {
       duration: 180,
       maxZoom: 1,
       nodes: [{ id: leafNodeId }],
-      padding: 0.45,
+      padding: TAXONOMY_CANVAS_FIT_VIEW_PADDING,
     })
   })
 
@@ -1073,6 +1074,24 @@ describe("TaxonomyPage", () => {
     ).toBeVisible()
   })
 
+  it("names the broken rule when an edited label already exists", async () => {
+    const storage = createResolvedTaxonomyStorage()
+
+    render(<TaxonomyPage storage={storage} />)
+    await screen.findByText(rootShortLabel)
+
+    openEditNodeSidebarForNode(leafSelectButtonName)
+    fireEvent.change(screen.getByLabelText("Full Label"), {
+      target: { value: branchFullLabel },
+    })
+    fireEvent.click(screen.getByRole("button", { name: "Save changes" }))
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Node modification could not be completed. Full label must be unique."
+    )
+    expect(storage.saveSnapshot).not.toHaveBeenCalled()
+  })
+
   it("preserves taxonomy state and the edit draft when edit-node persistence fails", async () => {
     const storage = createResolvedTaxonomyStorage()
 
@@ -1147,6 +1166,25 @@ describe("TaxonomyPage", () => {
     expect(screen.getByText("Short label is required.")).toBeVisible()
     expect(screen.getByText("Full label is required.")).toBeVisible()
     expect(screen.getByText("Description is required.")).toBeVisible()
+  })
+
+  it("names the broken rules when the labels of a new node already exist", async () => {
+    const storage = createResolvedTaxonomyStorage()
+
+    render(<TaxonomyPage storage={storage} />)
+    await screen.findByText(rootShortLabel)
+
+    openCreateNodeSidebarUnderLeafNode()
+    fillValidCreateNodeForm({
+      fullLabel: branchFullLabel,
+      shortLabel: branchShortLabel,
+    })
+    fireEvent.click(screen.getByRole("button", { name: "Create node" }))
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Node creation could not be completed. Short label must be unique. Full label must be unique."
+    )
+    expect(storage.saveSnapshot).not.toHaveBeenCalled()
   })
 
   it("creates a child node in IndexedDB storage, selects it, and opens its details", async () => {
@@ -1225,7 +1263,7 @@ describe("TaxonomyPage", () => {
       duration: 180,
       maxZoom: 1,
       nodes: [{ id: "n-scenario-addition" }],
-      padding: 0.45,
+      padding: TAXONOMY_CANVAS_FIT_VIEW_PADDING,
     })
   })
 
@@ -1486,7 +1524,7 @@ describe("TaxonomyPage", () => {
         duration: 180,
         maxZoom: 1,
         nodes: [{ id: branchParentId }],
-        padding: 0.45,
+        padding: TAXONOMY_CANVAS_FIT_VIEW_PADDING,
       })
 
       act(() => {
@@ -1936,7 +1974,7 @@ describe("TaxonomyPage", () => {
       duration: 180,
       maxZoom: 1,
       nodes: [{ id: leafNodeId }],
-      padding: 0.45,
+      padding: TAXONOMY_CANVAS_FIT_VIEW_PADDING,
     })
   })
 
@@ -2173,7 +2211,7 @@ describe("TaxonomyPage", () => {
     expect(reactFlowActions.fitView).toHaveBeenCalledWith({
       duration: 180,
       maxZoom: 1,
-      padding: 0.45,
+      padding: TAXONOMY_CANVAS_FIT_VIEW_PADDING,
     })
   })
 
@@ -2237,6 +2275,7 @@ describe("TaxonomyPage", () => {
 
       expect(savedSnapshot.nodes).toEqual(exportedNodes)
       assertValidTaxonomyTree(savedSnapshot.nodes)
+      expectTaxonomyNodeHandles(workflowFixture.nodes.length)
       expect(screen.getByText(rootShortLabel)).toBeVisible()
       expect(
         screen.getByRole("button", {

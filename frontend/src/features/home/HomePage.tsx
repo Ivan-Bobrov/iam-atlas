@@ -79,9 +79,17 @@ export function HomePage({
 
         <HomeTextSection title="MAINTAINERS">
           <p>
-            IAM Atlas is currently maintained by Ivan Borisovč Bobrov, who is
-            responsible for the project&apos;s research direction, conceptual
-            development, and implementation.
+            IAM Atlas is currently maintained by{" "}
+            <a
+              className="rounded-sm underline outline-none focus-visible:ring-3 focus-visible:ring-ring/30"
+              href="https://github.com/Ivan-Bobrov/iam-atlas/blob/main/LICENSE"
+              rel="noreferrer"
+              target="_blank"
+            >
+              Ivan&nbsp;Borisovič&nbsp;Bobrov
+            </a>
+            , who holds the copyright and is responsible for the project&apos;s
+            research direction, conceptual development, and implementation.
           </p>
         </HomeTextSection>
       </div>

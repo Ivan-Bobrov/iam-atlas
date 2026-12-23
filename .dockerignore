@@ -2,6 +2,8 @@
 
 !Dockerfile
 !.dockerignore
+!LICENSE
+!NOTICE
 !docker
 !docker/nginx
 !docker/nginx/default.conf
@@ -13,6 +15,7 @@
 !frontend/package.json
 !frontend/pnpm-lock.yaml
 !frontend/pnpm-workspace.yaml
+!frontend/third-party-licenses.ts
 !frontend/tsconfig.app.json
 !frontend/tsconfig.json
 !frontend/tsconfig.node.json

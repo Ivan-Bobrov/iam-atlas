@@ -1,4 +1,5 @@
 import { Buffer } from "node:buffer"
+import { readFile } from "node:fs/promises"
 
 import { expect, type Locator, type Page, test } from "@playwright/test"
 
@@ -31,6 +32,11 @@ const importedTaxonomyFixture = {
   rootShortLabel: "Imported IAM",
 } as const
 
+const canonicalTaxonomyFile = new URL(
+  "../../src/features/taxonomy/data/canonical-taxonomy.json",
+  import.meta.url
+)
+
 const homeTaxonomyPreview = {
   aspectRatioMaximum: 1.2,
   aspectRatioMinimum: 1.05,
@@ -48,6 +54,45 @@ async function expectTaxonomyCanvas(page: Page) {
   await expect(
     page.getByRole("region", { name: taxonomyRegions.canvas })
   ).toBeVisible()
+}
+
+async function expectEntireTaxonomyAboveControls(page: Page) {
+  const canvasBox = await page
+    .getByRole("region", { name: taxonomyRegions.canvas })
+    .boundingBox()
+  const navigationBox = await page
+    .getByRole("navigation", { name: "Primary navigation" })
+    .boundingBox()
+
+  if (canvasBox === null || navigationBox === null) {
+    throw new Error("Expected the canvas and navigation to have layout boxes.")
+  }
+
+  await expect
+    .poll(() =>
+      page.locator(".react-flow__node").evaluateAll(
+        (nodes, { bottom, left, right, top }) => ({
+          hasNodes: nodes.length > 0,
+          hiddenNodeCount: nodes.filter((node) => {
+            const box = node.getBoundingClientRect()
+
+            return (
+              box.top < top ||
+              box.bottom > bottom ||
+              box.left < left ||
+              box.right > right
+            )
+          }).length,
+        }),
+        {
+          bottom: navigationBox.y,
+          left: canvasBox.x,
+          right: canvasBox.x + canvasBox.width,
+          top: canvasBox.y,
+        }
+      )
+    )
+    .toEqual({ hasNodes: true, hiddenNodeCount: 0 })
 }
 
 async function openTaxonomyWorkspace(page: Page) {
@@ -83,6 +128,18 @@ async function expectHomeTaxonomyPreviewAspectRatio(page: Page) {
   expect(previewAspectRatio).toBeLessThan(
     homeTaxonomyPreview.aspectRatioMaximum
   )
+}
+
+async function expectImagesToLoadWithAlternativeText(page: Page) {
+  const images = page.locator("img")
+
+  await expect(images).not.toHaveCount(0)
+
+  for (const image of await images.all()) {
+    await expect(image).toHaveAttribute("alt", /\S/)
+    await expect(image).toBeVisible()
+    await expect(image).not.toHaveJSProperty("naturalWidth", 0)
+  }
 }
 
 async function selectIdentityRetrievalNode(page: Page) {
@@ -198,13 +255,7 @@ test("renders the Home route and navigates to the Taxonomy workspace", async ({
   await expect(
     page.getByRole("heading", { level: 1, name: "IAM ATLAS" })
   ).toBeVisible()
-  await expect(
-    page.getByText(
-      "A research-oriented application for exploring and maintaining a taxonomy of the Identity and Access Management domain."
-    )
-  ).toBeVisible()
-  await expect(page.getByRole("img", { name: "HAW Hamburg" })).toBeVisible()
-  await expect(page.getByRole("img", { name: "Tessa" })).toBeVisible()
+  await expectImagesToLoadWithAlternativeText(page)
   await expect(getHomeTaxonomyPreview(page)).toBeVisible()
   await expectHomeTaxonomyPreviewAspectRatio(page)
 
@@ -236,6 +287,24 @@ test("renders Home-to-Taxonomy navigation in a narrow viewport", async ({
   await expect(
     page.getByRole("toolbar", { name: "Taxonomy workspace controls" })
   ).toBeVisible()
+})
+
+test("shows every Home overview section in a low window", async ({ page }) => {
+  await page.setViewportSize({ height: 390, width: 844 })
+  await page.goto("/")
+
+  const overviewSections = page
+    .locator("section")
+    .filter({ has: page.getByRole("heading", { level: 2 }) })
+
+  await expect(overviewSections).toHaveCount(3)
+
+  for (const section of await overviewSections.all()) {
+    await section.evaluate((element) => {
+      element.scrollIntoView({ block: "start" })
+    })
+    await expect(section).toHaveCSS("opacity", "1")
+  }
 })
 
 test("renders taxonomy search, selection, details, and toolbar affordances", async ({
@@ -285,6 +354,46 @@ test("renders taxonomy search, selection, details, and toolbar affordances", asy
   await expect(
     sidebar.getByRole("button", { name: taxonomyActions.deleteNode })
   ).toBeVisible()
+})
+
+for (const viewport of [
+  { height: 900, width: 1440 },
+  { height: 844, width: 390 },
+]) {
+  test(`shows the entire taxonomy on opening and with fit view at ${viewport.width}x${viewport.height}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(viewport)
+    await openTaxonomyWorkspace(page)
+    await expect(page.getByRole("button", { name: /^Expand / })).toHaveCount(0)
+    await expectEntireTaxonomyAboveControls(page)
+
+    const toolbar = page.getByRole("toolbar", {
+      name: "Taxonomy workspace controls",
+    })
+    const zoomInButton = toolbar.getByRole("button", { name: "Zoom in" })
+
+    await zoomInButton.click()
+    await zoomInButton.click()
+    await toolbar.getByRole("button", { name: "Fit taxonomy view" }).click()
+    await expectEntireTaxonomyAboveControls(page)
+  })
+}
+
+test("keeps the canvas light when the device prefers dark mode", async ({
+  page,
+}) => {
+  const canvas = page.locator(".react-flow")
+
+  await openTaxonomyWorkspace(page)
+
+  const lightBackground = await canvas.evaluate(
+    (element) => getComputedStyle(element).backgroundColor
+  )
+
+  await page.emulateMedia({ colorScheme: "dark" })
+  await openTaxonomyWorkspace(page)
+  await expect(canvas).toHaveCSS("background-color", lightBackground)
 })
 
 test("reports no search results and dismisses search with Escape", async ({
@@ -427,6 +536,9 @@ test("exports and imports taxonomy JSON through browser affordances", async ({
 
   expect(download.suggestedFilename()).toMatch(
     /^iam-atlas-taxonomy-\d{4}-\d{2}-\d{2}T.+\.json$/
+  )
+  expect(await readFile(await download.path(), "utf8")).toBe(
+    await readFile(canonicalTaxonomyFile, "utf8")
   )
   await expect(page.getByRole("status")).toContainText(
     "Exported taxonomy JSON."

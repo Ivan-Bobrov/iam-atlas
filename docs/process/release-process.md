@@ -96,16 +96,15 @@ Before merging the release PR:
 3. Review the release surface for compatibility changes.
 4. Run the frontend verification checks.
 5. Review the release-note template output for accuracy and secret safety.
-6. Confirm any required secret-scanner license is configured as a GitHub Actions secret.
-7. Confirm the release image should remain private or inherit repository/package permissions.
+6. Confirm that the release image contains nothing private, because the package is public.
 
 After the release PR merges to `main`, create an annotated tag on the release commit.
 
 ```sh
 git switch main
 git pull --ff-only
-git tag -a v0.1.0-alpha.2 -m "Release version 0.1.0-alpha.2"
-git push origin v0.1.0-alpha.2
+git tag -a v0.1.0-alpha.3 -m "Release version 0.1.0-alpha.3"
+git push origin v0.1.0-alpha.3
 ```
 
 The tag push starts the release workflow.
@@ -120,7 +119,7 @@ An IAM Atlas release provides:
 
 - a GitHub Release;
 - a Git tag on `main`;
-- a private or inherited-visibility GHCR Docker image;
+- a public GHCR Docker image;
 - controlled release notes with the image digest and run command.
 
 The release does not attach a static `dist` archive.
@@ -129,6 +128,9 @@ The release image is a multi-platform Linux image for `linux/amd64` and `linux/a
 Apple Silicon machines use the native `linux/arm64` image variant.
 Windows users should run the Linux image through Docker Desktop with Linux containers enabled.
 IAM Atlas does not publish a native Windows container image.
+
+The image contains `LICENSE`, `NOTICE`, and the licenses of the bundled npm packages in `third-party-licenses.txt`.
+The container serves them at the same paths.
 
 GitHub Container Registry may show `unknown/unknown` entries for the package.
 Those entries are expected SBOM and provenance attestation manifests from Docker Buildx.
@@ -149,13 +151,14 @@ Stable releases with major version `1` or higher also publish `latest`.
 Pinned GitHub Actions and Docker base-image digests are maintained through tracked Dependabot version-update pull
 requests.
 Review those pull requests before merge because they affect the release chain.
+Dependabot does not cover the Gitleaks image in the release workflow, so update its version and digest by hand.
 Release notes are rendered from a tracked template and explicit workflow values.
 Do not generate release notes from logs, environment dumps, or arbitrary command output.
 
 Run a release image with:
 
 ```sh
-docker run --rm -p 8080:8080 ghcr.io/<owner>/iam-atlas:0.1.0-alpha.2
+docker run --rm -p 8080:8080 ghcr.io/<owner>/iam-atlas:0.1.0-alpha.3
 ```
 
 The app is available at `http://localhost:8080`.
@@ -166,24 +169,23 @@ The container exposes `http://localhost:8080/healthz` for a simple runtime healt
 Release artifacts must not publish secrets, passwords, tokens, private keys, `.env` files, local logs, test reports,
 local paths, hostnames, or private notes.
 
-The release workflow performs a secret scan before publishing.
+Before publishing, the release workflow scans the full Git history, including merge commits, with Gitleaks.
+It stops when Gitleaks finds a secret or cannot read the entire history.
 It also keeps the Docker build context restrictive so repository docs, Git history, local reports, caches, and
 secret-like file names are not sent to the Docker builder.
-If the configured scanner requires a license for the repository context, store it as `GITLEAKS_LICENSE` in GitHub
-Actions secrets.
-Do not put scanner licenses or tokens in source files, Docker build arguments, Docker image labels, or release notes.
+Do not put tokens in source files, Docker build arguments, Docker image labels, or release notes.
 
 Before publishing a release, review:
 
 - release notes for secret-like values and private local information;
 - `.dockerignore` coverage for local files, logs, reports, `.env*`, `.git`, and credential-like names;
 - Dockerfile instructions for accidental `ARG` or `ENV` secrets;
-- GitHub secret scanning or push-protection alerts when those controls are available.
+- GitHub secret scanning and push-protection alerts.
 
 Do not approve a push-protection bypass on a release-prep branch unless the finding is confirmed as a false positive
 and the review records that decision.
 
-Keep GitHub Container Registry package visibility private or inherited from the repository.
+Keep the GitHub Container Registry package public, so that anyone can pull the release image.
 Do not create a repository secret named `GITHUB_TOKEN`.
 GitHub provides `GITHUB_TOKEN` automatically to workflow runs.
 The release workflow uses that automatic token for GHCR publishing and GitHub Release creation.
@@ -196,10 +198,11 @@ After the release workflow completes:
 1. Confirm the GitHub Release prerelease/latest state matches the SemVer tag.
 2. Confirm the release notes include the SemVer value, tag, commit SHA, platforms, image digest, pull command, and run
    command.
-3. Confirm the GHCR package visibility remains private or inherited as intended.
+3. Confirm the GHCR package is public.
 4. Confirm the package contains `linux/amd64` and `linux/arm64` image variants.
 5. Pull the published image by digest.
-6. Run the container and verify `/`, `/taxonomy`, and `/healthz`.
+6. Run the container and verify `/`, `/taxonomy`, `/healthz`, `/LICENSE`, `/NOTICE`, and
+   `/third-party-licenses.txt`.
 
 If a release is wrong, do not edit the published tag or overwrite the image tag.
 Document the problem in the release notes when useful, then publish a corrected version with the next release number.

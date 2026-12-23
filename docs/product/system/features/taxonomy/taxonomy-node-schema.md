@@ -19,6 +19,12 @@ A future change must define a migration rule here when it changes required field
 stored data compatibility.
 Backward-compatible clarification changes do not require a schema version change.
 
+Migration rules:
+
+- Earlier versions accepted every absolute source URL, such as `doi:...` or `urn:...`.
+  A stored local snapshot with such a URL still loads and stays unchanged, but the details show no link for it.
+  The user has to correct the URL when editing the node, and before importing an exported copy.
+
 ## Canonical Bundle
 
 The public import and export format wraps flat taxonomy node records in a canonical taxonomy JSON bundle.
@@ -59,7 +65,9 @@ Every source object contains:
 | Field | Required | Rule |
 |-------|----------|------|
 | `cite` | Yes | Human-readable citation. |
-| `url` | Yes | Absolute source URL. |
+| `url` | Yes | Absolute source URL that starts with `http` or `https`. |
+
+The form and imports follow this rule.
 
 When a DOI is available, prefer its canonical `https://doi.org/...` URL form.
 

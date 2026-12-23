@@ -19,14 +19,16 @@ The frontend owns the local runtime and package-manager requirements.
 Use [frontend/package.json](frontend/package.json) and [frontend/.node-version](frontend/.node-version) as the exact
 version sources of truth.
 
-For a prepared Node.js and Corepack environment, start the app from the frontend workspace:
+With the declared Node.js version active, install pnpm and start the app from the frontend workspace:
 
 ```sh
+npm install --global pnpm
 cd frontend
-corepack install
 pnpm install
 pnpm dev
 ```
+
+pnpm switches to the version pinned in `frontend/package.json` by itself.
 
 Vite prints the local app URL in the terminal.
 Detailed setup, command usage, and browser-test installation are documented in
@@ -35,8 +37,7 @@ Detailed setup, command usage, and browser-test installation are documented in
 ## Release Artifacts
 
 IAM Atlas releases are published from SemVer tags on `main`.
-Each release provides a GitHub Release and a private or inherited-visibility Docker image that serves the built static
-frontend.
+Each release provides a GitHub Release and a public Docker image that serves the built static frontend.
 
 Docker is a release artifact convenience and is not required for local development.
 Branching is documented in [Branching Model](docs/process/branching-model.md).
@@ -63,19 +64,36 @@ The main working areas are:
 
 - `docs/` for product, system, process, architecture, and design documentation.
 - `frontend/` for the React frontend application.
-- `.agents/` for repository-owned AI-agent skills and prompt templates.
+- `.agents/` for AI-agent skills and prompt templates, including skills from other projects.
 - `.github/` and `.codex/` for repository-owned automation and Codex app environment metadata.
 
 Use [Repository Structure](docs/process/repository-structure.md) before changing where files belong.
 
+## Author and Citation
+
+The author of IAM Atlas is Ivan Borisovič Bobrov, HAW Hamburg (Hamburg University of Applied Sciences),
+[ORCID 0009-0008-0393-0103](https://orcid.org/0009-0008-0393-0103).
+To cite the software, use the metadata in [CITATION.cff](CITATION.cff).
+
+Two unpublished manuscripts describe the project:
+
+- "Developing a Taxonomy of Identity and Access Management through a Scoping Review" covers the taxonomy.
+- "AI-Supported Documentation-Driven Development of IAM Atlas: An Interactive Workspace for a Taxonomy of Identity and
+  Access Management" covers the application.
+
 ## Contributing
 
 IAM Atlas does not accept external contributions unless the project owner grants explicit permission.
+Accepted contributions are licensed under the Apache License 2.0, like the rest of the project.
+Report security problems as described in the [Security Policy](SECURITY.md).
 Internal maintainers and AI agents should follow the [Contributor Workflow](docs/process/contributor-workflow.md).
 
 ## License
 
-IAM Atlas is maintained under a proprietary, all-rights-reserved model.
-The source code is not licensed for public use, modification, redistribution, or commercial reuse unless the project
-owner grants explicit permission.
-Access to a running instance may be made available under separate usage terms.
+The code and the taxonomy data of IAM Atlas are licensed under the [Apache License 2.0](LICENSE).
+If you redistribute them, keep the credit in [NOTICE](NOTICE).
+The license also covers earlier releases, although their files still describe IAM Atlas as proprietary.
+
+Some files come from other projects and keep their own licenses.
+The HAW Hamburg and TeSSA logos belong to their owners and are not covered.
+[Third-Party Notices](THIRD_PARTY_NOTICES.md) lists these exceptions.

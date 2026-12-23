@@ -70,12 +70,12 @@ describe("taxonomy runtime validation", () => {
       },
     },
     {
-      name: "invalid source URLs",
+      name: "source URLs that are not web addresses",
       node: {
         ...canonicalTaxonomyBundle.taxonomy.nodes[0],
         anchorSource: {
           cite: "Invalid URL source",
-          url: "not-a-url",
+          url: "javascript:alert(1)",
         },
       },
     },

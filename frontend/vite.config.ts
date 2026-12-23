@@ -4,13 +4,15 @@ import tailwindcss from "@tailwindcss/vite"
 import react from "@vitejs/plugin-react"
 import { defineConfig } from "vite"
 
+import { thirdPartyLicenses } from "./third-party-licenses.ts"
+
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react(), tailwindcss()],
+  plugins: [react(), tailwindcss(), thirdPartyLicenses()],
   resolve: {
     alias: {
-      "@test": path.resolve(__dirname, "./test-support"),
-      "@": path.resolve(__dirname, "./src"),
+      "@test": path.resolve(import.meta.dirname, "./test-support"),
+      "@": path.resolve(import.meta.dirname, "./src"),
     },
   },
   test: {

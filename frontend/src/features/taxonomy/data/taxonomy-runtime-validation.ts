@@ -3,6 +3,7 @@ import type {
   TaxonomySource,
 } from "@/features/taxonomy/model/taxonomy-node"
 import { normalizeTaxonomyShortLabel } from "@/features/taxonomy/model/taxonomy-short-label-policy"
+import { isWebUrl } from "@/features/taxonomy/model/taxonomy-source-url"
 
 export const canonicalTaxonomyBundleFormat = "iam-atlas-canonical-taxonomy"
 export const canonicalTaxonomyBundleFormatVersion = 1
@@ -67,16 +68,6 @@ function isNonEmptyString(value: unknown): value is string {
   return typeof value === "string" && value.trim().length > 0
 }
 
-function isAbsoluteUrl(value: string) {
-  try {
-    new URL(value)
-
-    return true
-  } catch {
-    return false
-  }
-}
-
 function normalizeUniqueLabel(value: string) {
   return value.trim().toLowerCase()
 }
@@ -88,7 +79,12 @@ function invalid(message: string): { message: string; status: "invalid" } {
   }
 }
 
-function parseSource(value: unknown): null | TaxonomySource {
+type SourceUrlCheck = (url: string) => boolean
+
+function parseSource(
+  value: unknown,
+  isAcceptedSourceUrl: SourceUrlCheck
+): null | TaxonomySource {
   if (!isObject(value) || !hasOnlyKeys(value, taxonomySourceKeys)) {
     return null
   }
@@ -97,7 +93,7 @@ function parseSource(value: unknown): null | TaxonomySource {
     return null
   }
 
-  if (!isAbsoluteUrl(value.url)) {
+  if (!isAcceptedSourceUrl(value.url)) {
     return null
   }
 
@@ -107,7 +103,10 @@ function parseSource(value: unknown): null | TaxonomySource {
   }
 }
 
-function parseSourceList(value: unknown): null | TaxonomySource[] {
+function parseSourceList(
+  value: unknown,
+  isAcceptedSourceUrl: SourceUrlCheck
+): null | TaxonomySource[] {
   if (!Array.isArray(value)) {
     return null
   }
@@ -115,7 +114,7 @@ function parseSourceList(value: unknown): null | TaxonomySource[] {
   const sources: TaxonomySource[] = []
 
   for (const sourceValue of value) {
-    const source = parseSource(sourceValue)
+    const source = parseSource(sourceValue, isAcceptedSourceUrl)
 
     if (!source) {
       return null
@@ -127,7 +126,10 @@ function parseSourceList(value: unknown): null | TaxonomySource[] {
   return sources
 }
 
-function parseNode(value: unknown): null | TaxonomyNode {
+function parseNode(
+  value: unknown,
+  isAcceptedSourceUrl: SourceUrlCheck
+): null | TaxonomyNode {
   if (!isObject(value) || !hasOnlyKeys(value, taxonomyNodeKeys)) {
     return null
   }
@@ -142,8 +144,11 @@ function parseNode(value: unknown): null | TaxonomyNode {
     return null
   }
 
-  const anchorSource = parseSource(value.anchorSource)
-  const supportingSources = parseSourceList(value.supportingSources)
+  const anchorSource = parseSource(value.anchorSource, isAcceptedSourceUrl)
+  const supportingSources = parseSourceList(
+    value.supportingSources,
+    isAcceptedSourceUrl
+  )
 
   if (!anchorSource || !supportingSources) {
     return null
@@ -277,8 +282,10 @@ function validateTaxonomyHierarchy({
 export function validateTaxonomyNodes(
   value: unknown,
   {
+    isAcceptedSourceUrl = isWebUrl,
     rootNodeId,
   }: {
+    isAcceptedSourceUrl?: SourceUrlCheck
     rootNodeId?: string
   } = {}
 ): ValidateTaxonomyNodesResult {
@@ -291,7 +298,7 @@ export function validateTaxonomyNodes(
   const nodes: TaxonomyNode[] = []
 
   for (const nodeValue of value) {
-    const node = parseNode(nodeValue)
+    const node = parseNode(nodeValue, isAcceptedSourceUrl)
 
     if (!node) {
       return invalid(

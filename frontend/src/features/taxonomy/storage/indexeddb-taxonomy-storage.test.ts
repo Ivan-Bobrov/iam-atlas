@@ -285,6 +285,29 @@ describe("indexedDbTaxonomyStorage", () => {
     ).toBe("First guarded write.")
   })
 
+  it("keeps a customized snapshot whose source URL an earlier version accepted", async () => {
+    const [rootNode, ...otherNodes] = canonicalTaxonomyBundle.taxonomy.nodes
+    const customizedSnapshot = {
+      ...createTaxonomySnapshotFromCanonicalBundle(canonicalTaxonomyBundle),
+      nodes: [
+        {
+          ...rootNode,
+          anchorSource: {
+            cite: "Boe et al., 2022",
+            url: "urn:isbn:0451450523",
+          },
+        },
+        ...otherNodes,
+      ],
+    }
+
+    await putRawSnapshot(indexedDBFactory, customizedSnapshot)
+
+    await expect(createStorage().loadSnapshot()).resolves.toMatchObject({
+      snapshot: { nodes: customizedSnapshot.nodes },
+    })
+  })
+
   it("rejects invalid stored snapshots instead of normalizing corrupted data", async () => {
     await expectStoredSnapshotRejectedWithoutRewrite({
       expectedStoredSnapshot: {
@@ -351,7 +374,7 @@ describe("indexedDbTaxonomyStorage", () => {
     })
   })
 
-  it("TAX-FEAT-01-QS-PER-01 persists a created node in a 1,000-node snapshot within 100 ms", async () => {
+  it("persists a created node in a 1,000-node snapshot within 100 ms", async () => {
     const fixture = createWideTaxonomyFixture({
       childCount: 998,
       parentId: "n-create-persistence-parent",
@@ -399,7 +422,7 @@ describe("indexedDbTaxonomyStorage", () => {
     assertValidTaxonomyTree(savedSnapshot.nodes)
   })
 
-  it("TAX-FEAT-03-QS-PER-01 persists a modified node in a 1,000-node snapshot within 100 ms", async () => {
+  it("persists a modified node in a 1,000-node snapshot within 100 ms", async () => {
     const fixture = createWideTaxonomyFixture({
       childCount: 998,
       parentId: "n-modify-persistence-parent",
@@ -458,7 +481,7 @@ describe("indexedDbTaxonomyStorage", () => {
     assertValidTaxonomyTree(savedSnapshot.nodes)
   })
 
-  it("TAX-FEAT-04-QS-PER-01 persists deletion of a subtree from a 1,000-node snapshot within 100 ms", async () => {
+  it("persists deletion of a subtree from a 1,000-node snapshot within 100 ms", async () => {
     const fixture = createDeletionTaxonomyFixture(1_000)
     const storage = createStorage(
       createCanonicalBundle("delete-persistence-scenario", fixture.nodes)

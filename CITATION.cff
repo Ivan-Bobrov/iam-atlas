@@ -1,0 +1,11 @@
+cff-version: 1.2.0
+message: If you use IAM Atlas, please cite it with the metadata in this file.
+type: software
+title: IAM Atlas
+authors:
+  - family-names: Bobrov
+    given-names: Ivan Borisovič
+    affiliation: HAW Hamburg
+    orcid: https://orcid.org/0009-0008-0393-0103
+license: Apache-2.0
+repository-code: https://github.com/Ivan-Bobrov/iam-atlas

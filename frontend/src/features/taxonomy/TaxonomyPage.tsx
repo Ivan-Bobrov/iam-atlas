@@ -39,8 +39,10 @@ import {
   createTaxonomyNodeFromForm,
   createTaxonomyNodeFormValueFromNode,
   deriveTaxonomyNodeParentOptions,
+  listTaxonomyNodeFormErrorMessages,
   updateTaxonomyNodeFromForm,
   type SanitizedTaxonomyNodeFormValue,
+  type TaxonomyNodeFormErrors,
 } from "@/features/taxonomy/model/taxonomy-node-create"
 import { deleteTaxonomyNodeSubtree } from "@/features/taxonomy/model/taxonomy-node-delete"
 import { createTaxonomyBreadcrumbItems } from "@/features/taxonomy/model/taxonomy-path"
@@ -103,6 +105,13 @@ const taxonomyInvalidImportMessage =
 const taxonomyMutationFailureMessage = "Taxonomy update could not be completed."
 const taxonomyStaleWriteMessage =
   "Taxonomy changed before this update could be saved. Review the latest taxonomy and try again."
+
+function createValidationFailureMessage(
+  summary: string,
+  errors: TaxonomyNodeFormErrors
+) {
+  return [summary, ...listTaxonomyNodeFormErrorMessages(errors)].join(" ")
+}
 
 function getTaxonomySearchControlStyle({
   isTaxonomySidebarOpen,
@@ -635,7 +644,12 @@ export function TaxonomyPage({
         })
 
         if (creationResult.status === "invalid") {
-          setCreateNodeSubmitError("Node creation could not be completed.")
+          setCreateNodeSubmitError(
+            createValidationFailureMessage(
+              "Node creation could not be completed.",
+              creationResult.errors
+            )
+          )
 
           return
         }
@@ -704,7 +718,12 @@ export function TaxonomyPage({
         })
 
         if (updateResult.status === "invalid") {
-          setUpdateNodeSubmitError("Node modification could not be completed.")
+          setUpdateNodeSubmitError(
+            createValidationFailureMessage(
+              "Node modification could not be completed.",
+              updateResult.errors
+            )
+          )
 
           return
         }

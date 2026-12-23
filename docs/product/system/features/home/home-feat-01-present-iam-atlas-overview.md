@@ -23,6 +23,8 @@ into the Taxonomy workspace.
 - **HOME-FEAT-01-REQ-10:** The system shall hide primary navigation while the Home hero fills the viewport.
 - **HOME-FEAT-01-REQ-11:** The system shall show primary navigation as a fixed control after users scroll the hero
   down.
+- **HOME-FEAT-01-REQ-12:** The maintainer information shall name the copyright holder and link this name to the license
+  on GitHub.
 
 ## Constraints
 
@@ -31,6 +33,8 @@ into the Taxonomy workspace.
 - **HOME-FEAT-01-CON-03:** The core feature summary shall remain consistent with the taxonomy feature specifications.
 - **HOME-FEAT-01-CON-04:** The Home page shall not introduce separate taxonomy behavior outside the Taxonomy route.
 - **HOME-FEAT-01-CON-05:** Decorative motion shall not change navigation state, route state, or taxonomy data.
+- **HOME-FEAT-01-CON-06:** Decorative motion shall not keep an overview section hidden because it is taller than the
+  browser window.
 
 ## Quality Scenarios
 

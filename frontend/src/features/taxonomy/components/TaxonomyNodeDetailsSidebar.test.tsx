@@ -167,6 +167,32 @@ describe("TaxonomyNodeDetailsSidebar", () => {
     )
   })
 
+  it("does not link a stored source URL that is not a web address", () => {
+    render(
+      <TaxonomyNodeDetailsSidebar
+        breadcrumbItems={authenticationBreadcrumbItems}
+        canDeleteNode
+        node={{
+          ...authenticationNode,
+          anchorSource: {
+            cite: "Boe et al., 2022",
+            url: "urn:isbn:0451450523",
+          },
+        }}
+        onClose={vi.fn()}
+        onCreateChildNode={vi.fn()}
+        onDeleteNode={vi.fn()}
+        onEditNode={vi.fn()}
+        onSelectBreadcrumbNode={vi.fn()}
+      />
+    )
+
+    expect(screen.getByText("Boe et al., 2022")).toBeVisible()
+    expect(
+      screen.queryByRole("link", { name: "View source: Boe et al., 2022" })
+    ).not.toBeInTheDocument()
+  })
+
   it("keeps root node deletion unavailable", () => {
     const handleDeleteNode = vi.fn()
 

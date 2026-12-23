@@ -31,6 +31,7 @@ Modification supports correction and refinement while preserving hierarchy conti
   root-management feature is introduced.
 - **TAX-FEAT-03-CON-05:** If modification fails, the system shall preserve the existing taxonomy state and inform the
   user.
+  If a validation rule caused the failure, the message shall name that rule, such as a label that must be unique.
 - **TAX-FEAT-03-CON-06:** The modify workflow shall not write taxonomy JSON files or perform full-taxonomy JSON
   exchange.
 - **TAX-FEAT-03-CON-07:** A structural move shall update only the moved node's `parentId`.

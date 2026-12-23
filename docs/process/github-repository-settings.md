@@ -13,6 +13,7 @@ Use [Release Process](release-process.md) for SemVer, release tagging, release a
 
 IAM Atlas expects these GitHub repository settings:
 
+- the repository is public.
 - `dev` is the default branch.
 - merged pull-request head branches are deleted automatically.
 - GitHub Actions is enabled.
@@ -20,12 +21,12 @@ IAM Atlas expects these GitHub repository settings:
 - `dev` and `main` are protected by active repository rulesets.
 - release tags matching `v*` are protected by an active tag ruleset.
 - Dependabot vulnerability alerts are enabled.
+- secret scanning and push protection are enabled.
+- private vulnerability reporting is enabled.
 - tracked Dependabot version updates target `dev`.
 
-Secret scanning and push protection are optional controls.
-Use them when the GitHub account, organization, or repository plan supports them.
-When they are unavailable, the release model still relies on the required Gitleaks workflow gate, restrictive Docker
-context exclusions, Docker build checks, controlled release notes, and manual maintainer review.
+GitHub offers private vulnerability reporting only for public repositories.
+The [Security Policy](../../SECURITY.md) depends on it, so enable it as soon as the repository is public.
 
 ## Branch Rulesets
 
@@ -43,7 +44,7 @@ Each branch ruleset should require:
 - force pushes blocked;
 - branch deletion blocked.
 
-Set required approvals to `0` while IAM Atlas is maintained as a private solo-maintainer repository.
+Set required approvals to `0` while IAM Atlas has a single maintainer.
 Increase the approval count when the repository has a regular reviewer group.
 
 Keep merge, squash, and rebase merge methods allowed unless the maintainer intentionally changes the repository merge
@@ -75,8 +76,7 @@ The publish job requests only the permissions it needs:
 Repository-level Actions settings must allow workflows to receive the permissions requested by their jobs.
 No personal access token is needed for the release workflow.
 
-Use a personal access token only for manual local access to private packages outside GitHub Actions.
-For example, local `docker pull` from a private GHCR package may require a classic token with `read:packages`.
+The GHCR package is public, so `docker pull` works without signing in.
 For local GitHub CLI package metadata checks, refresh the local token with:
 
 ```sh
@@ -91,31 +91,35 @@ The first successful release workflow should create and link the package by publ
 After the first release workflow succeeds, verify the package in the GitHub Packages UI:
 
 - the package exists as `ghcr.io/ivan-bobrov/iam-atlas`;
-- visibility is private;
+- visibility is public;
 - the package is linked to `Ivan-Bobrov/iam-atlas`;
 - repository workflow access is present;
 - image tags match the release policy.
 - image variants include `linux/amd64` and `linux/arm64`;
 - `unknown/unknown` package entries are SBOM or provenance attestations, not runnable images.
 
+GitHub creates every new package as private, even when the linked repository is public.
+Switch it to public in the package settings after the first publish.
+GitHub does not allow a public package to become private again.
+
 If someone manually creates the package before the workflow does, confirm that the package is linked to the repository
 and grants workflow access before publishing another release.
 
 ## Secret And Privacy Controls
 
-Do not treat unavailable GitHub secret scanning or push protection as a release blocker.
-Treat the tracked release safeguards as the active release gate.
+Secret scanning and push protection are expected settings, but they do not replace the tracked release safeguards.
+Treat those safeguards as the active release gate.
 
 Before each release, confirm:
 
 - the Gitleaks release job passes;
+- secret scanning shows no open alerts;
 - `.dockerignore` excludes `.env*`, logs, reports, caches, dependency folders, and credential-like names;
 - Docker build checks pass;
 - release notes contain only controlled release metadata;
 - no secret, password, token, private key, local path, hostname, or private note is published.
 
-If the Gitleaks action needs a license for this private repository, add only `GITLEAKS_LICENSE` as an Actions secret.
-Do not share scanner licenses, package tokens, or private credentials in issues, pull requests, release notes, or chat.
+Do not share package tokens or private credentials in issues, pull requests, release notes, or chat.
 
 ## Configuration Order
 
@@ -130,4 +134,6 @@ Configure GitHub in this order:
 7. Create the `dev`, `main`, and `v*` rulesets.
 8. Verify that `dev` and `main` are protected.
 9. Verify the first release workflow creates the GHCR package.
-10. Verify GHCR package visibility and repository linkage after the first publish.
+10. Switch the GHCR package to public and verify its repository linkage after the first publish.
+11. Make the repository public.
+12. Enable secret scanning, push protection, and private vulnerability reporting right after that.

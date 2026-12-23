@@ -1,11 +1,11 @@
 # syntax=docker/dockerfile:1
 # check=error=true
 
-FROM --platform=$BUILDPLATFORM node:24-alpine@sha256:2bdb65ed1dab192432bc31c95f94155ca5ad7fc1392fb7eb7526ab682fa5bf14 AS builder
+FROM --platform=$BUILDPLATFORM node:26-alpine@sha256:5f34ae846dc28d3666d2929d94301a3cf79ca946c36f467525ee869dfb171e33 AS builder
 
 WORKDIR /app/frontend
 
-RUN corepack enable
+RUN npm install --global pnpm
 
 COPY frontend/package.json frontend/pnpm-lock.yaml frontend/pnpm-workspace.yaml ./
 RUN pnpm install --frozen-lockfile
@@ -13,7 +13,7 @@ RUN pnpm install --frozen-lockfile
 COPY frontend/ ./
 RUN pnpm build
 
-FROM nginxinc/nginx-unprivileged:stable-alpine@sha256:0a1e718ff1e1a22fc519d0c2e5b6872681f01e37c8a2817ec43ce6e716103929 AS runtime
+FROM nginxinc/nginx-unprivileged:stable-alpine@sha256:f5116ed4606f3eb015dd4a8e28cb9b351476dc0ad4bc6e9f93b19cec130cdf03 AS runtime
 
 USER root
 
@@ -21,6 +21,7 @@ COPY --chown=101:0 --chmod=664 docker/nginx/default.conf /etc/nginx/conf.d/defau
 RUN rm -rf /usr/share/nginx/html/* /tmp/* /var/tmp/* \
   && rm -f /sbin/apk /usr/sbin/apk /usr/bin/apk /var/log/apk.log
 COPY --chown=101:0 --from=builder /app/frontend/dist/ /usr/share/nginx/html/
+COPY --chown=101:0 LICENSE NOTICE /usr/share/nginx/html/
 
 EXPOSE 8080
 

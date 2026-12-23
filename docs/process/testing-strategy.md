@@ -50,10 +50,21 @@ Coverage intentionally excludes:
 Test-support fixtures and helpers support verification.
 They do not represent production behavior and should not inflate coverage expectations.
 
+## Behavior Over Static Content
+
+Tests should check what the application does, not repeat text or data that the source already states.
+Do not assert headings, paragraphs, feature names, or other static copy, because such a test changes with every edit
+and finds no defect.
+Checking the main heading of a page is fine as evidence that the page rendered.
+Do assert messages and data that appear as the result of a user action.
+Find elements by role and accessible name.
+
 Behavior tests should prefer feature-owned scenario fixtures when the behavior does not depend on the exact bundled
 canonical taxonomy release.
-Exact canonical taxonomy node, source, label, count, and branch assertions belong in the canonical data contract test,
-or in narrow smoke tests whose purpose is to verify bundled-data wiring.
+Do not assert exact canonical nodes, labels, sources, descriptions, or counts.
+The application validates the bundled taxonomy with the runtime validator when it loads, and the validator has its own
+tests for complete records, unique identifiers and labels, existing parents, and valid URLs.
+The canonical data test covers only the editorial rules that the validator does not check.
 
 ## Quality Scenario Mapping
 

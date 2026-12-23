@@ -15,6 +15,8 @@ The design artifacts are organized in two Figma files:
 - [Design System](https://www.figma.com/design/dYwxI836bN9dCta1NFpISU/IAM-Atlas-Design-System)
 - [Mockups](https://www.figma.com/design/8ZtMl1g5MSe9RuieHMsmpD/Mockups)
 
+The files are not public, so opening them requires access permission from the maintainer.
+
 The design system file owns reusable foundations, variables, components, variants, and visual states.
 The mockup file applies those foundations to concrete IAM Atlas screens.
 

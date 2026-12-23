@@ -18,6 +18,7 @@ import {
 } from "@test/vitest/assertions/performance-budget"
 
 import { canonicalTaxonomyBundle } from "./canonical-taxonomy"
+import canonicalTaxonomyJson from "./canonical-taxonomy.json?raw"
 import {
   createCanonicalTaxonomyBundleFromSnapshot,
   createTaxonomyJsonExportFilename,
@@ -142,6 +143,24 @@ describe("taxonomy JSON exchange", () => {
       createCanonicalTaxonomyBundleFromSnapshot(canonicalSnapshot).taxonomy
         .revision
     ).toBe(canonicalTaxonomyBundle.taxonomy.revision)
+  })
+
+  it("TAX-FEAT-05-REQ-11 exports the unchanged canonical taxonomy as an identical file", async () => {
+    const storage = createIndexedDbTaxonomyStorage({
+      canonicalTaxonomyBundle,
+      databaseName: "iam-atlas-taxonomy-json-identical-export",
+      indexedDBFactory: new IDBFactory(),
+    })
+
+    await storage.loadSnapshot()
+
+    const { snapshot } = await storage.loadSnapshot()
+
+    expect(
+      stringifyCanonicalTaxonomyBundle(
+        createCanonicalTaxonomyBundleFromSnapshot(snapshot)
+      )
+    ).toBe(canonicalTaxonomyJson)
   })
 
   it("creates filesystem-safe export filenames", () => {
@@ -438,7 +457,7 @@ describe("taxonomy JSON exchange", () => {
     )
   })
 
-  it("TAX-FEAT-05-QS-PER-01 exports a 1,000-node canonical taxonomy JSON bundle within 200 ms", () => {
+  it("exports a 1,000-node canonical taxonomy JSON bundle within 200 ms", () => {
     const wideSnapshot = createThousandNodeTaxonomySnapshot()
 
     const { durationMs, result: json } = measureSyncOperationMs(() =>
@@ -458,7 +477,7 @@ describe("taxonomy JSON exchange", () => {
     })
   })
 
-  it("TAX-FEAT-05-QS-PER-02 imports and refreshes a 1,000-node taxonomy within 500 ms", async () => {
+  it("TAX-FEAT-05-QS-PER-01 imports and refreshes a 1,000-node taxonomy within 500 ms", async () => {
     const wideSnapshot = createThousandNodeTaxonomySnapshot()
     const json = stringifyCanonicalTaxonomyBundle(
       createCanonicalTaxonomyBundleFromSnapshot(wideSnapshot)

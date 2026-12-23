@@ -122,11 +122,23 @@ jobs:
           fetch-depth: 0
 
       # The Gitleaks action scans nothing when a push lists no commits, as for
-      # tags. Running Gitleaks directly always covers the full history.
+      # tags. The log options include changes made in merge commits.
       - name: Scan the Git history
         env:
           GITLEAKS_IMAGE: ghcr.io/gitleaks/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f
-        run: docker run --rm --volume "${GITHUB_WORKSPACE}:/repo:ro" "${GITLEAKS_IMAGE}" git /repo --redact --verbose
+        shell: bash
+        run: |
+          scan_log="${RUNNER_TEMP}/gitleaks.log"
+
+          docker run --rm --volume "${GITHUB_WORKSPACE}:/repo:ro" "${GITLEAKS_IMAGE}" git /repo \
+            --log-opts="--all --full-history --diff-merges=first-parent" \
+            --redact --verbose --no-color 2>&1 | tee "${scan_log}"
+
+          # Gitleaks also exits with 0 when it cannot read the history.
+          if grep -q ' ERR ' "${scan_log}" || ! grep -Eq '[1-9][0-9]* commits scanned' "${scan_log}"; then
+            echo "::error::Gitleaks did not scan the full Git history."
+            exit 1
+          fi
 
   docker-build-check:
     name: Docker Build Check

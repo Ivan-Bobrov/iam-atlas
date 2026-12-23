@@ -170,7 +170,8 @@ The container exposes `http://localhost:8080/healthz` for a simple runtime healt
 Release artifacts must not publish secrets, passwords, tokens, private keys, `.env` files, local logs, test reports,
 local paths, hostnames, or private notes.
 
-Before publishing, the release workflow scans the full Git history with Gitleaks and stops when it finds a secret.
+Before publishing, the release workflow scans the full Git history, including merge commits, with Gitleaks.
+It stops when Gitleaks finds a secret or cannot read the entire history.
 It also keeps the Docker build context restrictive so repository docs, Git history, local reports, caches, and
 secret-like file names are not sent to the Docker builder.
 Do not put tokens in source files, Docker build arguments, Docker image labels, or release notes.

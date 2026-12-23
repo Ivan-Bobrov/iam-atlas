@@ -226,7 +226,10 @@ function normalizeStoredSnapshot(value: unknown): TaxonomySnapshot {
     throw new Error("The stored taxonomy snapshot is invalid.")
   }
 
-  const nodesResult = validateTaxonomyNodes(value.nodes)
+  // Earlier versions accepted any absolute source URL, so such local work must still load.
+  const nodesResult = validateTaxonomyNodes(value.nodes, {
+    isAcceptedSourceUrl: (url) => URL.canParse(url),
+  })
 
   if (nodesResult.status === "invalid") {
     throw new Error("The stored taxonomy snapshot is invalid.")

@@ -13,6 +13,7 @@ import type {
   TaxonomySource,
 } from "@/features/taxonomy/model/taxonomy-node"
 import type { TaxonomyBreadcrumbItem } from "@/features/taxonomy/model/taxonomy-path"
+import { isWebUrl } from "@/features/taxonomy/model/taxonomy-source-url"
 
 type TaxonomyNodeDetailsSidebarProps = {
   breadcrumbItems: readonly TaxonomyBreadcrumbItem[]
@@ -70,16 +71,22 @@ function TaxonomySourceItem({ source }: TaxonomySourceItemProps) {
   return (
     <div className="flex w-full flex-col gap-0">
       <p className="text-base leading-[26px] text-foreground">{source.cite}</p>
-      <a
-        aria-label={`View source: ${source.cite}`}
-        className="inline-flex w-fit items-center gap-1 rounded-sm text-xs leading-4 text-secondary-foreground outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/30"
-        href={source.url}
-        rel="noreferrer"
-        target="_blank"
-      >
-        <ExternalLink aria-hidden="true" className="size-3" />
-        <span>View source</span>
-      </a>
+      {isWebUrl(source.url) ? (
+        <a
+          aria-label={`View source: ${source.cite}`}
+          className="inline-flex w-fit items-center gap-1 rounded-sm text-xs leading-4 text-secondary-foreground outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/30"
+          href={source.url}
+          rel="noreferrer"
+          target="_blank"
+        >
+          <ExternalLink aria-hidden="true" className="size-3" />
+          <span>View source</span>
+        </a>
+      ) : (
+        <p className="text-xs leading-4 break-all text-secondary-foreground">
+          {source.url}
+        </p>
+      )}
     </div>
   )
 }

@@ -285,6 +285,29 @@ describe("indexedDbTaxonomyStorage", () => {
     ).toBe("First guarded write.")
   })
 
+  it("keeps a customized snapshot whose source URL an earlier version accepted", async () => {
+    const [rootNode, ...otherNodes] = canonicalTaxonomyBundle.taxonomy.nodes
+    const customizedSnapshot = {
+      ...createTaxonomySnapshotFromCanonicalBundle(canonicalTaxonomyBundle),
+      nodes: [
+        {
+          ...rootNode,
+          anchorSource: {
+            cite: "Boe et al., 2022",
+            url: "urn:isbn:0451450523",
+          },
+        },
+        ...otherNodes,
+      ],
+    }
+
+    await putRawSnapshot(indexedDBFactory, customizedSnapshot)
+
+    await expect(createStorage().loadSnapshot()).resolves.toMatchObject({
+      snapshot: { nodes: customizedSnapshot.nodes },
+    })
+  })
+
   it("rejects invalid stored snapshots instead of normalizing corrupted data", async () => {
     await expectStoredSnapshotRejectedWithoutRewrite({
       expectedStoredSnapshot: {

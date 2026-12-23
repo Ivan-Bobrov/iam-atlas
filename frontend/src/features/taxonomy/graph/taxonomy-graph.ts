@@ -54,16 +54,12 @@ export type TaxonomyGraphNode = Node<
 >
 
 export type TaxonomyNodeVisualState =
-  | "context"
-  | "default"
-  | "dimmed"
-  | "selected"
+  "context" | "default" | "dimmed" | "selected"
 
 export type TaxonomyEdgeVisualState = "active" | "default" | "dimmed"
 
 export type TaxonomyTargetHandleId =
-  | typeof TAXONOMY_TARGET_HANDLE_ID_LEFT
-  | typeof TAXONOMY_TARGET_HANDLE_ID_RIGHT
+  typeof TAXONOMY_TARGET_HANDLE_ID_LEFT | typeof TAXONOMY_TARGET_HANDLE_ID_RIGHT
 
 export type TaxonomyGraphEdge = Edge<
   {

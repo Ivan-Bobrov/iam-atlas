@@ -181,8 +181,7 @@ export function installMatchMediaMock(initialMatches = false) {
   let lastMediaQueryList: MediaQueryList | null = null
   let lastQuery = ""
   let onchange:
-    | ((this: MediaQueryList, event: MediaQueryListEvent) => void)
-    | null = null
+    ((this: MediaQueryList, event: MediaQueryListEvent) => void) | null = null
   const listeners = new Set<MatchMediaListener>()
   const legacyListeners = new Set<MatchMediaListener>()
   const matchMedia = vi.fn((query: string) => {
@@ -220,8 +219,7 @@ export function installMatchMediaMock(initialMatches = false) {
       },
       set onchange(
         listener:
-          | ((this: MediaQueryList, event: MediaQueryListEvent) => void)
-          | null
+          ((this: MediaQueryList, event: MediaQueryListEvent) => void) | null
       ) {
         onchange = listener
       },

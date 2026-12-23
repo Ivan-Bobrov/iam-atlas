@@ -11,7 +11,7 @@ the source of truth for versions.
 ## Recommended macOS Setup
 
 IAM Atlas uses the Node.js and pnpm versions declared by the frontend workspace.
-The recommended local setup uses `fnm` for Node.js version management and Corepack for the project-pinned pnpm version.
+The recommended local setup uses `fnm` for Node.js version management and npm to install pnpm.
 
 Install and initialize `fnm`.
 
@@ -30,12 +30,11 @@ fnm use
 node -v
 ```
 
-Enable Corepack for the active Node.js installation, then install the pinned package manager.
+Install pnpm for the active Node.js installation.
+Inside `frontend/`, pnpm reads the `packageManager` field and switches to the pinned version by itself.
 
 ```sh
-npm install --global corepack@latest
-corepack enable pnpm
-corepack install
+npm install --global pnpm
 pnpm -v
 ```
 
@@ -45,8 +44,7 @@ Install frontend dependencies.
 pnpm install
 ```
 
-If `fnm` later switches to a different Node.js installation, Corepack may need to be enabled again for that
-installation.
+If `fnm` later switches to a different Node.js installation, pnpm may need to be installed again for that installation.
 
 ## Frontend Commands
 

@@ -13,7 +13,7 @@ Use [Local Development](local-development.md) for setup steps and commands.
 |----------|------|------|
 | Documentation format | GitHub Flavored Markdown | Stores product, system, and process documentation. |
 | Runtime management | fnm | Manages the local Node.js version used by the frontend workspace. |
-| Package-manager activation | Corepack | Uses the pnpm version pinned by the frontend package. |
+| Package-manager installation | npm | Installs pnpm, which switches to the version pinned by the frontend package. |
 | Package management | pnpm | Installs frontend dependencies and runs frontend scripts. |
 | Code editor | Visual Studio Code | Supports source editing, code navigation, debugging, task running, and version control. |
 | Inline AI assistance | GitHub Copilot | Supports short ideation and inline help. |
@@ -42,7 +42,7 @@ and supported engine ranges.
 Use [frontend/.node-version](../../frontend/.node-version) for the Node.js version used by local tools and GitHub
 Actions.
 Use [frontend/pnpm-workspace.yaml](../../frontend/pnpm-workspace.yaml) for pnpm workspace policy, including the local
-store path and approved dependency build-script allowlist.
+store path and any approved dependency build scripts.
 
 The README may summarize the current setup for quick orientation.
 It should not copy full package metadata.
@@ -75,9 +75,10 @@ Review Dependabot pull requests as release-chain maintenance and keep required C
 
 ## Dependency Build Scripts
 
-The frontend workspace records approved dependency build scripts in
-[frontend/pnpm-workspace.yaml](../../frontend/pnpm-workspace.yaml).
-Treat this allowlist as a dependency-safety decision.
+pnpm runs dependency build scripts only when `allowBuilds` in
+[frontend/pnpm-workspace.yaml](../../frontend/pnpm-workspace.yaml) approves them.
+The setting is absent while no dependency needs a build script.
+Treat every entry as a dependency-safety decision.
 
 Add an entry only after reviewing why the dependency needs an install or build script and why that script is acceptable
 for IAM Atlas development.

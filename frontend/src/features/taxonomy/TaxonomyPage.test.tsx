@@ -1109,6 +1109,24 @@ describe("TaxonomyPage", () => {
     ).toBeVisible()
   })
 
+  it("names the broken rule when an edited label already exists", async () => {
+    const storage = createResolvedTaxonomyStorage()
+
+    render(<TaxonomyPage storage={storage} />)
+    await expandLoadedTaxonomy()
+
+    openEditNodeSidebarForNode(leafSelectButtonName)
+    fireEvent.change(screen.getByLabelText("Full Label"), {
+      target: { value: branchFullLabel },
+    })
+    fireEvent.click(screen.getByRole("button", { name: "Save changes" }))
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Node modification could not be completed. Full label must be unique."
+    )
+    expect(storage.saveSnapshot).not.toHaveBeenCalled()
+  })
+
   it("preserves taxonomy state and the edit draft when edit-node persistence fails", async () => {
     const storage = createResolvedTaxonomyStorage()
 
@@ -1183,6 +1201,25 @@ describe("TaxonomyPage", () => {
     expect(screen.getByText("Short label is required.")).toBeVisible()
     expect(screen.getByText("Full label is required.")).toBeVisible()
     expect(screen.getByText("Description is required.")).toBeVisible()
+  })
+
+  it("names the broken rules when the labels of a new node already exist", async () => {
+    const storage = createResolvedTaxonomyStorage()
+
+    render(<TaxonomyPage storage={storage} />)
+    await expandLoadedTaxonomy()
+
+    openCreateNodeSidebarUnderLeafNode()
+    fillValidCreateNodeForm({
+      fullLabel: branchFullLabel,
+      shortLabel: branchShortLabel,
+    })
+    fireEvent.click(screen.getByRole("button", { name: "Create node" }))
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Node creation could not be completed. Short label must be unique. Full label must be unique."
+    )
+    expect(storage.saveSnapshot).not.toHaveBeenCalled()
   })
 
   it("creates a child node in IndexedDB storage, selects it, and opens its details", async () => {

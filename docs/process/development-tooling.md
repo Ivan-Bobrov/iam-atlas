@@ -26,7 +26,7 @@ Use [Local Development](local-development.md) for setup steps and commands.
 | Continuous delivery | GitHub Actions | Publishes GitHub Releases and multi-platform GHCR images from SemVer tags. |
 | Versioning | Semantic Versioning | Communicates release identity and compatibility expectations. |
 | Container image build | Docker | Builds the static frontend release image without requiring Docker for local development. |
-| Container registry | GitHub Container Registry | Stores IAM Atlas release images with private or inherited visibility. |
+| Container registry | GitHub Container Registry | Stores the public IAM Atlas release images. |
 | Dependency update support | GitHub Dependabot | Proposes reviewed updates for GitHub Actions and Docker base images. |
 
 The frontend technology stack is documented separately in
@@ -83,3 +83,14 @@ Treat every entry as a dependency-safety decision.
 Add an entry only after reviewing why the dependency needs an install or build script and why that script is acceptable
 for IAM Atlas development.
 Do not add entries only to silence package-manager warnings.
+
+## Dependency Licenses
+
+Every production build writes the licenses of the bundled npm packages to `dist/third-party-licenses.txt`.
+[frontend/third-party-licenses.ts](../../frontend/third-party-licenses.ts) collects them from the installed packages,
+including packages that only provide styles or fonts.
+The build fails when a package has no license text.
+In that case, find the text in the source repository of the package before shipping the dependency.
+
+[Third-Party Notices](../../THIRD_PARTY_NOTICES.md) covers files from other projects that are stored in this repository.
+Update it when such files are added, replaced, or removed.

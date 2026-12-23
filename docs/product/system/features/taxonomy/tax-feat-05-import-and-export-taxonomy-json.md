@@ -20,6 +20,8 @@ They do not expose IndexedDB storage details as the exchange format.
 - **TAX-FEAT-05-REQ-09:** The system shall confirm successful import and export through visible feedback.
 - **TAX-FEAT-05-REQ-10:** If import or export fails, the system shall inform the user that the operation was not
   completed.
+- **TAX-FEAT-05-REQ-11:** Exporting the unchanged canonical taxonomy shall produce a file that is identical to
+  `canonical-taxonomy.json`, including the order of its fields.
 
 ## Constraints
 

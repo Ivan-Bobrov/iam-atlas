@@ -1,8 +1,9 @@
 import type { CanonicalTaxonomyBundle } from "@/features/taxonomy/data/canonical-taxonomy"
-import {
-  cloneTaxonomyNodes,
-  prepareTaxonomySnapshotForSave,
-} from "@/features/taxonomy/storage/taxonomy-snapshot"
+import type {
+  TaxonomyNode,
+  TaxonomySource,
+} from "@/features/taxonomy/model/taxonomy-node"
+import { prepareTaxonomySnapshotForSave } from "@/features/taxonomy/storage/taxonomy-snapshot"
 import type { TaxonomySnapshot } from "@/features/taxonomy/storage/taxonomy-storage"
 
 import {
@@ -38,6 +39,27 @@ function createExportRevision(snapshot: TaxonomySnapshot) {
   return `local-${snapshot.updatedAt.replace(/[:.]/g, "-")}`
 }
 
+function createExportSource({ cite, url }: TaxonomySource): TaxonomySource {
+  return { cite, url }
+}
+
+function createExportNode(node: TaxonomyNode): TaxonomyNode {
+  return {
+    id: node.id,
+    parentId: node.parentId,
+    shortLabel: node.shortLabel,
+    fullLabel: node.fullLabel,
+    description: node.description,
+    anchorSource: createExportSource(node.anchorSource),
+    supportingSources: node.supportingSources.map(createExportSource),
+    ...(node.notes === undefined ? {} : { notes: node.notes }),
+  }
+}
+
+/*
+ * The key order matches canonical-taxonomy.json, so that a comparison of an
+ * exported file with the canonical file shows only changes in content.
+ */
 export function createCanonicalTaxonomyBundleFromSnapshot(
   snapshot: TaxonomySnapshot
 ): CanonicalTaxonomyBundle {
@@ -53,11 +75,11 @@ export function createCanonicalTaxonomyBundleFromSnapshot(
     format: canonicalTaxonomyBundleFormat,
     formatVersion: canonicalTaxonomyBundleFormatVersion,
     taxonomy: {
-      nodes: cloneTaxonomyNodes(snapshot.nodes),
+      schemaVersion: snapshot.schemaVersion,
       revision: createExportRevision(snapshot),
       rootNodeId: rootNode.id,
-      schemaVersion: snapshot.schemaVersion,
       updatedAt: snapshot.updatedAt,
+      nodes: snapshot.nodes.map(createExportNode),
     },
   }
 }

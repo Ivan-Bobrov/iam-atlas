@@ -21,6 +21,7 @@ COPY --chown=101:0 --chmod=664 docker/nginx/default.conf /etc/nginx/conf.d/defau
 RUN rm -rf /usr/share/nginx/html/* /tmp/* /var/tmp/* \
   && rm -f /sbin/apk /usr/sbin/apk /usr/bin/apk /var/log/apk.log
 COPY --chown=101:0 --from=builder /app/frontend/dist/ /usr/share/nginx/html/
+COPY --chown=101:0 LICENSE NOTICE /usr/share/nginx/html/
 
 EXPOSE 8080
 

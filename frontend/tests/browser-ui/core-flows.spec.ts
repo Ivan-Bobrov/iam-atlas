@@ -289,6 +289,24 @@ test("renders Home-to-Taxonomy navigation in a narrow viewport", async ({
   ).toBeVisible()
 })
 
+test("shows every Home overview section in a low window", async ({ page }) => {
+  await page.setViewportSize({ height: 390, width: 844 })
+  await page.goto("/")
+
+  const overviewSections = page
+    .locator("section")
+    .filter({ has: page.getByRole("heading", { level: 2 }) })
+
+  await expect(overviewSections).toHaveCount(3)
+
+  for (const section of await overviewSections.all()) {
+    await section.evaluate((element) => {
+      element.scrollIntoView({ block: "start" })
+    })
+    await expect(section).toHaveCSS("opacity", "1")
+  }
+})
+
 test("renders taxonomy search, selection, details, and toolbar affordances", async ({
   page,
 }) => {

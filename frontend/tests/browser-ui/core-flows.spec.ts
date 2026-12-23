@@ -56,6 +56,45 @@ async function expectTaxonomyCanvas(page: Page) {
   ).toBeVisible()
 }
 
+async function expectEntireTaxonomyAboveControls(page: Page) {
+  const canvasBox = await page
+    .getByRole("region", { name: taxonomyRegions.canvas })
+    .boundingBox()
+  const navigationBox = await page
+    .getByRole("navigation", { name: "Primary navigation" })
+    .boundingBox()
+
+  if (canvasBox === null || navigationBox === null) {
+    throw new Error("Expected the canvas and navigation to have layout boxes.")
+  }
+
+  await expect
+    .poll(() =>
+      page.locator(".react-flow__node").evaluateAll(
+        (nodes, { bottom, left, right, top }) => ({
+          hasNodes: nodes.length > 0,
+          hiddenNodeCount: nodes.filter((node) => {
+            const box = node.getBoundingClientRect()
+
+            return (
+              box.top < top ||
+              box.bottom > bottom ||
+              box.left < left ||
+              box.right > right
+            )
+          }).length,
+        }),
+        {
+          bottom: navigationBox.y,
+          left: canvasBox.x,
+          right: canvasBox.x + canvasBox.width,
+          top: canvasBox.y,
+        }
+      )
+    )
+    .toEqual({ hasNodes: true, hiddenNodeCount: 0 })
+}
+
 async function openTaxonomyWorkspace(page: Page) {
   await page.goto("/taxonomy")
   await expect(
@@ -298,6 +337,30 @@ test("renders taxonomy search, selection, details, and toolbar affordances", asy
     sidebar.getByRole("button", { name: taxonomyActions.deleteNode })
   ).toBeVisible()
 })
+
+for (const viewport of [
+  { height: 900, width: 1440 },
+  { height: 844, width: 390 },
+]) {
+  test(`shows the entire taxonomy on opening and with fit view at ${viewport.width}x${viewport.height}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(viewport)
+    await openTaxonomyWorkspace(page)
+    await expect(page.getByRole("button", { name: /^Expand / })).toHaveCount(0)
+    await expectEntireTaxonomyAboveControls(page)
+
+    const toolbar = page.getByRole("toolbar", {
+      name: "Taxonomy workspace controls",
+    })
+    const zoomInButton = toolbar.getByRole("button", { name: "Zoom in" })
+
+    await zoomInButton.click()
+    await zoomInButton.click()
+    await toolbar.getByRole("button", { name: "Fit taxonomy view" }).click()
+    await expectEntireTaxonomyAboveControls(page)
+  })
+}
 
 test("keeps the canvas light when the device prefers dark mode", async ({
   page,

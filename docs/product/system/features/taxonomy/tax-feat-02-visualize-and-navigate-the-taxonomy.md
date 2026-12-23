@@ -37,8 +37,9 @@ It owns hierarchy display, selection, details, breadcrumbs, search, sidebar beha
   on editable fields.
 - **TAX-FEAT-02-REQ-19:** When opening the workspace or using fit view, the system shall present the visible hierarchy
   as an overview within the supported zoom range.
-- **TAX-FEAT-02-REQ-20:** When opening the workspace or after an import, the system shall show the root node and the two
-  levels below it, and collapse everything deeper.
+- **TAX-FEAT-02-REQ-20:** When opening the workspace or after an import, the system shall expand every branch.
+  The view shall then show the entire bundled taxonomy above the canvas controls, even if its labels are too small to
+  read.
 
 ## Constraints
 

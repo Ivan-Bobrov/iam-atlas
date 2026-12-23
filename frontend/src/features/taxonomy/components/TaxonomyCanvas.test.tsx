@@ -26,7 +26,7 @@ describe("TaxonomyCanvas", () => {
 
     const reactFlowCanvas = screen.getByTestId("react-flow")
 
-    expect(reactFlowCanvas).toHaveAttribute("data-min-zoom", "0.05")
+    expect(reactFlowCanvas).toHaveAttribute("data-min-zoom", "0.01")
     expect(reactFlowCanvas).toHaveAttribute("data-max-zoom", "1.8")
     expect(reactFlowCanvas).toHaveAttribute("data-fit-view", "true")
     expect(reactFlowCanvas).toHaveAttribute("data-fit-view-max-zoom", "1")

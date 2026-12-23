@@ -136,4 +136,5 @@ Configure GitHub in this order:
 8. Verify that `dev` and `main` are protected.
 9. Verify the first release workflow creates the GHCR package.
 10. Switch the GHCR package to public and verify its repository linkage after the first publish.
-11. Enable secret scanning, push protection, and private vulnerability reporting once the repository is public.
+11. Make the repository public.
+12. Enable secret scanning, push protection, and private vulnerability reporting right after that.

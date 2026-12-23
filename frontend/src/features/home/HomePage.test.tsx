@@ -30,11 +30,11 @@ describe("HomePage", () => {
     ).toHaveAttribute("href", "/taxonomy")
   })
 
-  it("links the copyright to the license", () => {
+  it("links the copyright holder to the license", () => {
     renderHomePage()
 
     expect(
-      screen.getByRole("link", { name: /©\sIvan Borisovič Bobrov/ })
+      screen.getByRole("link", { name: /^Ivan\sBorisovič\sBobrov$/ })
     ).toHaveAttribute(
       "href",
       "https://github.com/Ivan-Bobrov/iam-atlas/blob/main/LICENSE"

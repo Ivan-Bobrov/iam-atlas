@@ -29,10 +29,6 @@ const taxonomyNodeTypes = {
 
 const taxonomyNodeOrigin: NodeOrigin = [0.5, 0.5]
 
-const taxonomyProOptions = {
-  hideAttribution: true,
-} as const
-
 type TaxonomyCanvasProps = {
   graph: TaxonomyGraph
 }
@@ -45,6 +41,7 @@ export function TaxonomyCanvas({ graph }: TaxonomyCanvasProps) {
       role="region"
     >
       <ReactFlow
+        attributionPosition="top-right"
         className="h-full w-full bg-background"
         deleteKeyCode={null}
         edges={graph.edges}
@@ -61,7 +58,6 @@ export function TaxonomyCanvas({ graph }: TaxonomyCanvasProps) {
         nodesConnectable={false}
         nodesDraggable={false}
         panOnScroll
-        proOptions={taxonomyProOptions}
         selectNodesOnDrag={false}
         zoomOnDoubleClick={false}
       />

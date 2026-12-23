@@ -10,6 +10,7 @@ import {
 } from "react"
 import { ReactFlowProvider, useReactFlow } from "@xyflow/react"
 
+import { CreditLine } from "@/components/CreditLine"
 import { TaxonomyCanvas } from "@/features/taxonomy/components/TaxonomyCanvas"
 import { TaxonomyCanvasToolbar } from "@/features/taxonomy/components/TaxonomyCanvasToolbar"
 import { TaxonomyNodeDetailsSidebar } from "@/features/taxonomy/components/TaxonomyNodeDetailsSidebar"
@@ -1035,6 +1036,7 @@ export function TaxonomyPage({
               type="file"
             />
           </div>
+          <CreditLine className="absolute bottom-0.5 left-[var(--taxonomy-floating-inline-offset)] z-10" />
           <div
             className={cn(
               "absolute right-[var(--taxonomy-search-control-right)] bottom-floating-control-offset z-20 transition-[right] duration-[250ms] ease-out motion-reduce:transition-none",

@@ -3,6 +3,8 @@ import { type Ref } from "react"
 import { HomeHero } from "./components/HomeHero"
 import { HomeTextSection } from "./components/HomeTextSection"
 
+import { CreditLine } from "@/components/CreditLine"
+
 type HomePageProps = {
   heroContentVisibility: number
   heroRef: Ref<HTMLElement>
@@ -84,6 +86,8 @@ export function HomePage({
             development, and implementation.
           </p>
         </HomeTextSection>
+
+        <CreditLine className="text-center" />
       </div>
     </div>
   )

@@ -104,8 +104,8 @@ After the release PR merges to `main`, create an annotated tag on the release co
 ```sh
 git switch main
 git pull --ff-only
-git tag -a v0.1.0-alpha.2 -m "Release version 0.1.0-alpha.2"
-git push origin v0.1.0-alpha.2
+git tag -a v0.1.0-alpha.3 -m "Release version 0.1.0-alpha.3"
+git push origin v0.1.0-alpha.3
 ```
 
 The tag push starts the release workflow.
@@ -159,7 +159,7 @@ Do not generate release notes from logs, environment dumps, or arbitrary command
 Run a release image with:
 
 ```sh
-docker run --rm -p 8080:8080 ghcr.io/<owner>/iam-atlas:0.1.0-alpha.2
+docker run --rm -p 8080:8080 ghcr.io/<owner>/iam-atlas:0.1.0-alpha.3
 ```
 
 The app is available at `http://localhost:8080`.

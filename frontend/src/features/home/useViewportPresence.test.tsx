@@ -94,6 +94,45 @@ describe("useViewportPresence", () => {
     }
   })
 
+  it("enters when a section taller than the window fills enough of it", () => {
+    const browser = installViewportTestEnvironment()
+
+    try {
+      render(<ViewportPresenceProbe />)
+
+      const section = screen.getByTestId("viewport-section")
+      const sectionHeight = window.innerHeight * 3
+      const sectionBounds: SectionBounds = {
+        bottom: window.innerHeight * 0.6 + sectionHeight,
+        height: sectionHeight,
+        top: window.innerHeight * 0.6,
+      }
+
+      vi.spyOn(section, "getBoundingClientRect").mockImplementation(() =>
+        createTestDomRect(sectionBounds)
+      )
+
+      browser.animationFrame.flushAllFrames()
+
+      expectViewportPresence(section, {
+        hasEnteredViewport: false,
+        isInViewport: false,
+      })
+
+      sectionBounds.bottom = sectionHeight
+      sectionBounds.top = 0
+      window.dispatchEvent(new Event("scroll"))
+      browser.animationFrame.flushAllFrames()
+
+      expectViewportPresence(section, {
+        hasEnteredViewport: true,
+        isInViewport: true,
+      })
+    } finally {
+      browser.restore()
+    }
+  })
+
   it("starts visible when reduced motion is preferred", () => {
     const browser = installViewportTestEnvironment({ reducedMotion: true })
 

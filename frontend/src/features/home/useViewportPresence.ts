@@ -52,16 +52,19 @@ function clampVisibleRatio(visibleRatio: number) {
   return Math.max(0, Math.min(visibleRatio, 1))
 }
 
+/* An element taller than the viewport counts as fully visible once it fills it. */
 function getVisibleRatio(element: HTMLElement) {
   const { bottom, height, top } = element.getBoundingClientRect()
+  const viewportHeight = getViewportHeight()
+  const largestVisibleHeight = Math.min(height, viewportHeight)
 
-  if (height <= 0) {
+  if (largestVisibleHeight <= 0) {
     return 0
   }
 
-  const visibleHeight = Math.min(bottom, getViewportHeight()) - Math.max(top, 0)
+  const visibleHeight = Math.min(bottom, viewportHeight) - Math.max(top, 0)
 
-  return clampVisibleRatio(visibleHeight / height)
+  return clampVisibleRatio(visibleHeight / largestVisibleHeight)
 }
 
 function isLeavingViewport(visibleRatio: number, previousVisibleRatio: number) {

@@ -1,7 +1,12 @@
-export const TAXONOMY_CANVAS_MIN_ZOOM = 0.05
+export const TAXONOMY_CANVAS_MIN_ZOOM = 0.01
 export const TAXONOMY_CANVAS_MAX_ZOOM = 1.8
 export const TAXONOMY_CANVAS_FIT_VIEW_MAX_ZOOM = 1
-export const TAXONOMY_CANVAS_FIT_VIEW_PADDING = "15.5%"
+/* The bottom margin keeps the hierarchy above the floating controls. */
+export const TAXONOMY_CANVAS_FIT_VIEW_PADDING = {
+  bottom: "64px",
+  top: "12px",
+  x: "15.5%",
+} as const
 export const TAXONOMY_CANVAS_ZOOM_FACTOR = 1.2
 export const TAXONOMY_CANVAS_VIEWPORT_ANIMATION_MS = 180
 

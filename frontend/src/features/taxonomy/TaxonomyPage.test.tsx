@@ -20,10 +20,6 @@ import {
   TAXONOMY_TARGET_HANDLE_ID_RIGHT,
 } from "@/features/taxonomy/graph/taxonomy-graph"
 import type { TaxonomyNode } from "@/features/taxonomy/model/taxonomy-node"
-import {
-  deriveTaxonomyNodePath,
-  indexTaxonomyNodesById,
-} from "@/features/taxonomy/model/taxonomy-node-hierarchy"
 import { createIndexedDbTaxonomyStorage } from "@/features/taxonomy/storage/indexeddb-taxonomy-storage"
 import { resetOutdatedCanonicalSnapshotAlertForTests } from "@/features/taxonomy/storage/outdated-canonical-snapshot-alert"
 import {
@@ -196,23 +192,12 @@ describe("TaxonomyPage", () => {
     )
   }
 
-  async function expandLoadedTaxonomy() {
-    await screen.findByText(rootShortLabel)
-
-    let [expandButton] = screen.queryAllByRole("button", { name: /^Expand / })
-
-    while (expandButton) {
-      fireEvent.click(expandButton)
-      ;[expandButton] = screen.queryAllByRole("button", { name: /^Expand / })
-    }
-  }
-
   async function renderLoadedTaxonomyPage() {
     const view = render(
       <TaxonomyPage storage={createResolvedTaxonomyStorage()} />
     )
 
-    await expandLoadedTaxonomy()
+    await screen.findByText(rootShortLabel)
 
     return view
   }
@@ -290,19 +275,6 @@ describe("TaxonomyPage", () => {
         "data-handle-id",
         TAXONOMY_TARGET_HANDLE_ID_RIGHT
       )
-    }
-  }
-
-  function expectFirstTaxonomyView() {
-    const nodesById = indexTaxonomyNodesById(workflowFixture.nodes)
-
-    for (const node of workflowFixture.nodes) {
-      const depth =
-        deriveTaxonomyNodePath({ nodeId: node.id, nodesById }).length - 1
-
-      expect(
-        screen.queryAllByRole("button", { name: `Select ${node.fullLabel}` })
-      ).toHaveLength(depth <= 2 ? 1 : 0)
     }
   }
 
@@ -498,14 +470,6 @@ describe("TaxonomyPage", () => {
     reactFlowActions.zoomTo.mockClear()
   })
 
-  it("TAX-FEAT-02-REQ-21 opens with the root node and the two levels below it", async () => {
-    render(<TaxonomyPage storage={createResolvedTaxonomyStorage()} />)
-
-    await screen.findByText(rootShortLabel)
-
-    expectFirstTaxonomyView()
-  })
-
   it("renders the expanded scenario taxonomy canvas", async () => {
     await renderLoadedTaxonomyPage()
 
@@ -574,6 +538,7 @@ describe("TaxonomyPage", () => {
     expect(
       screen.getByRole("region", { name: "Taxonomy canvas" })
     ).toBeInTheDocument()
+    expectTaxonomyNodeHandles(canonicalSnapshot.nodes.length)
     expect(
       screen.getByRole("button", { name: "Open taxonomy search" })
     ).toBeVisible()
@@ -662,10 +627,10 @@ describe("TaxonomyPage", () => {
     })
     const firstRender = render(<TaxonomyPage storage={storage} />)
 
-    await expandLoadedTaxonomy()
+    await screen.findByText(rootShortLabel)
     firstRender.unmount()
     render(<TaxonomyPage storage={storage} />)
-    await expandLoadedTaxonomy()
+    await screen.findByText(rootShortLabel)
 
     expect(alert).toHaveBeenCalledTimes(1)
     expect(alert).toHaveBeenCalledWith(
@@ -685,7 +650,7 @@ describe("TaxonomyPage", () => {
       />
     )
 
-    await expandLoadedTaxonomy()
+    await screen.findByText(rootShortLabel)
     currentRender.unmount()
     render(
       <TaxonomyPage
@@ -695,7 +660,7 @@ describe("TaxonomyPage", () => {
         })}
       />
     )
-    await expandLoadedTaxonomy()
+    await screen.findByText(rootShortLabel)
 
     expect(alert).not.toHaveBeenCalled()
   })
@@ -771,7 +736,7 @@ describe("TaxonomyPage", () => {
     const storage = createResolvedTaxonomyStorage()
 
     render(<TaxonomyPage storage={storage} />)
-    await expandLoadedTaxonomy()
+    await screen.findByText(rootShortLabel)
 
     fireEvent.click(screen.getByRole("button", { name: leafSelectButtonName }))
     fireEvent.click(
@@ -817,7 +782,7 @@ describe("TaxonomyPage", () => {
     })
 
     render(<TaxonomyPage storage={storage} />)
-    await expandLoadedTaxonomy()
+    await screen.findByText(rootShortLabel)
 
     fireEvent.click(
       screen.getByRole("button", { name: `Select ${deepLeafLabel}` })
@@ -923,7 +888,7 @@ describe("TaxonomyPage", () => {
     const storage = createResolvedTaxonomyStorage()
 
     render(<TaxonomyPage storage={storage} />)
-    await expandLoadedTaxonomy()
+    await screen.findByText(rootShortLabel)
 
     openEditNodeSidebarForNode(leafSelectButtonName)
     fireEvent.change(screen.getByLabelText("Short Label"), {
@@ -995,7 +960,7 @@ describe("TaxonomyPage", () => {
     )
     const firstView = render(<TaxonomyPage storage={storage} />)
 
-    await expandLoadedTaxonomy()
+    await screen.findByText(rootShortLabel)
 
     openEditNodeSidebarForNode(branchSelectButtonName)
     await chooseParentNodeOption(moveTargetParentPath)
@@ -1022,9 +987,8 @@ describe("TaxonomyPage", () => {
 
     firstView.unmount()
     render(<TaxonomyPage storage={storage} />)
-    await expandLoadedTaxonomy()
 
-    expect(screen.getByText("Scenario Reviews")).toBeVisible()
+    expect(await screen.findByText("Scenario Reviews")).toBeVisible()
 
     const restoredResult = await storage.loadSnapshot()
     const restoredNodes = restoredResult.snapshot.nodes
@@ -1051,7 +1015,7 @@ describe("TaxonomyPage", () => {
     const storage = createResolvedTaxonomyStorage()
 
     render(<TaxonomyPage storage={storage} />)
-    await expandLoadedTaxonomy()
+    await screen.findByText(rootShortLabel)
 
     openEditNodeSidebarForNode(branchSelectButtonName)
     await chooseParentNodeOption(moveTargetParentPath)
@@ -1095,7 +1059,7 @@ describe("TaxonomyPage", () => {
     const storage = createResolvedTaxonomyStorage()
 
     render(<TaxonomyPage storage={storage} />)
-    await expandLoadedTaxonomy()
+    await screen.findByText(rootShortLabel)
 
     openEditNodeSidebarForNode(leafSelectButtonName)
     fireEvent.change(screen.getByLabelText("Short Label"), {
@@ -1114,7 +1078,7 @@ describe("TaxonomyPage", () => {
     const storage = createResolvedTaxonomyStorage()
 
     render(<TaxonomyPage storage={storage} />)
-    await expandLoadedTaxonomy()
+    await screen.findByText(rootShortLabel)
 
     openEditNodeSidebarForNode(leafSelectButtonName)
     fireEvent.change(screen.getByLabelText("Full Label"), {
@@ -1136,7 +1100,7 @@ describe("TaxonomyPage", () => {
     )
 
     render(<TaxonomyPage storage={storage} />)
-    await expandLoadedTaxonomy()
+    await screen.findByText(rootShortLabel)
 
     openEditNodeSidebarForNode(leafSelectButtonName)
     fireEvent.change(screen.getByLabelText("Short Label"), {
@@ -1193,7 +1157,7 @@ describe("TaxonomyPage", () => {
     const storage = createResolvedTaxonomyStorage()
 
     render(<TaxonomyPage storage={storage} />)
-    await expandLoadedTaxonomy()
+    await screen.findByText(rootShortLabel)
 
     openCreateNodeSidebarUnderLeafNode()
     fireEvent.click(screen.getByRole("button", { name: "Create node" }))
@@ -1208,7 +1172,7 @@ describe("TaxonomyPage", () => {
     const storage = createResolvedTaxonomyStorage()
 
     render(<TaxonomyPage storage={storage} />)
-    await expandLoadedTaxonomy()
+    await screen.findByText(rootShortLabel)
 
     openCreateNodeSidebarUnderLeafNode()
     fillValidCreateNodeForm({
@@ -1232,7 +1196,7 @@ describe("TaxonomyPage", () => {
         storage={storage}
       />
     )
-    await expandLoadedTaxonomy()
+    await screen.findByText(rootShortLabel)
 
     openCreateNodeSidebarUnderLeafNode()
     fillValidCreateNodeForm({
@@ -1331,7 +1295,7 @@ describe("TaxonomyPage", () => {
         storage={storage}
       />
     )
-    await expandLoadedTaxonomy()
+    await screen.findByText(rootShortLabel)
 
     const createSidebar = openCreateNodeSidebarUnderLeafNode()
     fillValidCreateNodeForm({
@@ -1409,7 +1373,7 @@ describe("TaxonomyPage", () => {
       />
     )
 
-    await expandLoadedTaxonomy()
+    await screen.findByText(rootShortLabel)
 
     openCreateNodeSidebarUnderLeafNode()
     fillValidCreateNodeForm({
@@ -1427,9 +1391,8 @@ describe("TaxonomyPage", () => {
 
     firstView.unmount()
     render(<TaxonomyPage storage={storage} />)
-    await expandLoadedTaxonomy()
 
-    expect(screen.getByText("Scenario Extension")).toBeVisible()
+    expect(await screen.findByText("Scenario Extension")).toBeVisible()
 
     const restoredResult = await storage.loadSnapshot()
     const restoredNodes = restoredResult.snapshot.nodes
@@ -1466,7 +1429,7 @@ describe("TaxonomyPage", () => {
         storage={storage}
       />
     )
-    await expandLoadedTaxonomy()
+    await screen.findByText(rootShortLabel)
 
     openCreateNodeSidebarUnderLeafNode()
     fillValidCreateNodeForm({
@@ -1494,7 +1457,7 @@ describe("TaxonomyPage", () => {
     const confirm = vi.spyOn(window, "confirm").mockReturnValue(true)
 
     render(<TaxonomyPage storage={storage} />)
-    await expandLoadedTaxonomy()
+    await screen.findByText(rootShortLabel)
 
     fireEvent.click(
       screen.getByRole("button", { name: branchSelectButtonName })
@@ -1583,7 +1546,7 @@ describe("TaxonomyPage", () => {
     const confirm = vi.spyOn(window, "confirm").mockReturnValue(true)
     const firstView = render(<TaxonomyPage storage={storage} />)
 
-    await expandLoadedTaxonomy()
+    await screen.findByText(rootShortLabel)
 
     try {
       fireEvent.click(
@@ -1597,9 +1560,8 @@ describe("TaxonomyPage", () => {
 
       firstView.unmount()
       render(<TaxonomyPage storage={storage} />)
-      await expandLoadedTaxonomy()
 
-      expect(screen.getByText(rootShortLabel)).toBeVisible()
+      expect(await screen.findByText(rootShortLabel)).toBeVisible()
       expect(
         screen.queryByRole("button", { name: branchSelectButtonName })
       ).not.toBeInTheDocument()
@@ -1640,7 +1602,7 @@ describe("TaxonomyPage", () => {
     )
 
     render(<TaxonomyPage storage={storage} />)
-    await expandLoadedTaxonomy()
+    await screen.findByText(rootShortLabel)
 
     try {
       fireEvent.click(
@@ -1677,7 +1639,7 @@ describe("TaxonomyPage", () => {
     const confirm = vi.spyOn(window, "confirm").mockReturnValue(false)
 
     render(<TaxonomyPage storage={storage} />)
-    await expandLoadedTaxonomy()
+    await screen.findByText(rootShortLabel)
 
     try {
       fireEvent.click(
@@ -1710,7 +1672,7 @@ describe("TaxonomyPage", () => {
     const confirm = vi.spyOn(window, "confirm").mockReturnValue(true)
 
     render(<TaxonomyPage storage={storage} />)
-    await expandLoadedTaxonomy()
+    await screen.findByText(rootShortLabel)
 
     try {
       fireEvent.click(
@@ -1737,7 +1699,7 @@ describe("TaxonomyPage", () => {
     )
 
     render(<TaxonomyPage storage={storage} />)
-    await expandLoadedTaxonomy()
+    await screen.findByText(rootShortLabel)
 
     try {
       fireEvent.click(
@@ -1888,7 +1850,7 @@ describe("TaxonomyPage", () => {
         })}
       />
     )
-    await expandLoadedTaxonomy()
+    await screen.findByText(rootShortLabel)
 
     fireEvent.click(
       screen.getByRole("button", { name: "Open taxonomy search" })
@@ -2160,7 +2122,7 @@ describe("TaxonomyPage", () => {
     const storage = createResolvedTaxonomyStorage()
 
     render(<TaxonomyPage storage={storage} />)
-    await expandLoadedTaxonomy()
+    await screen.findByText(rootShortLabel)
 
     fireEvent.click(
       screen.getByRole("button", { name: `Collapse ${branchShortLabel}` })
@@ -2259,7 +2221,7 @@ describe("TaxonomyPage", () => {
 
     try {
       render(<TaxonomyPage storage={storage} />)
-      await expandLoadedTaxonomy()
+      await screen.findByText(rootShortLabel)
 
       fireEvent.click(
         screen.getByRole("button", { name: "Export taxonomy JSON" })
@@ -2270,7 +2232,7 @@ describe("TaxonomyPage", () => {
       expect(download.revokeObjectURL).toHaveBeenCalledWith(
         "blob:taxonomy-json"
       )
-      expect(download.createdAnchors.at(-1)).toMatchObject({
+      expect(download.createdAnchors[0]).toMatchObject({
         download: expect.stringMatching(/^iam-atlas-taxonomy-.+\.json$/),
         href: "blob:taxonomy-json",
       })
@@ -2313,7 +2275,12 @@ describe("TaxonomyPage", () => {
 
       expect(savedSnapshot.nodes).toEqual(exportedNodes)
       assertValidTaxonomyTree(savedSnapshot.nodes)
-      expectFirstTaxonomyView()
+      expect(screen.getByText(rootShortLabel)).toBeVisible()
+      expect(
+        screen.getByRole("button", {
+          name: rootSelectButtonName,
+        })
+      ).toBeVisible()
     } finally {
       download.restore()
     }
@@ -2355,7 +2322,7 @@ describe("TaxonomyPage", () => {
     const storage = createResolvedTaxonomyStorage()
 
     render(<TaxonomyPage storage={storage} />)
-    await expandLoadedTaxonomy()
+    await screen.findByText(rootShortLabel)
 
     reactFlowActions.fitView.mockClear()
     await chooseTaxonomyJsonFile(createImportedTaxonomyJson())
@@ -2388,7 +2355,7 @@ describe("TaxonomyPage", () => {
     const storage = createResolvedTaxonomyStorage()
 
     render(<TaxonomyPage storage={storage} />)
-    await expandLoadedTaxonomy()
+    await screen.findByText(rootShortLabel)
 
     reactFlowActions.fitView.mockClear()
     await chooseTaxonomyJsonFile(JSON.stringify(workflowSnapshot))
@@ -2412,7 +2379,7 @@ describe("TaxonomyPage", () => {
     )
 
     render(<TaxonomyPage storage={storage} />)
-    await expandLoadedTaxonomy()
+    await screen.findByText(rootShortLabel)
 
     reactFlowActions.fitView.mockClear()
     await chooseTaxonomyJsonFile(createImportedTaxonomyJson())

@@ -194,14 +194,14 @@ jobs:
             org.opencontainers.image.version=${{ needs.validate-release.outputs.semver }}
             org.opencontainers.image.revision=${{ needs.validate-release.outputs.release_commit }}
             org.opencontainers.image.source=https://github.com/${{ github.repository }}
-            org.opencontainers.image.licenses=LicenseRef-Proprietary
+            org.opencontainers.image.licenses=Apache-2.0
           labels: |
             org.opencontainers.image.title=IAM Atlas
             org.opencontainers.image.description=Research-oriented local-first IAM taxonomy application.
             org.opencontainers.image.version=${{ needs.validate-release.outputs.semver }}
             org.opencontainers.image.revision=${{ needs.validate-release.outputs.release_commit }}
             org.opencontainers.image.source=https://github.com/${{ github.repository }}
-            org.opencontainers.image.licenses=LicenseRef-Proprietary
+            org.opencontainers.image.licenses=Apache-2.0
           tags: ${{ needs.validate-release.outputs.docker_tags }}
 
       - name: Build and push Docker image

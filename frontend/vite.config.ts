@@ -9,8 +9,8 @@ export default defineConfig({
   plugins: [react(), tailwindcss()],
   resolve: {
     alias: {
-      "@test": path.resolve(__dirname, "./test-support"),
-      "@": path.resolve(__dirname, "./src"),
+      "@test": path.resolve(import.meta.dirname, "./test-support"),
+      "@": path.resolve(import.meta.dirname, "./src"),
     },
   },
   test: {

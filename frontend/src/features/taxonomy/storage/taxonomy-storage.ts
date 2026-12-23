@@ -13,10 +13,7 @@ export type TaxonomySnapshot = {
 }
 
 export type TaxonomyLoadSnapshotStatus =
-  | "initialized"
-  | "loaded-current"
-  | "outdated-customized"
-  | "upgraded-clean"
+  "initialized" | "loaded-current" | "outdated-customized" | "upgraded-clean"
 
 export type TaxonomyLoadSnapshotResult = {
   snapshot: TaxonomySnapshot

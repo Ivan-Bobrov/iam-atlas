@@ -19,14 +19,16 @@ The frontend owns the local runtime and package-manager requirements.
 Use [frontend/package.json](frontend/package.json) and [frontend/.node-version](frontend/.node-version) as the exact
 version sources of truth.
 
-For a prepared Node.js and Corepack environment, start the app from the frontend workspace:
+With the declared Node.js version active, install pnpm and start the app from the frontend workspace:
 
 ```sh
+npm install --global pnpm
 cd frontend
-corepack install
 pnpm install
 pnpm dev
 ```
+
+pnpm switches to the version pinned in `frontend/package.json` by itself.
 
 Vite prints the local app URL in the terminal.
 Detailed setup, command usage, and browser-test installation are documented in

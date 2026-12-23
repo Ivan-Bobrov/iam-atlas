@@ -25,7 +25,7 @@ import {
   stringifyCanonicalTaxonomyBundle,
 } from "@/features/taxonomy/data/taxonomy-json-exchange"
 import {
-  deriveExpandableTaxonomyNodeIds,
+  deriveInitialExpandedTaxonomyNodeIds,
   deriveTaxonomyGraph,
 } from "@/features/taxonomy/graph/taxonomy-graph"
 import {
@@ -293,7 +293,7 @@ export function TaxonomyPage({
 
         latestSnapshotRef.current = result.snapshot
         setExpandedNodeIds(
-          deriveExpandableTaxonomyNodeIds(result.snapshot.nodes)
+          deriveInitialExpandedTaxonomyNodeIds(result.snapshot.nodes)
         )
         setLoadState({
           result,
@@ -932,7 +932,7 @@ export function TaxonomyPage({
             status: "loaded-current",
           })
           setExpandedNodeIds(
-            deriveExpandableTaxonomyNodeIds(savedSnapshot.nodes)
+            deriveInitialExpandedTaxonomyNodeIds(savedSnapshot.nodes)
           )
           setSelectedNodeId(null)
           setSidebarState(null)

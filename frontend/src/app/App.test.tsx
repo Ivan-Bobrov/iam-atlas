@@ -238,7 +238,7 @@ describe("App", () => {
     })
 
     fireEvent.click(
-      screen.getByRole("button", { name: "Select Identity Retrieval" })
+      screen.getByRole("button", { name: "Select Identity Management" })
     )
 
     await expectNavigationBounds({
@@ -284,7 +284,7 @@ describe("App", () => {
     const footer = navigation.closest("footer") as HTMLElement
 
     fireEvent.click(
-      screen.getByRole("button", { name: "Select Identity Retrieval" })
+      screen.getByRole("button", { name: "Select Identity Management" })
     )
 
     await expectNavigationBounds({

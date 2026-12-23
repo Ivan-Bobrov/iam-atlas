@@ -336,6 +336,26 @@ export function deriveExpandableTaxonomyNodeIds(
   return new Set(childrenByParentId.keys())
 }
 
+/*
+ * Expands the root node and its children, which shows the root node and the
+ * two levels below it.
+ */
+export function deriveInitialExpandedTaxonomyNodeIds(
+  nodes: readonly TaxonomyNode[]
+) {
+  const childrenByParentId = indexTaxonomyChildNodesByParentId(nodes)
+  const rootNodes = nodes.filter((node) => node.parentId === null)
+  const rootChildren = rootNodes.flatMap(
+    (node) => childrenByParentId.get(node.id) ?? []
+  )
+
+  return new Set(
+    [...rootNodes, ...rootChildren]
+      .map((node) => node.id)
+      .filter((nodeId) => childrenByParentId.has(nodeId))
+  )
+}
+
 export function deriveTaxonomyGraph(
   nodes: readonly TaxonomyNode[],
   options: DeriveTaxonomyGraphOptions = {}

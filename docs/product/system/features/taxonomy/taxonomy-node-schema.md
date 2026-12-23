@@ -59,7 +59,9 @@ Every source object contains:
 | Field | Required | Rule |
 |-------|----------|------|
 | `cite` | Yes | Human-readable citation. |
-| `url` | Yes | Absolute source URL. |
+| `url` | Yes | Absolute source URL that starts with `http` or `https`. |
+
+The form, imports, and stored local snapshots all follow this rule.
 
 When a DOI is available, prefer its canonical `https://doi.org/...` URL form.
 

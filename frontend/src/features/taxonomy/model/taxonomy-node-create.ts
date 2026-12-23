@@ -10,6 +10,7 @@ import {
 } from "@/features/taxonomy/model/taxonomy-node-hierarchy"
 import { joinTaxonomyPath } from "@/features/taxonomy/model/taxonomy-path"
 import { isTaxonomyShortLabelConflict } from "@/features/taxonomy/model/taxonomy-short-label-policy"
+import { isWebUrl } from "@/features/taxonomy/model/taxonomy-source-url"
 
 export type TaxonomyNodeFormMode = "create" | "edit"
 
@@ -99,16 +100,6 @@ function trimValue(value: string) {
 
 function isBlankSource(source: TaxonomySourceDraft) {
   return trimValue(source.cite) === "" && trimValue(source.url) === ""
-}
-
-function isAbsoluteUrl(value: string) {
-  try {
-    new URL(value)
-
-    return true
-  } catch {
-    return false
-  }
 }
 
 function normalizeComparableLabel(value: string) {
@@ -250,8 +241,9 @@ export function validateTaxonomyNodeFormValue(value: TaxonomyNodeFormValue) {
     if (!url) {
       sourceErrors.url =
         "Supporting source URL is required when a citation is provided."
-    } else if (!isAbsoluteUrl(url)) {
-      sourceErrors.url = "Supporting source URL must be an absolute URL."
+    } else if (!isWebUrl(url)) {
+      sourceErrors.url =
+        "Supporting source URL must start with http:// or https://."
     }
 
     return sourceErrors
@@ -306,8 +298,8 @@ function validateRequiredSource({
 
   if (!url) {
     errors.url = `${label} URL is required.`
-  } else if (!isAbsoluteUrl(url)) {
-    errors.url = `${label} URL must be an absolute URL.`
+  } else if (!isWebUrl(url)) {
+    errors.url = `${label} URL must start with http:// or https://.`
   }
 
   return errors

@@ -168,7 +168,7 @@ describe("taxonomy node creation and modification", () => {
     expect(result.errors.shortLabel).toBe("Short label must be unique.")
     expect(result.errors.fullLabel).toBe("Full label must be unique.")
     expect(result.errors.anchorSource?.url).toBe(
-      "Anchor source URL must be an absolute URL."
+      "Anchor source URL must start with http:// or https://."
     )
     expect(result.errors.supportingSources?.[0]?.url).toBe(
       "Supporting source URL is required when a citation is provided."

@@ -3,6 +3,7 @@ import type {
   TaxonomySource,
 } from "@/features/taxonomy/model/taxonomy-node"
 import { normalizeTaxonomyShortLabel } from "@/features/taxonomy/model/taxonomy-short-label-policy"
+import { isWebUrl } from "@/features/taxonomy/model/taxonomy-source-url"
 
 export const canonicalTaxonomyBundleFormat = "iam-atlas-canonical-taxonomy"
 export const canonicalTaxonomyBundleFormatVersion = 1
@@ -67,16 +68,6 @@ function isNonEmptyString(value: unknown): value is string {
   return typeof value === "string" && value.trim().length > 0
 }
 
-function isAbsoluteUrl(value: string) {
-  try {
-    new URL(value)
-
-    return true
-  } catch {
-    return false
-  }
-}
-
 function normalizeUniqueLabel(value: string) {
   return value.trim().toLowerCase()
 }
@@ -97,7 +88,7 @@ function parseSource(value: unknown): null | TaxonomySource {
     return null
   }
 
-  if (!isAbsoluteUrl(value.url)) {
+  if (!isWebUrl(value.url)) {
     return null
   }
 

@@ -1,4 +1,5 @@
 import { Buffer } from "node:buffer"
+import { readFile } from "node:fs/promises"
 
 import { expect, type Locator, type Page, test } from "@playwright/test"
 
@@ -30,6 +31,11 @@ const importedTaxonomyFixture = {
   rootSelectButtonName: "Select Imported Identity and Access Management",
   rootShortLabel: "Imported IAM",
 } as const
+
+const canonicalTaxonomyFile = new URL(
+  "../../src/features/taxonomy/data/canonical-taxonomy.json",
+  import.meta.url
+)
 
 const homeTaxonomyPreview = {
   aspectRatioMaximum: 1.2,
@@ -489,6 +495,9 @@ test("exports and imports taxonomy JSON through browser affordances", async ({
 
   expect(download.suggestedFilename()).toMatch(
     /^iam-atlas-taxonomy-\d{4}-\d{2}-\d{2}T.+\.json$/
+  )
+  expect(await readFile(await download.path(), "utf8")).toBe(
+    await readFile(canonicalTaxonomyFile, "utf8")
   )
   await expect(page.getByRole("status")).toContainText(
     "Exported taxonomy JSON."

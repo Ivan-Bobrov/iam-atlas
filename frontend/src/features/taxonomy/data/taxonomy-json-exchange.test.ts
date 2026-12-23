@@ -18,6 +18,7 @@ import {
 } from "@test/vitest/assertions/performance-budget"
 
 import { canonicalTaxonomyBundle } from "./canonical-taxonomy"
+import canonicalTaxonomyJson from "./canonical-taxonomy.json?raw"
 import {
   createCanonicalTaxonomyBundleFromSnapshot,
   createTaxonomyJsonExportFilename,
@@ -142,6 +143,24 @@ describe("taxonomy JSON exchange", () => {
       createCanonicalTaxonomyBundleFromSnapshot(canonicalSnapshot).taxonomy
         .revision
     ).toBe(canonicalTaxonomyBundle.taxonomy.revision)
+  })
+
+  it("TAX-FEAT-05-REQ-11 exports the unchanged canonical taxonomy as an identical file", async () => {
+    const storage = createIndexedDbTaxonomyStorage({
+      canonicalTaxonomyBundle,
+      databaseName: "iam-atlas-taxonomy-json-identical-export",
+      indexedDBFactory: new IDBFactory(),
+    })
+
+    await storage.loadSnapshot()
+
+    const { snapshot } = await storage.loadSnapshot()
+
+    expect(
+      stringifyCanonicalTaxonomyBundle(
+        createCanonicalTaxonomyBundleFromSnapshot(snapshot)
+      )
+    ).toBe(canonicalTaxonomyJson)
   })
 
   it("creates filesystem-safe export filenames", () => {
